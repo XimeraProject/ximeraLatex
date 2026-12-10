@@ -167,7 +167,7 @@ for mode in ("inline", "popover", "none"):
             continue
         # MathJax may retain authored answer commands as TeX rather than
         # materializing answer spans during TeX4ht compilation.
-        answer_commands = re.findall(r"\\answer(?:\[[^\]]*\])?\s*\{[12]\}", data)
+        answer_commands = re.findall(r"\\answer\s*(?:\[[^\]]*\])?\s*\{[12]\}", data)
         assert p.answers == 2 or len(answer_commands) == 2, (path, p.answers, answer_commands)
         if len(answer_commands) == 2:
             assert any("validator=fixtureCheck" in cmd for cmd in answer_commands), (path, answer_commands)
