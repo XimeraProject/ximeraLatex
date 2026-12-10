@@ -240,9 +240,14 @@
 \fi
 
 \renewcommand{\unfoldable}[1]{\HCode{<span class="unfoldable">}#1\HCode{</span>}}
-%% \renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<div class="video youtube-player" data-youtube="#1">_</div>}}
-\renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" src="https://www.youtube-nocookie.com/embed/#1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>}}
-
+%%
+%%%%%%%% The following is from interactives/video.dtx
+%%
+% Enable the YouTube IFrame Player API without requiring a runtime to create
+% the iframe. The hosting runtime supplies its own origin at initialization.
+% Xronos production migration requires support for both this iframe and the
+% previously published youtube-player div (tests/regression/COURSE_CHECKS.md).
+\renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" data-youtube="#1" src="https://www.youtube-nocookie.com/embed/#1?enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen="allowfullscreen"></iframe>}}
 \renewcommand{\xkcd}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<img src="https://imgs.xkcd.com/comics/#1.png">}}
 %%
 %%%%%%%% The following is from link.dtx
@@ -295,9 +300,10 @@
 %%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
-\def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
-\def\endvalidator{\HCode{</div>}}
-
+% The class provides a warning-only grouped validator fallback; do not emit group JavaScript.
+% The former HTML implementation is retained here for future repair.
+% \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
+% \def\endvalidator{\HCode{</div>}}
 %%
 %%%%%%%% The following is from choice.dtx
 %%
@@ -400,6 +406,18 @@
 \fi
 \ScriptEnv{sagesilent}{\ifvmode \IgnorePar\fi \EndP\HCode{<script type="text/sagemath">}\HtmlParOff}{\HtmlParOn\HCode{</script></div>}}
 
+
+\ifdefined\sageplot
+  \renewcommand{\sageplot}[1][]{%
+    \@ifnextchar[{\xm@sageplot@html[#1]}{\xm@sageplot@html[#1][]}%
+  }
+  \def\xm@sageplot@html[#1][#2]#3{%
+    \ifvmode \IgnorePar\fi \EndP%
+    \HCode{<span class="sage-plot"><script type="text/x-sage-plot">}%
+    \HCode{\detokenize{#3}}%
+    \HCode{</script></span>}%
+  }
+\fi
 \renewenvironment{ungraded}{%
 \ifvmode \IgnorePar\fi \EndP\HCode{<div class="ungraded">}\IgnoreIndent%
 }{
