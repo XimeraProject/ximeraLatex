@@ -2,11 +2,23 @@
 % \DescribeEnv{dialogue}{A dialogue between people.}
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from dialogue.dtx
+%%
+\newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}% Style hook for dialogue speaker labels.
+\newcommand{\xmBeforeDialogueStyle}{}% Style hook for before dialogue layout.
+\newcommand{\xmDialogueBodyBegin}{}% Style hook for at the start of dialogue body content.
+\newcommand{\xmDialogueBodyEnd}{}% Style hook for at the end of dialogue body content.
+\newcommand{\xmAfterDialogueStyle}{}% Style hook for after dialogue layout.
 \newenvironment{dialogue}{%
-   \renewcommand\descriptionlabel[1]{\hspace{\labelsep}\textbf{##1:}}
+   \xmBeforeDialogueStyle%
+   \renewcommand\descriptionlabel[1]{\xmDialogueLabelFormat{##1}}
+   \xmDialogueBodyBegin%
    \begin{description}%
 }{%
    \end{description}%
+   \xmDialogueBodyEnd%
+   \xmAfterDialogueStyle%
 }
 %</classXimera>
 %    \end{macrocode}

@@ -2,8 +2,14 @@
 % \DescribeMacro{\desmos}{Desmos command. Requires id, width, and height as arguments.}
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\desmos}[3]{Desmos link: \url{https://www.desmos.com/calculator/#1}}
-\newcommand{\desmosThreeD}[3]{Desmos3D link: \url{https://www.desmos.com/3d/#1}}
+%%
+%%%%%%%% The following is from interactives/desmos.dtx
+%%
+\newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}% Style hook for printed Desmos representation.
+\newcommand{\desmos}[3]{\xmDesmosFormat{#1}{#2}{#3}}
+\newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}% Style hook for printed Desmos 3D representation.
+\newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
+%<classXimera>% Style hook for printed Google Sheets representation.
 %</classXimera>
 %    \end{macrocode}
 %    \begin{macrocode}

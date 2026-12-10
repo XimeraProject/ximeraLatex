@@ -3,8 +3,11 @@
 % height as arguments.}
 %    \begin{macrocode}
 %<*classXimera>
-%Geogebra link
-\newcommand{\geogebra}[3]{GeoGebra link: \url{https://www.geogebra.org/m/#1}}
+%%
+%%%%%%%% The following is from interactives/geogebra.dtx
+%%
+\newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}% Style hook for printed GeoGebra representation.
+\newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
 %</classXimera>
 %    \end{macrocode}
 % Define keys for answer geogebra key=value pairs.

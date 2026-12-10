@@ -2,7 +2,11 @@
 % \DescribeMacro{\youtube}{Youtube command. Requires id.}
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\youtube}[1]{YouTube link: \url{https://www.youtube.com/watch?v=#1}}
+%%
+%%%%%%%% The following is from interactives/video.dtx
+%%
+\newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}% Style hook for printed YouTube representation.
+\newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 %</classXimera>
 %    \end{macrocode}
 %    \begin{macrocode}

@@ -2,13 +2,15 @@
 % Makes everymath display style even when inline, could be optional.
 %    \begin{macrocode}
 %<*classXimera>
-\everymath{\displaystyle}
+%%
+%%%%%%%% The following is from macros.dtx
+%%
+%<classXimera>% Inline math presentation; leave standard operators and nested styles intact.
+\newcommand{\xmInlineMathStyle}{\displaystyle}% Default: display style for inline math.
+\everymath{\xmInlineMathStyle}
 %</classXimera>
 %    \end{macrocode}
 % Ok not everything, we also need to configure ``display style'' limits.
 %    \begin{macrocode}
-%<*classXimera>
-\let\prelim\lim
-\renewcommand{\lim}{\displaystyle\prelim} 
-%</classXimera>
+
 %    \end{macrocode}

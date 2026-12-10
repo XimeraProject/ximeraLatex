@@ -5,37 +5,37 @@
 %%
 %%%%%%%% The following is from freeresponse.dtx
 %%
-\newboolean{given} %% required for freeResponse
-\setboolean{given}{true} %% could be replaced by a key=value pair later if needed
+\newcommand{\xmBeforeFreeResponseStyle}{}% Style hook for before visible free response layout.
+\newcommand{\xmFreeResponseBodyBegin}{}% Style hook for at the start of visible free response body content.
+\newcommand{\xmFreeResponseBodyEnd}{}% Style hook for at the end of visible free response body content.
+\newcommand{\xmAfterFreeResponseStyle}{}% Style hook for after visible free response layout.
 
-\newcommand{\xm@FreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
-\newcommand{\xm@GivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
-\newcommand{\xm@FreeResponseBodyFormat}{}
-\newcommand{\xm@freeResponseVisibleEnd}{\end{trivlist}}
-\newcommand{\xm@freeResponseHiddenEnd}{\egroup}
+%<classXimera>% Legacy ifthen Boolean retained for author compatibility.
+\newboolean{given}
+\setboolean{given}{true}
+
+
+
 \newenvironment{freeResponse}[1][false]{%
-  \ifthenelse{\boolean{#1}}{%
-    \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-    \begin{trivlist}
-    \ifxmDecorateGivenFreeResponses
-      \item[\hskip \labelsep\xm@GivenFreeResponseLabelFormat]
-    \else
-      \item
-    \fi
-    \xm@FreeResponseBodyFormat
-  }{%
-    \ifxmShowFreeResponses
-      \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-      \begin{trivlist}
-      \item[\hskip \labelsep\xm@FreeResponseLabelFormat]
-      \xm@FreeResponseBodyFormat
-    \else
-      \let\xm@freeResponseEnd\xm@freeResponseHiddenEnd
-      \setbox0\vbox\bgroup
-    \fi
-  }%
-}{\xm@freeResponseEnd}
-
+   \ifthenelse{\boolean{#1}}{%
+      \ifxmDecorateGivenFreeResponses
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \else
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \fi
+   }{%
+      \ifxmShowFreeResponses
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \else
+         \xm@hiddenAuxBlock{}%
+      \fi
+   }%
+}{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}
 

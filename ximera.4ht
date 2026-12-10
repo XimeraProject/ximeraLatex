@@ -55,41 +55,48 @@
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
-\RenewEnviron{abstract}{\BODY}
+%%
+%%%%%%%% The following is from abstract.dtx
+%%
+% Emit the abstract container only for a nonblank body. Native body
+% collection is needed here to decide before opening the HTML container.
+\RenewDocumentEnvironment{abstract}{+b}{%
+  \xm@abstractIfBlankTF{#1}{}{%
+    \ifvmode\IgnorePar\fi\EndP
+    \HCode{\Hnewline<div class="abstract">}\par
+    #1%
+    \ifvmode\IgnorePar\fi\EndP
+    \HCode{\Hnewline</div>}\par
+  }%
+}{}
 %%
 %%%%%%%% The following is from title.dtx
 %%
-\Configure{@HEAD}{\HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}}
-\def\and{and }
+% Author metadata is plain text, not a typeset author block.
+\Configure{@HEAD}{%
+  \begingroup
+  \def\and{and }%
+  \HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}%
+  \endgroup
+}
 
 \renewcommand{\maketitle}{}
-
 %%
 %%%%%%%% The following is from problem.dtx
 %%
 \newcounter{identification}
 \setcounter{identification}{0}
-\def\probNumDisp{}% Otherwise don't display a problem number.
 \newcommand{\ConfigureQuestionEnv}[2]{%
-\renewenvironment{#1}{}{}
+% Accept the historical optional spacing argument on problem-like
+% environments, but not on the separate legacy hint renderer.
+\ifthenelse{\equal{#1}{hint}}{\renewenvironment{#1}{}{}}{\renewenvironment{#1}[1][]{}{}}%
   \ConfigureEnv{#1}
   {
-    \stepcounter{problem@Depth}% Started a problem, so we've sunk another problem layer.
-    \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-    \else
-      \expandafter\newcounter{depth\Roman{problem@Depth}Count}
-      \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-    \fi
-    \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
+    \stepcounter{problem@Depth}%
+    \xm@ensureProblemDepthCounter
+    \stepcounter{depth\Roman{problem@Depth}Count} %
     \ifxmShowOnlineProblemNumbers
-    \def\probNumDisp{
-    \space\arabic{depthICount}% Top Level Problem Number: X.1.1.1.1 Number.
-    \ifcsname c@depthIICount\endcsname\ifnum\value{problem@Depth}>1 .\arabic{depthIICount}\fi% Problem 1.X.1.1.1 Number.
-    \ifcsname c@depthIIICount\endcsname\ifnum\value{problem@Depth}>2 .\arabic{depthIIICount}\fi% Problem 1.1.X.1.1 Number.
-    \ifcsname c@depthIVCount\endcsname\ifnum\value{problem@Depth}>3 .\arabic{depthIVCount}\fi% Problem 1.1.1.X.1 Number.
-    \ifcsname c@depthVCount\endcsname\ifnum\value{problem@Depth}>4 .\arabic{depthVCount}\fi% Problem 1.1.1.1.X Number.
-    \fi\fi\fi\fi
-      }
+      \def\probNumDisp{\space\xmReadProblemNumber}%
     \else
       \def\probNumDisp{}%
     \fi
@@ -101,13 +108,7 @@
 \HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered="\probNumDisp" titletext=" \GetTranslation{#2}">}
 }
 {
-\stepcounter{problem@Depth}
-\ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-\expandafter\ifnum\expandafter\value{depth\Roman{problem@Depth}Count}>0
-\expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-\fi
-\fi
-\addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
+\xm@leaveProblemDepth
 
 \ifvmode
 \IgnorePar
@@ -128,6 +129,9 @@
   \ConfigureQuestionEnv{hint}{hint} % 2024: hint is no longer a 'question-environment'.
 \fi
 
+%%
+%%%%%%%% The following is from theorems.dtx
+%%
 \newcommand{\ConfigureTheoremEnv}[1]{%
 \renewenvironment{#1}[1][]{\refstepcounter{problem}%
 \ifthenelse{\equal{##1}{}}{}{%
@@ -135,7 +139,6 @@
 }}{}
 \ConfigureEnv{#1}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="theorem-like problem-environment #1" id="problem\arabic{identification}" titletext=" \GetTranslation{#1}">}}{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}\IgnoreIndent}{}{}%
 }
-
 
       \ConfigureTheoremEnv{theorem}
 
@@ -188,12 +191,14 @@
       \ConfigureTheoremEnv{template}
 
       \ConfigureTheoremEnv{warning}
+%%
+%%%%%%%% The following is from proof.dtx
+%%
       % Mmm, (why) do we want/need this ...?
       \ConfigureTheoremEnv{proof}
 \ConfigureEnv{proof}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="proof">}
 \ConfigureList{trivlist}{\ifvmode\IgnorePar\fi\EndP}{}{}{}
 }{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}{}{}
-
 %%
 %%%%%%%% The following is from image.dtx
 %%

@@ -4,7 +4,25 @@
 
 %    \begin{macrocode}
 %<*classXimera>
-\DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+%%
+%%%%%%%% The following is from interactives/javascript.dtx
+%%
+\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript listings.
+\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}% Style hook for printed inline JavaScript.
+%% A FancyVerb key expands the public per-environment key list at entry.
+%% Keep the native scanner, starred variant and optional user keys intact.
+\define@key{FV}{xmListingOptions}{%
+   \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
+   \expandafter\fvset\expandafter{\xm@listingOptions}%
+}
+\ifonline
+   \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\else
+   \DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
+\fi
+
+
+\def\js#1{\xmInlineJavaScriptFormat{#1}}
 %</classXimera>
 %    \end{macrocode}
 
@@ -18,9 +36,7 @@
 
 % \DescribeMacro{\js}{Code inside a |\js| macro is evaluated and replaced with its value.}
 %    \begin{macrocode}
-%<*classXimera>
-\def\js#1{\mbox{\texttt{\detokenize{#1}}}}
-%</classXimera>
+
 %    \end{macrocode}
 
 %    \begin{macrocode}

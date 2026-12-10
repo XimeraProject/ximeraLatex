@@ -1,32 +1,34 @@
-% \subsubsection{Solution}
-% \DescribeEnv{solution}{The solution to a problem.}
+% \subsection{solution}
+% \DescribeEnv{solution} Solutions use independent visibility and PDF styling. The HTML backend retains its legacy list representation.
 %    \begin{macrocode}
 %<*classXimera>
 %%
 %%%%%%%% The following is from solution.dtx
 %%
-\newcommand{\xm@SolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
-\newcommand{\xm@SolutionBodyFormat}{}
-\newcommand{\xm@solutionVisibleEnd}{\end{trivlist}}
-\newcommand{\xm@solutionHiddenEnd}{\egroup}
+\newcommand{\xmBeforeSolutionStyle}{}% Style hook for before visible solution layout.
+\newcommand{\xmSolutionBodyBegin}{}% Style hook for at the start of visible solution body content.
+\newcommand{\xmSolutionBodyEnd}{}% Style hook for at the end of visible solution body content.
+\newcommand{\xmAfterSolutionStyle}{}% Style hook for after visible solution layout.
+
 \ifonline
-  \expandafter\@firstoftwo
+   \expandafter\@firstoftwo
 \else
-  \expandafter\@secondoftwo
+   \expandafter\@secondoftwo
 \fi
 {\let\xm@ifShowSolutions\ifxmShowSolutions}
 {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
 \newenvironment{solution}{%
-  \xm@ifShowSolutions
-    \let\xm@solutionEnd\xm@solutionVisibleEnd
-    \begin{trivlist}
-    \item[\hskip \labelsep\xm@SolutionLabelFormat]
-    \xm@SolutionBodyFormat
-  \else
-    \let\xm@solutionEnd\xm@solutionHiddenEnd
-    \setbox0\vbox\bgroup
-  \fi
-}{\xm@solutionEnd}
-
+   \xm@ifShowSolutions
+      \ifonline
+         \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}{}{}{}%
+      \else
+         \xm@visibleAuxBlock{\xmBeforeSolutionStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}%
+            {\xmSolutionBodyBegin}{\xmSolutionBodyEnd}{\xmAfterSolutionStyle}%
+      \fi
+   \else
+      \xm@hiddenAuxBlock{}%
+   \fi
+}{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}

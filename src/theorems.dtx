@@ -1,7 +1,149 @@
-% \subsubsection{Theorem and theorem-like environments}
-% On the web, a theorem is emitted as a special |<div>|.
+% \subsection{theorems}
+% Theorem-like environments use native amsthm semantics and independent PDF presentation hooks. The HTML adapter retains theorem-like containers.
+%    \begin{macrocode}
+%<*classXimera>
+%%
+%%%%%%%% The following is from theorems.dtx
+%%
+%% Preserve amsthm's definition-style semantics, including numbered and
+%% unnumbered environments, optional notes, references and list handling.
+%% Only the PDF style is changed; the HTML adapter retains definition style.
+%<classXimera>% All theorem hooks receive the environment role; number/title hooks also
+%<classXimera>% receive the corresponding number or optional title.
+\newcommand{\xmBeforeTheoremStyle}[1]{}% Style hook for before theorem-like environments (including definitions) layout.
+%<classXimera>% Style hook for theorem-like heading numbers (role, native number, counter name).
+\newcommand{\xmTheoremNumberStyle}[3]{\@upn{#2}}% role, native number, counter name
+\newcommand{\xmTheoremTitleStyle}[2]{{\fontseries\mddefault\upshape(#2)}}% Style hook for optional theorem-like titles.
+\newcommand{\xmTheoremBodyBegin}[1]{\normalfont}% Style hook for at the start of theorem-like environments (including definitions) body content.
+\newcommand{\xmTheoremBodyEnd}[1]{}% Style hook for at the end of theorem-like environments (including definitions) body content.
+\newcommand{\xmAfterTheoremStyle}[1]{}% Style hook for after theorem-like environments (including definitions) layout.
+%<classXimera>% Retain the historical definition-style spacing and punctuation; the
+%<classXimera>% individual heading/body hooks control the content and typeface.
+\def\th@xmdefinition{%
+   \normalfont
+   \thm@headfont{\bfseries}%
+   \thm@headpunct{.}%
+   \thm@headsep 5\p@ plus\p@ minus\p@\relax
+   \thm@preskip\topsep\relax
+   \thm@postskip\thm@preskip\relax
+}
+%<classXimera>% Preserve amsthm's optional-argument parsing, counters, labels, deferred
+%<classXimera>% heading and list layout. Only the Ximera PDF theorem style runs the hooks.
+\ifonline\else
+   \let\xm@theoremRole\@empty
+   \let\xm@amsthmStart\@thm
+   \let\xm@amsthmHeading\@begintheorem
+   \let\xm@amsthmEnd\@endtheorem
+   \def\@thm#1#2#3{%
+      \let\xm@theoremRole\@empty
+      \in@{\th@xmdefinition}{#1}%
+      \ifin@
+         \edef\xm@theoremRole{\@currenvir}%
+         \def\xm@theoremCounter{#2}%
+         \xmBeforeTheoremStyle{\xm@theoremRole}%
+      \fi
+      \xm@amsthmStart{#1}{#2}{#3}%
+   }
+   \def\@begintheorem#1#2[#3]{%
+      \ifx\xm@theoremRole\@empty
+         \xm@amsthmHeading{#1}{#2}[#3]%
+      \else
+         % amsthm boxes the heading here; restore the native heading
+         % definitions immediately so nested non-Ximera styles cannot inherit ours.
+         \let\xm@savedThmHead\thmhead
+         \let\xm@savedSwappedHead\swappedhead
+         \def\thmhead##1##2##3{%
+            \thmname{##1}\thmnumber{\@ifnotempty{##1}{ }\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
+            \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+         }%
+         \def\swappedhead##1##2##3{%
+            \thmnumber{\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
+            \thmname{\@ifnotempty{##2}{~}##1}%
+            \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+         }%
+         \xm@amsthmHeading{#1}{#2}[#3]%
+         \let\thmhead\xm@savedThmHead
+         \let\swappedhead\xm@savedSwappedHead
+         \xmTheoremBodyBegin{\xm@theoremRole}%
+      \fi
+      \ignorespaces
+   }
+   \def\@endtheorem{%
+      \ifx\xm@theoremRole\@empty\else
+         \xmTheoremBodyEnd{\xm@theoremRole}%
+      \fi
+      \xm@amsthmEnd
+      \ifx\xm@theoremRole\@empty\else
+         \xmAfterTheoremStyle{\xm@theoremRole}%
+      \fi
+   }
+\fi
+
+\ifonline
+   \theoremstyle{definition}%
+\else
+   \theoremstyle{xmdefinition}%
+\fi
+
+
+\newtheorem{theorem}{\GetTranslation{Theorem}}
+
+\newtheorem{algorithm}{\GetTranslation{Algorithm}}
+
+\newtheorem{axiom}{\GetTranslation{Axiom}}
+
+\newtheorem{claim}{\GetTranslation{Claim}}
+
+\newtheorem{conclusion}{\GetTranslation{Conclusion}}
+
+\newtheorem{condition}{\GetTranslation{Condition}}
+
+\newtheorem{conjecture}{\GetTranslation{Conjecture}}
+
+\newtheorem{corollary}{\GetTranslation{Corollary}}
+
+\newtheorem{criterion}{\GetTranslation{Criterion}}
+
+\newtheorem{definition}{\GetTranslation{Definition}}
+
+\newtheorem{example}{\GetTranslation{Example}}
+
+\newtheorem*{explanation}{\GetTranslation{Explanation}}
+
+\newtheorem{fact}{\GetTranslation{Fact}}
+
+\newtheorem{lemma}{\GetTranslation{Lemma}}
+
+\newtheorem{formula}{\GetTranslation{Formula}}
+
+\newtheorem{idea}{\GetTranslation{Idea}}
+
+\newtheorem{notation}{\GetTranslation{Notation}}
+
+\newtheorem{model}{\GetTranslation{Model}}
+
+\newtheorem{observation}{\GetTranslation{Observation}}
+
+\newtheorem{proposition}{\GetTranslation{Proposition}}
+
+\newtheorem{paradox}{\GetTranslation{Paradox}}
+
+\newtheorem{procedure}{\GetTranslation{Procedure}}
+
+\newtheorem{remark}{\GetTranslation{Remark}}
+
+\newtheorem{summary}{\GetTranslation{Summary}}
+
+\newtheorem{template}{\GetTranslation{Template}}
+
+\newtheorem{warning}{\GetTranslation{Warning}}
+%</classXimera>
+%    \end{macrocode}
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from theorems.dtx
+%%
 \newcommand{\ConfigureTheoremEnv}[1]{%
 \renewenvironment{#1}[1][]{\refstepcounter{problem}%
 \ifthenelse{\equal{##1}{}}{}{%
@@ -9,165 +151,58 @@
 }}{}
 \ConfigureEnv{#1}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="theorem-like problem-environment #1" id="problem\arabic{identification}" titletext=" \GetTranslation{#1}">}}{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}\IgnoreIndent}{}{}%
 }
+
+
+      \ConfigureTheoremEnv{theorem}
+
+      \ConfigureTheoremEnv{algorithm}
+
+      \ConfigureTheoremEnv{axiom}
+
+      \ConfigureTheoremEnv{claim}
+
+      \ConfigureTheoremEnv{conclusion}
+
+      \ConfigureTheoremEnv{condition}
+
+      \ConfigureTheoremEnv{conjecture}
+
+      \ConfigureTheoremEnv{corollary}
+
+      \ConfigureTheoremEnv{criterion}
+
+      \ConfigureTheoremEnv{definition}
+
+      \ConfigureTheoremEnv{example}
+
+      \ConfigureTheoremEnv{explanation}
+
+      \ConfigureTheoremEnv{fact}
+
+      \ConfigureTheoremEnv{lemma}
+
+      \ConfigureTheoremEnv{formula}
+
+      \ConfigureTheoremEnv{idea}
+
+      \ConfigureTheoremEnv{notation}
+
+      \ConfigureTheoremEnv{model}
+
+      \ConfigureTheoremEnv{observation}
+
+      \ConfigureTheoremEnv{proposition}
+
+      \ConfigureTheoremEnv{paradox}
+
+      \ConfigureTheoremEnv{procedure}
+
+      \ConfigureTheoremEnv{remark}
+
+      \ConfigureTheoremEnv{summary}
+
+      \ConfigureTheoremEnv{template}
+
+      \ConfigureTheoremEnv{warning}
 %</htXimera>
-%<classXimera>\theoremstyle{definition} % No italic (because this makes also text in TikZ italic !!!)
-%    \end{macrocode}
-
-% The key is to make sure that the theorem environments are defined in
-% a corresponding fashion on the web and on paper.
-
-% \DescribeEnv{theorem}{Theorem}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{theorem}{\GetTranslation{Theorem}}
-%<htXimera>      \ConfigureTheoremEnv{theorem}
-%    \end{macrocode}
-
-% \DescribeEnv{algorithm}{Algorithm}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{algorithm}{\GetTranslation{Algorithm}}
-%<htXimera>      \ConfigureTheoremEnv{algorithm}
-%    \end{macrocode}
-
-% \DescribeEnv{axiom}{Axiom}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{axiom}{\GetTranslation{Axiom}}
-%<htXimera>      \ConfigureTheoremEnv{axiom}
-%    \end{macrocode}
-
-% \DescribeEnv{claim}{Claim}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{claim}{\GetTranslation{Claim}}
-%<htXimera>      \ConfigureTheoremEnv{claim}
-%    \end{macrocode}
-
-% \DescribeEnv{conclusion}{Conclusion}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{conclusion}{\GetTranslation{Conclusion}}
-%<htXimera>      \ConfigureTheoremEnv{conclusion}
-%    \end{macrocode}
-
-% \DescribeEnv{condition}{Condition}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{condition}{\GetTranslation{Condition}}
-%<htXimera>      \ConfigureTheoremEnv{condition}
-%    \end{macrocode}
-
-% \DescribeEnv{conjecture}{Conjecture}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{conjecture}{\GetTranslation{Conjecture}}
-%<htXimera>      \ConfigureTheoremEnv{conjecture}
-%    \end{macrocode}
-
-% \DescribeEnv{corollary}{Corollary}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{corollary}{\GetTranslation{Corollary}}
-%<htXimera>      \ConfigureTheoremEnv{corollary}
-%    \end{macrocode}
-
-% \DescribeEnv{criterion}{Criterion}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{criterion}{\GetTranslation{Criterion}}
-%<htXimera>      \ConfigureTheoremEnv{criterion}
-%    \end{macrocode}
-
-% \DescribeEnv{definition}{Definition}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{definition}{\GetTranslation{Definition}}
-%<htXimera>      \ConfigureTheoremEnv{definition}
-%    \end{macrocode}
-
-% \DescribeEnv{example}{Example}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{example}{\GetTranslation{Example}}
-%<htXimera>      \ConfigureTheoremEnv{example}
-%    \end{macrocode}
-
-% \DescribeEnv{explanation}{Explanation}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem*{explanation}{\GetTranslation{Explanation}}
-%<htXimera>      \ConfigureTheoremEnv{explanation}
-%    \end{macrocode}
-
-% \DescribeEnv{fact}{Fact}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{fact}{\GetTranslation{Fact}}
-%<htXimera>      \ConfigureTheoremEnv{fact}
-%    \end{macrocode}
-
-% \DescribeEnv{lemma}{Lemma}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{lemma}{\GetTranslation{Lemma}}
-%<htXimera>      \ConfigureTheoremEnv{lemma}
-%    \end{macrocode}
-
-% \DescribeEnv{formula}{Formula}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{formula}{\GetTranslation{Formula}}
-%<htXimera>      \ConfigureTheoremEnv{formula}
-%    \end{macrocode}
-
-% \DescribeEnv{idea}{Idea}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{idea}{\GetTranslation{Idea}}
-%<htXimera>      \ConfigureTheoremEnv{idea}
-%    \end{macrocode}
-
-% \DescribeEnv{notation}{Notation}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{notation}{\GetTranslation{Notation}}
-%<htXimera>      \ConfigureTheoremEnv{notation}
-%    \end{macrocode}
-
-% \DescribeEnv{model}{Model}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{model}{\GetTranslation{Model}}
-%<htXimera>      \ConfigureTheoremEnv{model}
-%    \end{macrocode}
-
-% \DescribeEnv{observation}{Observation}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{observation}{\GetTranslation{Observation}}
-%<htXimera>      \ConfigureTheoremEnv{observation}
-%    \end{macrocode}
-
-% \DescribeEnv{proposition}{Proposition}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{proposition}{\GetTranslation{Proposition}}
-%<htXimera>      \ConfigureTheoremEnv{proposition}
-%    \end{macrocode}
-
-% \DescribeEnv{paradox}{Paradox}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{paradox}{\GetTranslation{Paradox}}
-%<htXimera>      \ConfigureTheoremEnv{paradox}
-%    \end{macrocode}
-
-% \DescribeEnv{procedure}{Procedure}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{procedure}{\GetTranslation{Procedure}}
-%<htXimera>      \ConfigureTheoremEnv{procedure}
-%    \end{macrocode}
-
-% \DescribeEnv{remark}{Remark}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{remark}{\GetTranslation{Remark}}
-%<htXimera>      \ConfigureTheoremEnv{remark}
-%    \end{macrocode}
-
-% \DescribeEnv{summary}{Summary}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{summary}{\GetTranslation{Summary}}
-%<htXimera>      \ConfigureTheoremEnv{summary}
-%    \end{macrocode}
-
-% \DescribeEnv{template}{Template}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{template}{\GetTranslation{Template}}
-%<htXimera>      \ConfigureTheoremEnv{template}
-%    \end{macrocode}
-
-% \DescribeEnv{warning}{Warning}
-%    \begin{macrocode}
-%<classXimera>      \newtheorem{warning}{\GetTranslation{Warning}}
-%<htXimera>      \ConfigureTheoremEnv{warning}
 %    \end{macrocode}
