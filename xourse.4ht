@@ -37,6 +37,11 @@
 
 
 
+
+
+%%
+%%%%%%%% The following is from metadata.dtx
+%%
 \Configure{@HEAD}{\HCode{<meta name="description" content="xourse" />\Hnewline}}
 
 %%

@@ -1,36 +1,54 @@
-% \subsubsection{Automatically load preambles and/or printstyles}
-% \DescribeMacro{\xmDefaultPreamble}{xmPreamble.tex}
-% \DescribeMacro{\xmDefaultPrinstyle}{xmPrintstyle.sty}
-%   doc todo
+% \subsection{preamble}
+% Shared course files use one lookup and logging mechanism. Load the LaTeX preamble before PDF printstyle; HTML CSS is read literally at body start. Keep filename initialization/load ordering so the author preamble can establish or override subsequent filenames and feature switches.
 %    \begin{macrocode}
 %<*classXimera>
 %%
 %%%%%%%% The following is from preamble.dtx
 %%
-% If somewhere a file \xmDefaultPreamble (default:ximerapreamble.tex) 
-% is found: load it
-\def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
+%% Search parent directories so that activities compiled independently
+%<classXimera>%  can locate shared course files using the same input paths as when
+%<classXimera>%  they are compiled as part of a xourse.
+\def\input@path{{./}{../}{../../}{../../../}}
+
+%% Optional course files share one lookup and logging mechanism.
+%<classXimera>%  The loader passes the resolved filename to the appropriate reader.
+%<classXimera>%  Missing files are ordinary: the built-in defaults remain in effect.
+\newcommand{\xm@loadOptionalFile}[3]{%
+   \IfFileExists{#2}{%
+      \typeout{Loading Ximera #1 #2}%
+      \expandafter#3\expandafter{\@filef@und}%
+   }{%
+      \typeout{Info: No Ximera #1 loaded (#2)}%
+   }%
+}
+\newcommand{\xm@inputDefaultTeX}[1]{%
+   \input{#1}%
+   \makeatletter% An authored preamble may have changed the @ catcode.
+}
+
+%<classXimera>% Load shared LaTeX definitions first in either backend.
+%<classXimera>% The preamble may configure or disable the backend-specific styles.
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
 \ifxmLoadPreamble
-    \IfFileExists{\xmDefaultPreamble}
-    {
-        \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
-        \input{\xmDefaultPreamble}\makeatletter
-    }{
-        \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
-    }
+   \xm@loadOptionalFile{defaultPreamble}{\xmDefaultPreamble}\xm@inputDefaultTeX
 \fi
+
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
-\ifonline\else\ifxmLoadPrintstyle   % only in PDF        
-    \IfFileExists{\xmDefaultPrintstyle}
-    {
-        \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-        \input{\xmDefaultPrintstyle}\makeatletter
-    }{
-        \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
-    }    
-\fi\fi
+\providecommand{\xmDefaultCSS}{xmCSS.css}
+%<classXimera>% Keep the existing PDF printstyle load point: class initialization after
+%<classXimera>% the shared preamble, before the author document's ordinary preamble.
+\ifonline\else
+   \ifxmLoadPrintstyle
+      \xm@loadOptionalFile{defaultPrintstyle}{\xmDefaultPrintstyle}\xm@inputDefaultTeX
+   \fi
+\fi
 
+%<classXimera>% The HTML adapter calls this when the body begins, after the author
+%<classXimera>% preamble. CSS is read as text by ximera.cfg, never executed as LaTeX.
+\newcommand{\xm@loadDefaultCSS}{%
+   \ifxmLoadCSS
+      \xm@loadOptionalFile{defaultCSS}{\xmDefaultCSS}\xm@copyDefaultCSS
+   \fi
+}
 %</classXimera>
-%   \end{macrocode}
-
+%    \end{macrocode}

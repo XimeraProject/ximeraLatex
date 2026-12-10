@@ -545,7 +545,9 @@ end
     local function filter_newcommands(text)
       local result = {}
       for line in text:gmatch("[^\r\n]+") do
-        if line:match("^\\newcommand {") or line:match("^\\DeclareMathOperator") or line:match("^\\newenvironment") then
+        -- Course preambles may explicitly export simple RGB color definitions.
+        if line:match("^\\newcommand {") or line:match("^\\DeclareMathOperator") or line:match("^\\newenvironment")
+            or line:match("^\\definecolor%s*{[%a][%w%-]*}%s*{RGB}%s*{%d+,%d+,%d+}%s*$") then
             table.insert(result, line)
         end
       end
@@ -559,7 +561,7 @@ end
     filtered_cmds= filtered_cmds:gsub("[^\n]\\T1.-\n", "")         -- remove \T1  (Mathax error, babel)
     filtered_cmds= filtered_cmds:gsub("[^\n]\\%?.-\n", "")         -- remove \?   (Mathax error, babel)
     filtered_cmds= filtered_cmds:gsub("[^\n]\\label.-\n", "")      -- remove \label  (Mathax error)
-    filtered_cmds= filter_newcommands(filtered_cmds)               -- only keep newcommands and declaremathoperator
+    filtered_cmds= filter_newcommands(filtered_cmds)               -- keep supported MathJax preamble commands
     filtered_cmds= filtered_cmds:gsub("##(%d)", "#%1")             -- replace ##1 with #1
     
     local _, n_cmds = cmds:gsub("\n","")

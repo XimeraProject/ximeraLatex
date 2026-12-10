@@ -26,8 +26,6 @@
 }
 
 
-\newcounter{hintLevel}
-\setcounter{hintLevel}{0}
 \newenvironment{hint}{%
    \ifxmShowHints
       \xm@visibleAuxBlock{\xmBeforeHintStyle}%
@@ -36,7 +34,6 @@
    \else
       \xm@hiddenAuxBlock{\ignorespacesafterend}%
    \fi
-   \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
-}{\xm@auxEnd\ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi}
+}{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}

@@ -11,6 +11,7 @@ all=(
   check-option-gates
   check-generated
   check-housekeeping-review
+  check-core-housekeeping
   check-review-presentation
   check-choice-marks
   check-presentation-switches
@@ -24,14 +25,16 @@ all=(
   check-foldable
   check-localization
   check-default-files
+  check-course-css-bake
   check-html-review
   check-hallmos
+  check-mathjax-rgb
   run-smoke
   run-option-matrix
 )
 # Only baseline-compatible suites run by default. Pending acceptance suites
 # remain individually selectable and must be enabled with their owning PR.
-baseline=(test-compare-matrix check-baseline-smoke check-generated check-option-gates check-pdf-styling-core check-numbering-style check-hallmos)
+baseline=(test-compare-matrix check-baseline-smoke check-generated check-option-gates check-pdf-styling-core check-numbering-style check-hallmos check-core-housekeeping check-housekeeping-review check-default-files check-mathjax-rgb)
 if [ "$#" -eq 0 ]; then set -- "${baseline[@]}"; fi
 if [ "$1" = "--all-candidate" ]; then shift; [ "$#" -eq 0 ] || exit 2; set -- "${all[@]}"; fi
 echo "Selected suites: $*"

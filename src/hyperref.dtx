@@ -1,12 +1,17 @@
 % We put hyperref after all other packages becuase that is better.
 %    \begin{macrocode}
 %<*classXimera>
-% Don't use hyperref when using Tex4ht
-\ifdefined\HCode
+%%
+%%%%%%%% The following is from hyperref.dtx
+%%
+%<classXimera>% Page-label configuration is load-time only; preserve the explicit PDF option.
+\ifonline\else
+   \PassOptionsToPackage{pdfpagelabels}{hyperref}
+\fi
 \RequirePackage{hyperref}
-\else
-\RequirePackage[pdfpagelabels,colorlinks=true,allcolors=blue!30!black]{hyperref}
-\pdfstringdefDisableCommands{\def\hskip{}}%% quiets warning
+\ifonline\else
+   \hypersetup{colorlinks=true,allcolors=blue!30!black}
+   \pdfstringdefDisableCommands{\def\hskip{}}% Quiet PDF-string warnings.
 \fi
 %</classXimera>
 %    \end{macrocode}
