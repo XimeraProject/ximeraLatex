@@ -10,7 +10,6 @@
 %% src/activity.dtx  (with options: `htXourse')
 %% src/sectioning.dtx  (with options: `htXourse')
 %% src/graded.dtx  (with options: `htXourse')
-%% src/interactives/video.dtx  (with options: `htXourse')
 %% src/ending.dtx  (with options: `htXourse')
 %% ------------:| ------------------------------------------------------------
 %%       ximera:| Simultaneously writing print and online interactive materials
@@ -70,6 +69,7 @@
 }{
 \ifvmode \IgnorePar\fi \EndP\HCode{</div>}\IgnoreIndent%
 }
+
 \Hinput{xourse}
 
 %% 
