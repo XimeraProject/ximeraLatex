@@ -597,7 +597,7 @@
    \stepcounter{identification}%
    \ifvmode\IgnorePar\fi\EndP%
    \HCode{<div class="accordion">\Hnewline}%
-   \HCode{<h3 class="xmhint"><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">}\GetTranslation{Hint}\HCode{</span></h3>\Hnewline}%
+   \HCode{<h3 class="xmhint"><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(1px);white-space:nowrap;">}\GetTranslation{Hint}\HCode{</span></h3>\Hnewline}%
    \HCode{<div id="accordion-item\arabic{identification}" class="accordion-item xmhint-content">\Hnewline}%
    \BODY%
    \HCode{</div>\Hnewline</div>\Hnewline}\IgnoreIndent%
