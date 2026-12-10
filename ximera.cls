@@ -1349,10 +1349,18 @@
 \newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
 \newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
 
-\newcommand{\PH@Command}{}
-\newenvironment{validator}[1][]{
-\def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize.
+% Standalone grouped validator environment is unsupported pending repair of
+% group validation and math-expressions loading. The answer validator key remains supported.
+% % Style hook for printed validator text.
+% \newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
+% \newenvironment{validator}[1][]{
+%    \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
+%    \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
+% }{}
+% Accept legacy group validators without executing their broken group code.
+\newenvironment{validator}[1][]{%
+   \ClassWarning{ximera}{Grouped validator environment is temporarily disabled pending repair.%
+      \MessageBreak Group validation code ignored; individual answer validation remains available}%
 }{}
 
 \newenvironment{feedback}[1][attempt]{%
