@@ -1,0 +1,25 @@
+\documentclass{ximera}
+\title{Recovered features fixture}
+\author{Regression Fixture}
+\definecolor{fixtureRGB}{RGB}{184,70,34}
+\ifdefined\HCode
+  \immediate\write\myfile{\string\definecolor{fixtureRGB}{RGB}{184,70,34}}
+\fi
+\begin{document}
+\ifcsname sageCell\endcsname\PackageError{recovered-fixture}{Retired sageCell is still defined}{}\fi
+\ifcsname sageOutput\endcsname\PackageError{recovered-fixture}{Retired sageOutput is still defined}{}\fi
+\begin{abstract}Recovered features and passive HTML markup.\end{abstract}
+\maketitle
+\begin{problem}
+Outer problem.
+\begin{question}
+Inner question. \textcolor{fixtureRGB}{Color marker.}
+\end{question}
+\end{problem}
+Footnote text.\footnote{Expandable note marker.}
+\hallmos{HaLLMos fixture marker.}
+\begin{hallmosEnv}
+HaLLMos environment marker.
+\end{hallmosEnv}
+\htmlOnly{\sageplot[width=2in][png]{plot(x^2,(x,-2,2))}}
+\end{document}

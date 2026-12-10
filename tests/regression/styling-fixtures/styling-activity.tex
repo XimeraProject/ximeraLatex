@@ -1,0 +1,84 @@
+\documentclass{ximera}
+\title{Styling Fixture}
+\newcounter{fixtureHookStarts}
+\newcounter{fixtureHookEnds}
+\newcounter{fixtureResourceCalls}
+\newcounter{fixtureImageCalls}
+\newcounter{fixtureImageBodies}
+\newcommand{\fixtureError}[1]{\PackageError{styling-fixture}{#1}{}}
+\begin{document}
+\begin{abstract}Verify presentation independent of content and counters.\end{abstract}
+\maketitle
+\begin{definition}[OptionalTitleMarker]\label{styling:def}
+DefinitionBodyMarker.
+\end{definition}
+\begin{definition}
+SecondDefinitionMarker.
+\end{definition}
+\pdfOnly{\ifnum\value{definition}=2\else\fixtureError{Definition numbering changed}\fi}
+\begin{explanation}ExplanationBodyMarker.\end{explanation}
+\begin{proof}[ProofTitleMarker]ProofBodyMarker.\end{proof}
+\begin{problem}
+  AnswerBodyMarker: $\answer[id=stylinganswer]{17}$.
+  \pdfOnly{\xmShowAnswersfalse}
+  BlankBodyMarker: $\answer{29}$.
+  \pdfOnly{\xmShowAnswerstrue}
+  GivenBodyMarker: $\answer[given]{31}$.
+  \begin{multipleChoice}
+    \choice[correct]{CorrectChoiceBodyMarker}
+    \choice{IncorrectChoiceBodyMarker}
+  \end{multipleChoice}
+  \begin{selectAll}
+    \choice{SelectAllIncorrectMarker}
+    \choice[correct]{SelectAllCorrectMarker}
+  \end{selectAll}
+  \pdfOnly{\firstinlinechoicetrue}
+  WordChoiceBodyMarker \wordChoice{\choice{one}\choice[correct]{two}}.
+  \begin{hint}VisibleHintMarker.\end{hint}
+  \pdfOnly{\xmShowHintsfalse}
+  \begin{hint}HiddenHintMarker.\end{hint}
+  \pdfOnly{\xmShowHintstrue}
+  \begin{solution}SolutionBodyMarker.\end{solution}
+  \begin{feedback}FeedbackBodyMarker.\end{feedback}
+  \begin{freeResponse}FreeResponseBodyMarker.\end{freeResponse}
+\end{problem}
+\begin{dialogue}\item[SpeakerMarker]DialogueBodyMarker.\end{dialogue}
+\begin{image}
+  \pdfOnly{\stepcounter{fixtureImageBodies}}
+  \rule{1in}{.15in}\alt{ImageAltMarker}
+\end{image}
+\begin{image}[1in]
+  \pdfOnly{\stepcounter{fixtureImageBodies}}
+  \rule{1in}{.15in}\alt{SecondImageAltMarker}
+\end{image}
+\begin{foldable}FoldableBodyMarker.\end{foldable}
+% Keep the synthetic extraction marker together across line and page breaks.
+\begin{foldable}[initial=closed, HeadingMarker]\mbox{ClosedFoldableBodyMarker}.\end{foldable}
+\youtube{fixture-video}
+\desmos{fixture-graph}{500}{300}
+\desmosThreeD{fixture-3d}{500}{300}
+\geogebra{fixture-geo}{500}{300}
+\doenet{fixture-doenet}{500}{300}
+\googleSheet{fixture-sheet}{500}{300}{}{}
+\includeinteractive[id=stylingwidget]{fixture.js}
+\begin{code}
+x = 2 # preserved code
+\end{code}
+\begin{code}[label=OptionalListingMarker]
+print("preserved")
+\end{code}
+\begin{python}
+print(2+3)
+\end{python}
+\pdfOnly{%
+  \ifdefined\fixtureStylingLoaded
+    \ifnum\value{fixtureHookStarts}=4\else\fixtureError{Unexpected visible block begin count}\fi
+    \ifnum\value{fixtureHookEnds}=4\else\fixtureError{Unexpected visible block end count}\fi
+    \ifnum\value{fixtureResourceCalls}=6\else\fixtureError{Unexpected resource count}\fi
+    \ifnum\value{fixtureImageCalls}=2\else\fixtureError{Unexpected image format count}\fi
+    \ifnum\value{fixtureImageBodies}=2\else\fixtureError{Image body executed more or less than once}\fi
+  \fi
+}
+StylingEndMarker.
+\typeout{STYLING-FIXTURE-COMPLETE}
+\end{document}

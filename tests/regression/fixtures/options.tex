@@ -1,0 +1,34 @@
+\documentclass{ximera}
+\title{Option compatibility fixture}
+\author{Option Fixture Author}
+\outcome{Identify a correct answer.}
+\begin{document}
+\begin{abstract}Class option compatibility and visibility.\end{abstract}
+\maketitle
+\displayOutcomes
+\begin{instructorIntro}
+Instructor introduction marker.
+\end{instructorIntro}
+\begin{problem}
+Ordinary answer: $\answer[id=fixtureanswer]{37}$.
+Given answer: $\answer[given]{19}$.
+\begin{prompt}Prompt visibility marker.\end{prompt}
+\begin{hint}Hint visibility marker.\end{hint}
+\begin{feedback}Feedback visibility marker.\end{feedback}
+\begin{solution}Solution visibility marker.\end{solution}
+\begin{instructorNotes}Instructor notes marker.\end{instructorNotes}
+\begin{multipleChoice}
+\choice[correct,value=alpha]{First correct option}
+\choice{Second omitted-key option}
+\choice[correct=false]{Third explicit false option}
+\end{multipleChoice}
+\begin{selectAll}
+\choice{First incorrect option}
+\choice[correct]{Second correct option}
+\choice{Third omitted-key option}
+\choice[correct]{Fourth correct option}
+\end{selectAll}
+The answer is \wordChoice{\choice[correct]{true}\choice{false}}.
+\end{problem}
+\begin{problem}Second problem marker.\end{problem}
+\end{document}

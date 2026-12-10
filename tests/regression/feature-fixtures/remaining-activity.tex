@@ -1,0 +1,98 @@
+\documentclass[nooutcomes]{ximera}
+\title{Remaining Activity Switches}
+\outcome{StoredOutcomeMarker}
+\newcounter{fixtureExecution}
+\newcounter{fixtureDecorations}
+\newcounter{fixtureNotes}
+\newcounter{fixtureAltFormats}
+\newcommand{\fixtureError}[1]{\PackageError{remaining-activity}{#1}{}}
+\begin{document}
+\begin{abstract}Probe remaining presentation and initialization controls.\end{abstract}
+\maketitle
+\pdfOnly{%
+  \ifxmShowLearningOutcomes\fixtureError{nooutcomes did not hide PDF outcome lists}\fi
+  \ifdefined\fixtureLegacyReview
+    \ifxmShowHtmlOnlyInPdf\else\fixtureError{Legacy PDF review marker failed}\fi
+  \else
+    \ifxmShowHtmlOnlyInPdf\fixtureError{Review unexpectedly enabled}\fi
+  \fi
+  \xmShowHtmlOnlyInPdffalse
+}
+\xmShowLearningOutcomesfalse
+\renewcommand{\preOutcomeBlock}{HiddenOutcomeBlockMarker\begin{itemize}}
+\displayOutcomes
+\xmShowLearningOutcomestrue
+\renewcommand{\preOutcomeBlock}{VisibleOutcomeBlockMarker\begin{itemize}}
+\pdfOnly{\xmShowHtmlOnlyInPdftrue}
+\displayOutcomes
+\pdfOnly{%
+  \xmShowHtmlOnlyInPdffalse
+  \htmlOnly{HiddenCommandMarker\stepcounter{fixtureExecution}}
+  \begin{onlyHtml}HiddenEnvironmentMarker\stepcounter{fixtureExecution}\xmShowHtmlOnlyInPdftrue\end{onlyHtml}
+  \ifnum\value{fixtureExecution}=1\else\fixtureError{Hidden command/environment execution changed}\fi
+  \ifxmShowHtmlOnlyInPdf\fixtureError{Review flag leaked out of hidden environment}\fi
+  {%
+    \xmShowHtmlOnlyInPdftrue
+    \renewcommand{\xmHtmlOnlyBodyFormat}{\color{blue}}
+    \htmlOnly{VisibleCommandMarker\stepcounter{fixtureExecution}}
+    \begin{onlineOnly}VisibleEnvironmentMarker\stepcounter{fixtureExecution}\xmShowHtmlOnlyInPdffalse\end{onlineOnly}
+    \ifxmShowHtmlOnlyInPdf\else\fixtureError{Review flag leaked out of visible environment}\fi
+  }%
+  \ifnum\value{fixtureExecution}=3\else\fixtureError{Visible review content execution changed}\fi
+  \ifxmShowHtmlOnlyInPdf\fixtureError{Review flag leaked out of group}\fi
+  \setcounter{fixtureNotes}{\value{footnote}}
+  \renewcommand{\xmLinkFootnoteText}[2]{LinkNoteMarker: #1 at \url{#2}}
+  \xmShowLinkFootnotestrue
+  \link[VisibleLinkMarker]{https://example.invalid/visible}.
+  \xmShowLinkFootnotesfalse
+  \link[HiddenNoteLinkMarker]{https://example.invalid/hidden}.
+  \xmShowLinkFootnotestrue
+  {\let\xmLinkHasFootnote\undefined\link[LegacyHiddenNoteMarker]{https://example.invalid/legacy}.}
+  \ifnum\value{footnote}=\numexpr\value{fixtureNotes}+1\relax\else\fixtureError{Link footnote count changed}\fi
+  \par
+  \renewcommand{\xmPrintedAltTextFormat}[1]{\stepcounter{fixtureAltFormats}\mbox{AltFormatMarker: #1}\par}
+  \xmShowPrintedAltTexttrue
+  \xmalt{VisibleAltMarker}
+  {\let\xmaltprint\undefined\xmalt{LegacyHiddenAltMarker}}
+  \xmShowPrintedAltTextfalse
+  \xmalt{HiddenAltMarker}
+  \ifnum\value{fixtureAltFormats}=1\relax\else\fixtureError{Printed alt formatter must run exactly once}\fi
+  \xmShowPromptstrue
+  \xmStylePromptstrue
+  \renewcommand{\xmPromptBodyBegin}{\stepcounter{fixtureDecorations}}
+  \begin{prompt}StyledPromptMarker\end{prompt}
+  \xmStylePromptsfalse
+  \begin{prompt}UnstyledPromptMarker\end{prompt}
+  \ifnum\value{fixtureDecorations}=1\else\fixtureError{Prompt decoration not independent}\fi
+  {% Keep these PDF-only hook overrides local; \pdfOnly itself is not a group.
+    \renewcommand{\xmFoldableTitleStyle}[1]{\paragraph{HeadingFormatMarker #1}}
+    \begin{foldable}[VisibleHeadingMarker]VisibleAccordionBodyMarker.\end{foldable}
+    \renewcommand{\xmFoldableTitleStyle}[1]{}%
+    \begin{foldable}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{foldable}
+  }% Restore the normal title renderer for subsequent foldables.
+  \setcounter{titlenumber}{7}\setcounter{section}{3}\setcounter{subsection}{2}
+  \xmUseActivitySectionNumberstrue
+  \xmShowActivityNumbersfalse
+  \edef\fixtureActual{\thesection/\thesubsection}
+  \def\fixtureExpected{7.3/7.3.2}
+  \ifx\fixtureActual\fixtureExpected\else\fixtureError{Activity section prefix missing}\fi
+  \xmUseActivitySectionNumbersfalse
+  \edef\fixtureActual{\thesection/\thesubsection}
+  \def\fixtureExpected{3/3.2}
+  \ifx\fixtureActual\fixtureExpected\else\fixtureError{Ordinary section numbering not restored}\fi
+}
+\xmShowPrintedAltTextfalse
+\xmShowLinkFootnotesfalse
+\xmalt{OnlineAltMarker}
+\link[OnlineLinkMarker]{https://example.invalid/online}.
+\htmlOnly{OnlineCommandMarker}
+\begin{onlyHtml}OnlineEnvironmentMarker\end{onlyHtml}
+\begin{foldable}[initial=closed, OnlineAccordionHeading]OnlineAccordionBodyMarker.\end{foldable}
+\begin{problem}
+OuterProblemBodyMarker.
+\begin{hint}OnlineHintMarker.\end{hint}
+\begin{question}InnerQuestionBodyMarker.\end{question}
+\end{problem}
+ActivityEndMarker.
+\typeout{REMAINING-ACTIVITY-COMPLETE}
+\end{document}

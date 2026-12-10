@@ -1,0 +1,32 @@
+\documentclass{ximera}
+\usepackage[english,french,dutch,ngerman,portuguese,brazil,american,canadien,brazilian,portuges,main=french]{babel}
+\title{Localization regression}
+\newcommand{\localeProbe}[1]{%
+   \typeout{XM-LOC-#1-problem=\GetTranslation{Problem}}%
+   \typeout{XM-LOC-#1-theorem=\GetTranslation{Theorem}}%
+   \typeout{XM-LOC-#1-lower=\GetTranslation{theorem}}%
+   \typeout{XM-LOC-#1-hint=\GetTranslation{Hint}}%
+   \typeout{XM-LOC-#1-feedback=\GetTranslation{Feedback}}%
+}
+\begin{document}
+\begin{abstract}Localization fixture.\end{abstract}
+\maketitle
+\localeProbe{initial}
+\begin{problem}FrenchProblemMarker.\end{problem}
+{\selectlanguage{dutch}\localeProbe{scoped}}
+\localeProbe{restored}
+\selectlanguage{dutch}\localeProbe{dutch}
+\begin{problem}DutchProblemMarker.\end{problem}
+\selectlanguage{ngerman}\localeProbe{missing}
+\begin{theorem}EnglishFallbackMarker.\end{theorem}
+\selectlanguage{portuguese}\localeProbe{portuguese}
+\selectlanguage{brazil}\localeProbe{brazil}
+\selectlanguage{american}\localeProbe{american}
+\selectlanguage{canadien}\localeProbe{canadien}
+\selectlanguage{portuges}\localeProbe{portuges}
+\selectlanguage{brazilian}\localeProbe{brazilian}
+\selectlanguage{english}\localeProbe{english}
+\foreignlanguage{french}{\localeProbe{foreign} French text.}
+\localeProbe{afterforeign}
+\typeout{LOCALIZATION-FIXTURE-COMPLETE}
+\end{document}

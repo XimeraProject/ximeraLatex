@@ -1,0 +1,57 @@
+\documentclass[onlineProblemNumbers]{ximera}
+\title{Structural Problem Fixture}
+\newcounter{fixtureNumberFormats}
+\newcounter{fixtureOverrideCalls}
+\newcommand{\fixtureError}[1]{\PackageError{structural-problems}{#1}{}}
+\newcommand{\fixtureAssert}[2]{\ifnum\value{#1}=#2\relax\else\fixtureError{Unexpected #1 value: \arabic{#1}, expected #2}\fi}
+\pdfOnly{%
+  \renewcommand{\xmProblemNumberStyle}{\stepcounter{fixtureNumberFormats}\xmReadProblemNumber/\xmReadProblemNumber}
+}
+\begin{document}
+\begin{abstract}Probe read-only number rendering, resets, and scoped overrides.\end{abstract}
+\maketitle
+\begin{problem}
+\pdfOnly{\fixtureAssert{depthICount}{1}\fixtureAssert{problem@Depth}{1}}
+Outer one.
+\begin{question}
+\pdfOnly{\fixtureAssert{depthIICount}{1}\fixtureAssert{problem@Depth}{2}}
+Inner one.
+\end{question}
+\begin{question}
+\pdfOnly{\fixtureAssert{depthIICount}{2}}
+Inner two.
+\end{question}
+\end{problem}
+\pdfOnly{\fixtureAssert{depthICount}{1}\fixtureAssert{depthIICount}{0}\fixtureAssert{problem@Depth}{0}\fixtureAssert{fixtureNumberFormats}{3}}
+{%
+\pdfOnly{\renewcommand{\xmProblemNumberStyle}{\stepcounter{fixtureNumberFormats}}}
+\begin{problem}
+\pdfOnly{\fixtureAssert{depthICount}{2}}
+Outer two.
+\begin{question}
+\pdfOnly{\fixtureAssert{depthIICount}{1}}
+Reset inner one.
+\end{question}
+\end{problem}
+}%
+\pdfOnly{\fixtureAssert{fixtureNumberFormats}{5}}
+\pdfOnly{\let\fixtureSavedNumberStyle\xmProblemNumberStyle}
+{%
+\pdfOnly{%
+  \renewcommand{\xmProblemNumberStyle}{\stepcounter{fixtureOverrideCalls}\xmReadProblemNumber}%
+}
+\begin{exercise}
+\pdfOnly{\fixtureAssert{depthICount}{3}}
+Scoped number style override.
+\end{exercise}
+}%
+\pdfOnly{%
+  \ifx\xmProblemNumberStyle\fixtureSavedNumberStyle\else
+    \fixtureError{Scoped problem number style was not restored}%
+  \fi
+  \fixtureAssert{fixtureOverrideCalls}{1}
+  \fixtureAssert{fixtureNumberFormats}{5}
+  \fixtureAssert{problem@Depth}{0}
+}
+\typeout{STRUCTURAL-PROBLEMS-COMPLETE}
+\end{document}

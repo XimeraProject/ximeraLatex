@@ -1,0 +1,60 @@
+\documentclass[numbers,nonewpage]{xourse}
+\title{Structural Book Fixture}
+\author{Fixture Book Author}
+\date{}
+\newcounter{fixtureCovers}
+\newcounter{fixtureActivities}
+\newcounter{fixtureChapters}
+\newcounter{fixtureSections}
+\newcounter{fixturePractices}
+\newcounter{fixtureChildren}
+\newcommand{\fixtureError}[1]{\PackageError{structural-book}{#1}{}}
+\newcommand{\fixtureAssert}[2]{\ifnum\value{#1}=#2\relax\else\fixtureError{Unexpected #1 value: \arabic{#1}, expected #2}\fi}
+\pdfOnly{%
+  \let\fixtureCover\xmBookTitleFormat
+  \renewcommand{\xmBookTitleFormat}[3]{\stepcounter{fixtureCovers}\fixtureCover{#1}{#2}{#3}}
+  \let\fixtureActivity\xmActivityTitleFormat
+  \renewcommand{\xmActivityTitleFormat}[3]{\stepcounter{fixtureActivities}\fixtureActivity{#1}{#2}{#3}}
+  \let\fixtureChapter\xmChapterTitleFormat
+  \renewcommand{\xmChapterTitleFormat}[2]{\stepcounter{fixtureChapters}\fixtureChapter{#1}{#2}}
+  \let\fixtureSection\xmSectionTitleFormat
+  \renewcommand{\xmSectionTitleFormat}[2]{\stepcounter{fixtureSections}\fixtureSection{#1}{#2}}
+  \renewcommand{\xmPracticeTitleFormat}[4]{%
+    \stepcounter{fixturePractices}%
+    \def\fixtureActual{#1}\def\fixtureExpected{section}%
+    \ifx\fixtureActual\fixtureExpected\else\fixtureError{Practice inherited the wrong numbering role}\fi
+    % Deliberately omit the default renderer. Counters and ToC must still work.
+    {\flushleft\Large\bfseries Practice title override\par}%
+  }
+}
+\begin{document}
+\begin{abstract}Probe book and title role separation.\end{abstract}
+\maketitle
+\pdfOnly{\fixtureAssert{fixtureCovers}{1}\fixtureAssert{titlenumber}{0}}
+\part{Structural part}
+{%
+  \activity{structural-child}
+  \pdfOnly{\fixtureAssert{titlenumber}{1}\fixtureAssert{section}{0}}
+  \chapterstyle
+  \activity{structural-child}
+  \pdfOnly{\fixtureAssert{titlenumber}{2}\fixtureAssert{section}{0}}
+  \sectionstyle
+  \activity{structural-child}
+  \pdfOnly{\fixtureAssert{titlenumber}{2}\fixtureAssert{section}{1}\fixtureAssert{sectiontitlenumber}{1}}
+  \practice{structural-child}
+  \pdfOnly{\fixtureAssert{section}{2}\fixtureAssert{sectiontitlenumber}{2}\fixtureAssert{fixturePractices}{1}}
+  \activity{structural-child}
+  \pdfOnly{\fixtureAssert{section}{3}\fixtureAssert{sectiontitlenumber}{3}}
+}%
+\activity{structural-child}
+\pdfOnly{%
+  \fixtureAssert{titlenumber}{3}
+  \fixtureAssert{section}{0}
+  \fixtureAssert{fixtureActivities}{2}
+  \fixtureAssert{fixtureChapters}{1}
+  \fixtureAssert{fixtureSections}{2}
+  \fixtureAssert{fixturePractices}{1}
+  \fixtureAssert{fixtureChildren}{6}
+}
+\typeout{STRUCTURAL-BOOK-COMPLETE}
+\end{document}
