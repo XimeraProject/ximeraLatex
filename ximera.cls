@@ -167,6 +167,8 @@
 \xmShowAccordionHeadingstrue% Default: print headings.
 \newif\ifxm@trackHintDepth% Preserve historical hint-depth tracking until hint cleanup.
 \xm@trackHintDepthtrue% Default: track nesting.
+\newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
+\xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 
 
 %%

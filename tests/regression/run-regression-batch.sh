@@ -25,13 +25,14 @@ all=(
   check-localization
   check-default-files
   check-html-review
+  check-online-footnotes
   check-hallmos
   run-smoke
   run-option-matrix
 )
 # Only baseline-compatible suites run by default. Pending acceptance suites
 # remain individually selectable and must be enabled with their owning PR.
-baseline=(test-compare-matrix check-baseline-smoke check-generated check-option-gates check-pdf-styling-core check-numbering-style check-hallmos)
+baseline=(test-compare-matrix check-baseline-smoke check-generated check-option-gates check-pdf-styling-core check-numbering-style check-hallmos check-online-footnotes)
 if [ "$#" -eq 0 ]; then set -- "${baseline[@]}"; fi
 if [ "$1" = "--all-candidate" ]; then shift; [ "$#" -eq 0 ] || exit 2; set -- "${all[@]}"; fi
 echo "Selected suites: $*"

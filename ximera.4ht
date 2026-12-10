@@ -61,6 +61,10 @@
 %%
 \newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
 \xm@hallmosScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@inlineFootnoteScriptLoaded% Tracks emission of the inline footnote script.
+\xm@inlineFootnoteScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@popoverFootnoteScriptLoaded% Tracks emission of the popover footnote script.
+\xm@popoverFootnoteScriptLoadedfalse% Default: not emitted.
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
@@ -413,41 +417,49 @@
 }{
 \ifvmode \IgnorePar\fi \EndP\HCode{</div>}\IgnoreIndent%
 }
-\newcounter{footnoteNum}% This will track footnote numbering for the superscript and for the ID.
-\colorlet{fncolor}{red!30!blue}% This is the footnote text coloring. This will allow users to renew this coloring to their own preference if they want to. The default here is a blue coloring. NOTE: Currently; trying to use `footnotecolor' (as a more descriptive color name) breaks everything on my system pretty spectacularly for some reason. This may be just mine or a clash somewhere in the ximera package, so for now I'm leaving it as `fncolor'.
-\renewcommand{\footnote}[1]{\ifvmode\ShowPar\fi
-    \stepcounter{footnoteNum}% Step the counter to make a new footnote
-    %% The following HCode should setup the javascript function that shows or hides the footnote. If you want to change the footnote location, you may want to change the 'inline' part of x.style.display = 'inline'; to another CSS display type, like 'block' or 'inherit'. Current the `x.display.color' seems to not be working.
+%%
+%%%%%%%% The following is from footnotes.dtx
+%%
+\newcounter{footnoteNum}% Shared numbering for both online footnote renderers.
+\colorlet{fncolor}{red!30!blue}% Author-customizable inline footnote color.
+
+% The default renderer keeps its existing inline behavior. Share its function
+% across all notes rather than redefining it on every invocation.
+\newcommand{\xm@loadInlineFootnoteScript}{%
+   \ifxm@inlineFootnoteScriptLoaded\else
     \HCode{
     <script type="text/javascript">
-            function footnotefun(ID) {
+            function footnotefun(ID, button) {
               var x = document.getElementById(ID);
-              if (x.style.display === "none") {
-                x.style.color = "blue";
-                x.style.display = "inline";
-              } else {
-                x.style.display = "none";
-              }
+              if (!x) return;
+              var expanded = x.style.display === "none";
+              x.style.display = expanded ? "inline" : "none";
+              if (button) button.setAttribute("aria-expanded", expanded ? "true" : "false");
             }}
-    \HCode{</script>}
-    %% The next command needs \expandafter in order to expand the counter footnoteNum into a roman character for the footnote ID. These seem to work better than arabic numerals in some cases, although why is not clear.
-    %% The next HCode controls the formatting for the actual footnote reference number (ie the superscript), but not the footnote itself.
+    \HCode{</script>}%
+      \global\xm@inlineFootnoteScriptLoadedtrue
+   \fi
+}
+\newcommand{\xm@inlineFootnote}[1]{%
+   \xm@loadInlineFootnoteScript
     \expandafter\HCode{
-    <span style="position=relative;
-            vertical-align=baseline;">
-            <button onclick='footnotefun("footnote\roman{footnoteNum}")'
+    <span style="position:relative;
+            vertical-align:baseline;">
+            <button type="button" aria-expanded="false"
+                aria-controls="footnote\roman{footnoteNum}"
+                aria-label="\GetTranslation{Footnote} \arabic{footnoteNum}"
+                onclick='footnotefun("footnote\roman{footnoteNum}", this)'
                 style=
                 "background:none!important;
                  color:inherit;
                  border:none;
-                 padding:0!important;
+                 padding:3px!important;
+                 margin:-3px;
                  font: inherit;
                  cursor: pointer;"
                 >
              <sup>}[\arabic{footnoteNum}]
              \HCode{</sup></button>}
-    %% The next command needs \expandafter in order to expand the counter footnoteNum into a roman character for the footnote ID. These seem to work better than arabic numerals in some cases, although why is not clear. Note that the ID counter style choice (roman vs arabic etc) needs to match the previous HCode choice.
-    %% Currently most of the formatting doesn't seem to work as intended, so that still needs to be figured out and fixed. Ideally we would have the footnote appear as a bubble above the footnote superscript when the footnote superscript is clicked.
     \expandafter\HCode{
             <span id="footnote\roman{footnoteNum}"
                 style=
@@ -456,16 +468,107 @@
                 position:relative;
                 left:2px;
                 padding:5px;
-                color:blue;
                 word-wrap:break-word;
-                z-index=9999;
-                overflow=auto;"
+                z-index:9999;
+                overflow:auto;"
                 >
             }
-            \textcolor{fncolor}{(#1)}% Display the actual footnote here with color `fncolor' and within ()'s.
+            \textcolor{fncolor}{(#1)}% Preserve the existing inline color and parentheses.
         \HCode{</span></span>}
-    }% End of footnote definition.
+    }% End of inline renderer.
 
+% Experimental popover renderer: the browser handles native activation,
+% expanded state, light dismissal and keyboard navigation. The script
+% positions the overlay and supplies an inline fallback for older browsers.
+\newcommand{\xm@loadPopoverFootnoteScript}{%
+   \ifxm@popoverFootnoteScriptLoaded\else
+      \HCode{<script type="text/javascript" data-xm-footnote-runtime="popover">
+      (function() {
+        if (window.xmPopoverFootnoteInstalled) return;
+        window.xmPopoverFootnoteInstalled = true;
+        var nativePopover = typeof HTMLElement.prototype.showPopover === "function";
+        function getNote(button) {
+          return document.getElementById(button.getAttribute("popovertarget"));
+        }
+        function prepareFallback() {
+          if (nativePopover) return;
+          document.querySelectorAll(".xm-footnote-marker").forEach(function(button) {
+            var note = getNote(button);
+            if (!note) return;
+            if (button.hasAttribute("aria-expanded")) return;
+            button.setAttribute("aria-controls", note.id);
+            button.setAttribute("aria-expanded", "false");
+            note.hidden = true;
+          });
+        }
+        function placeOpen() {
+          if (!nativePopover) return;
+          document.querySelectorAll(".xm-footnote-marker").forEach(function(button) {
+            var note = getNote(button);
+            if (!note) return;
+            if (!note.matches(":popover-open")) return;
+            var gap = 12;
+            var rect = button.getBoundingClientRect();
+            var box = note.getBoundingClientRect();
+            var width = document.documentElement.clientWidth;
+            var height = document.documentElement.clientHeight;
+            var left = rect.left + (rect.width - box.width) / 2;
+            left = Math.max(gap, Math.min(left, width - box.width - gap));
+            var top = rect.top - box.height - gap;
+            if (Math.sign(top) === -1) top = rect.bottom + gap;
+            top = Math.max(gap, Math.min(top, height - box.height - gap));
+            note.style.inset = "auto";
+            note.style.margin = "0";
+            note.style.left = left + "px";
+            note.style.top = top + "px";
+          });
+        }
+        document.addEventListener("click", function(event) {
+          var button = event.target.closest(".xm-footnote-marker");
+          if (!button) return;
+          var note = getNote(button);
+          if (!note) return;
+          if (nativePopover) {
+            requestAnimationFrame(placeOpen);
+          } else {
+            event.preventDefault();
+            note.hidden = !note.hidden;
+            button.setAttribute("aria-controls", note.id);
+            button.setAttribute("aria-expanded", note.hidden ? "false" : "true");
+          }
+        });
+        if (nativePopover) {
+          document.addEventListener("toggle", placeOpen, true);
+          window.addEventListener("resize", placeOpen);
+          window.addEventListener("scroll", placeOpen, true);
+        } else {
+          document.addEventListener("DOMContentLoaded", prepareFallback);
+          setTimeout(prepareFallback, 0);
+        }
+      })();
+      </script>}%
+      \global\xm@popoverFootnoteScriptLoadedtrue
+   \fi
+}
+\newcommand{\xm@popoverFootnote}[1]{%
+   \xm@loadPopoverFootnoteScript
+   \HCode{<button type="button" class="xm-footnote-marker"
+      popovertarget="footnote\roman{footnoteNum}"
+      aria-label="\GetTranslation{Footnote} \arabic{footnoteNum}"><sup>}[\arabic{footnoteNum}]%
+   \HCode{</sup></button><span class="xm-footnote-content"
+      id="footnote\roman{footnoteNum}" popover="auto">}%
+   #1%
+   \HCode{</span>}%
+}
+\renewcommand{\footnote}[1]{%
+   \ifvmode\ShowPar\fi
+   \stepcounter{footnoteNum}%
+   \ifxmUsePopoverFootnotes
+      \xm@popoverFootnote{#1}%
+   \else
+      \xm@inlineFootnote{#1}%
+   \fi
+}
 %%
 %%%%%%%% The following is from accordion.dtx
 %%
