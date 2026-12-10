@@ -44,7 +44,7 @@ assert "GroupCodeMustNotExecute" not in s
 assert "function validator" not in s
 # TeX4ht may retain the authored math answer commands for MathJax.
 import re
-commands = re.findall(r"\\answer(?:\[[^\]]*\])?\s*\{[12]\}", s)
+commands = re.findall(r"\\answer\s*(?:\[[^\]]*\])?\s*\{[12]\}", s)
 assert s.count("answer respondable") >= 2 or len(commands)==2, commands
 if len(commands)==2:
     assert any("validator=fixtureCheck" in command for command in commands), commands
