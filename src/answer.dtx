@@ -87,8 +87,9 @@
 %%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
-\def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
-\def\endvalidator{\HCode{</div>}}
-
+%<htXimera>% The class provides a warning-only grouped validator fallback; do not emit group JavaScript.
+%<htXimera>% The former HTML implementation is retained here for future repair.
+%<htXimera>% \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
+%<htXimera>% \def\endvalidator{\HCode{</div>}}
 %</htXimera>
 %    \end{macrocode}

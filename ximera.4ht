@@ -296,9 +296,10 @@
 %%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
-\def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
-\def\endvalidator{\HCode{</div>}}
-
+% The class provides a warning-only grouped validator fallback; do not emit group JavaScript.
+% The former HTML implementation is retained here for future repair.
+% \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
+% \def\endvalidator{\HCode{</div>}}
 %%
 %%%%%%%% The following is from choice.dtx
 %%
