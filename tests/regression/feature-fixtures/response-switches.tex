@@ -1,0 +1,74 @@
+\documentclass{ximera}
+\title{InitialTitleMarker}
+\newcounter{fixtureExecution}
+\begin{document}
+\begin{abstract}
+Check prompt collection, free response presentation and independent numbering.
+\end{abstract}
+\maketitle
+\begin{prompt}PresetPromptMarker.\end{prompt}
+\begin{freeResponse}[given=false]PresetResponseMarker.\end{freeResponse}
+\begin{freeResponse}PresetGivenMarker.\end{freeResponse}
+PresetWord: \wordChoice{\choice[correct]{PresetCorrectMarker}\choice{PresetIncorrectMarker}}.
+
+\pdfOnly{%
+  \xmShowPromptstrue
+  \renewcommand{\xmPromptBodyBegin}{\color{blue}}%
+  \begin{prompt}
+  VisiblePromptMarker.
+  \xmShowPromptsfalse
+  \begin{prompt}HiddenNestedPromptMarker.\stepcounter{fixtureExecution}\end{prompt}
+  \end{prompt}
+  \xmShowPromptsfalse
+  \begin{prompt}HiddenPromptMarker.\stepcounter{fixtureExecution}\end{prompt}
+  $1+\begin{prompt}2+\stepcounter{fixtureExecution}\end{prompt}3$.
+  \ifnum\value{fixtureExecution}=0\relax\else
+    \PackageError{response-fixture}{Hidden prompt executed}{}%
+  \fi
+  \xmShowFreeResponsesfalse
+  {\xmFreeResponseDefaultGivenfalse
+   \begin{freeResponse}HiddenDefaultMarker.\end{freeResponse}
+   \begin{freeResponse}[given=true]OverrideGivenMarker.\end{freeResponse}
+   \begin{freeResponse}[given]BareGivenMarker.\end{freeResponse}
+   \begin{freeResponse}[given]OuterGivenMarker.\begin{freeResponse}[false]HiddenLegacyFalseMarker.\end{freeResponse}OuterGivenEndMarker.\end{freeResponse}
+   \begin{freeResponse}HiddenAfterOverrideMarker.\end{freeResponse}}
+  \begin{freeResponse}RestoredDefaultMarker.\end{freeResponse}
+  \begin{freeResponse}[given=false]
+  HiddenResponseMarker.\stepcounter{fixtureExecution}\xmShowFreeResponsestrue
+  \end{freeResponse}
+  \ifnum\value{fixtureExecution}=1\relax\else
+    \PackageError{response-fixture}{Hidden response did not execute exactly once}{}%
+  \fi
+  \renewcommand{\xmBeforeFreeResponseStyle}{\par\textbf{GivenLabelMarker}\par}%
+  \xmDecorateGivenFreeResponsestrue
+  \begin{freeResponse}[true]DecoratedGivenMarker.\end{freeResponse}
+  \renewcommand{\xmBeforeFreeResponseStyle}{}%
+  \xmDecorateGivenFreeResponsesfalse
+  \begin{freeResponse}[true]PlainGivenMarker.\end{freeResponse}
+  \renewcommand{\xmBeforeFreeResponseStyle}{\par\textbf{OrdinaryLabelMarker}\par}%
+  \xmShowFreeResponsestrue
+  \begin{freeResponse}[given=false]
+  VisibleResponseMarker.
+  \xmShowFreeResponsesfalse
+  \begin{freeResponse}[given=false]HiddenNestedResponseMarker.\end{freeResponse}
+  \end{freeResponse}
+  \xmShowOnlyCorrectWordChoicetrue
+  Only: \wordChoice{\choice[correct]{OnlyCorrectMarker}\choice{OnlyIncorrectMarker}}.
+  \xmShowOnlyCorrectWordChoicefalse
+  All: \wordChoice{\choice[correct]{AllCorrectMarker}\choice{AllIncorrectMarker}}.
+  \xmShowActivityNumberstrue
+  \title{NumberedTitleMarker}
+  \maketitle
+  \xmShowActivityNumbersfalse
+  \title{UnnumberedTitleMarker}
+  \maketitle
+}
+\xmShowPromptsfalse
+\xmShowFreeResponsesfalse
+\xmShowOnlyCorrectWordChoicetrue
+\begin{prompt}OnlinePromptMarker.\end{prompt}
+\begin{freeResponse}[given=false]OnlineResponseMarker.\end{freeResponse}
+Online: \wordChoice{\choice[correct]{OnlineCorrectMarker}\choice{OnlineIncorrectMarker}}.
+EndMarker.
+\typeout{RESPONSE-FIXTURE-COMPLETE}
+\end{document}

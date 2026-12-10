@@ -1,0 +1,13 @@
+\documentclass{ximera}
+\title{No Babel localization regression}
+\begin{document}
+\begin{abstract}English default without Babel.\end{abstract}
+\maketitle
+\makeatletter
+\@ifpackageloaded{babel}{\errmessage{Unexpected Babel package}}{}
+\@ifpackageloaded{translations}{\errmessage{Unexpected translations package}}{}
+\makeatother
+\typeout{XM-NO-BABEL=\GetTranslation{Theorem}}
+\begin{problem}DefaultEnglishMarker.\end{problem}
+\typeout{LOCALIZATION-FIXTURE-COMPLETE}
+\end{document}

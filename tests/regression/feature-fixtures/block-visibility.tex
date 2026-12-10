@@ -1,0 +1,87 @@
+\documentclass{ximera}
+\title{Independent block visibility}
+\newcounter{fixtureHintStarts}
+\newcounter{fixtureHintEnds}
+\begin{document}
+\ifcsname validator\endcsname\else\PackageError{visibility-fixture}{Validator compatibility environment missing}{}\fi
+\ifcsname endvalidator\endcsname\else\PackageError{visibility-fixture}{Validator compatibility end missing}{}\fi
+\begin{abstract}
+Check block visibility, legacy presets and balanced nested environments.
+\end{abstract}
+\maketitle
+
+\begin{instructorIntro}PresetIntroMarker.\end{instructorIntro}
+\begin{problem}
+Preset problem.
+\begin{hint}PresetHintMarker.\end{hint}
+\begin{solution}PresetSolutionMarker.\end{solution}
+\begin{feedback}[correct]PresetFeedbackMarker.\end{feedback}
+\begin{feedback}PresetAttemptMarker.\end{feedback}
+\begin{feedback}[true]PresetCustomMarker.\end{feedback}
+\begin{instructorNotes}PresetNotesMarker.\end{instructorNotes}
+\end{problem}
+
+\pdfOnly{%
+  \xmShowHintstrue
+  \xmShowSolutionstrue
+  \xmShowFeedbacktrue
+  \xmShowInstructorNotestrue
+  \renewcommand{\xmHintNumberStyle}[1]{\small\bfseries CustomHintLabel:\hspace{2ex}}%
+  \renewcommand{\xmHintBodyBegin}{\stepcounter{fixtureHintStarts}\small\slshape}%
+  \renewcommand{\xmHintBodyEnd}{\stepcounter{fixtureHintEnds}}%
+  \renewcommand{\xmBeforeSolutionStyle}{\par\textbf{CustomSolutionLabel}\par}%
+  \renewcommand{\xmFeedbackTitleStyle}[1]{\small\bfseries CustomFeedbackLabel:#1\hspace{2ex}}%
+  \renewcommand{\xmBeforeInstructorIntroStyle}{\par\textbf{CustomIntroLabel}\par}%
+  \renewcommand{\xmBeforeInstructorNotesStyle}{\par\textbf{CustomNotesLabel}\par}%
+  \begin{hint}
+  VisibleHintMarker.
+  \xmShowHintsfalse
+  \begin{hint}HiddenNestedHintMarker.\xmShowHintstrue\end{hint}
+  \end{hint}
+  \begin{solution}
+  VisibleSolutionMarker.
+  \xmShowSolutionsfalse
+  \begin{solution}HiddenNestedSolutionMarker.\xmShowSolutionstrue\end{solution}
+  \end{solution}
+  \begin{feedback}[correct]
+  VisibleFeedbackMarker.
+  \xmShowFeedbackfalse
+  \begin{feedback}[attempt]HiddenNestedFeedbackMarker.\xmShowFeedbacktrue\end{feedback}
+  \end{feedback}
+  \begin{instructorIntro}
+  VisibleIntroMarker.
+  \xmShowInstructorNotesfalse
+  \begin{instructorNotes}HiddenNestedNotesMarker.\xmShowInstructorNotestrue\end{instructorNotes}
+  \end{instructorIntro}
+  \begin{instructorNotes}VisibleNotesMarker.\xmShowInstructorNotesfalse\end{instructorNotes}
+  \ifnum\value{fixtureHintStarts}=1\relax\else
+    \PackageError{visibility-fixture}{Hidden nested hint ran its body-begin hook}{}%
+  \fi
+  \ifnum\value{fixtureHintEnds}=1\relax\else
+    \PackageError{visibility-fixture}{Hint body-end hook did not balance}{}%
+  \fi
+}
+
+% The independent print switches must not remove interactive HTML content.
+\xmShowHintsfalse
+\xmShowSolutionsfalse
+\xmShowFeedbackfalse
+\xmShowInstructorNotesfalse
+\begin{problem}
+Second problem.
+\begin{hint}OnlineHintMarker.\xmShowHintstrue\end{hint}
+\begin{solution}OnlineSolutionMarker.\xmShowSolutionstrue\end{solution}
+\begin{feedback}[correct]OnlineFeedbackMarker.\xmShowFeedbacktrue\end{feedback}
+\begin{instructorNotes}OnlineNotesMarker.\xmShowInstructorNotestrue\end{instructorNotes}
+\end{problem}
+\pdfOnly{%
+  \ifnum\value{fixtureHintStarts}=1\relax\else
+    \PackageError{visibility-fixture}{Hidden hint ran its body-begin hook}{}%
+  \fi
+  \ifnum\value{fixtureHintEnds}=1\relax\else
+    \PackageError{visibility-fixture}{Hidden hint ran its body-end hook}{}%
+  \fi
+}
+EndMarker.
+\typeout{VISIBILITY-FIXTURE-COMPLETE}
+\end{document}

@@ -1,0 +1,92 @@
+\documentclass{xourse}
+\title{Remaining Book Switches}
+\date{}
+\newcounter{fixtureTOC}
+\newcounter{fixturePaths}
+\newcounter{fixtureIncludes}
+\newcounter{fixtureStartPage}
+\newcommand{\fixtureError}[1]{\PackageError{remaining-book}{#1}{}}
+\pdfOnly{%
+  \let\fixtureOriginalTOC\tableofcontents
+  \renewcommand{\tableofcontents}{\stepcounter{fixtureTOC}\fixtureOriginalTOC}
+  \renewcommand{\xmPracticePathFormat}[1]{\stepcounter{fixturePaths}\texttt{PracticePathMarker}}
+}
+\begin{document}
+\begin{abstract}Book feature probe.\end{abstract}
+\pdfOnly{%
+  \ifdefined\fixtureLegacyHidden
+    \ifxmShowXourseTOC\fixtureError{Legacy notoc failed}\fi
+    \ifxmBreakAfterActivity\fixtureError{Legacy nonewpage failed}\fi
+    \ifxmShowPracticePaths\fixtureError{Legacy handout path setting failed}\fi
+  \else
+    \ifxmShowXourseTOC\else\fixtureError{ToC default or printstyle override failed}\fi
+    \ifxmBreakAfterActivity\else\fixtureError{Break default or printstyle override failed}\fi
+    \ifxmShowPracticePaths\else\fixtureError{Path default or printstyle override failed}\fi
+  \fi
+  {%
+    \xmShowXourseTOCfalse\xmBreakAfterActivityfalse\xmShowPracticePathsfalse
+    \ifxmShowXourseTOC\fixtureError{Scoped ToC setter failed}\fi
+    \ifxmBreakAfterActivity\fixtureError{Scoped break setter failed}\fi
+    \ifxmShowPracticePaths\fixtureError{Scoped path setter failed}\fi
+    \xmShowXourseTOCtrue\xmBreakAfterActivitytrue\xmShowPracticePathstrue
+    \ifxmShowXourseTOC\else\fixtureError{Scoped ToC reset failed}\fi
+    \ifxmBreakAfterActivity\else\fixtureError{Scoped break reset failed}\fi
+    \ifxmShowPracticePaths\else\fixtureError{Scoped path reset failed}\fi
+  }%
+}
+\maketitle
+\pdfOnly{%
+  \ifdefined\fixtureLegacyHidden
+    \ifnum\value{fixtureTOC}=0\else\fixtureError{Hidden ToC rendered}\fi
+  \else
+    \ifnum\value{fixtureTOC}=1\else\fixtureError{Visible ToC did not render}\fi
+  \fi
+  \setcounter{fixtureStartPage}{\value{page}}
+}
+\htmlOnly{\xmShowXourseTOCfalse\xmBreakAfterActivityfalse\xmShowPracticePathsfalse}
+\activity{remaining-child}
+\pdfOnly{%
+  \ifdefined\fixtureLegacyHidden
+    \ifnum\value{page}=\value{fixtureStartPage}\else\fixtureError{Unexpected activity break}\fi
+  \else
+    \ifnum\value{page}>\value{fixtureStartPage}\else\fixtureError{Missing activity break}\fi
+  \fi
+}
+\practice{remaining-child}
+\pdfOnly{%
+  \ifdefined\fixtureLegacyHidden
+    \ifnum\value{fixturePaths}=0\else\fixtureError{Hidden path rendered}\fi
+  \else
+    \ifnum\value{fixturePaths}=1\else\fixtureError{Visible path missing}\fi
+  \fi
+  {%
+    \xmBreakAfterActivityfalse
+    \setcounter{fixtureStartPage}{\value{page}}
+    \activity{remaining-child}
+    \ifnum\value{page}=\value{fixtureStartPage}\else\fixtureError{Scoped break suppression failed}\fi
+  }%
+  {%
+    \xmShowPracticePathsfalse
+    \practice{remaining-child}
+  }%
+  {%
+    \xmShowPracticePathstrue
+    \practice{remaining-child}
+  }%
+  \ifdefined\fixtureLegacyHidden
+    \ifnum\value{fixturePaths}=1\else\fixtureError{Scoped paths failed}\fi
+  \else
+    \ifnum\value{fixturePaths}=2\else\fixtureError{Scoped paths failed}\fi
+  \fi
+  \ifnum\value{fixtureIncludes}=5\else\fixtureError{Inclusion count changed}\fi
+  \ifdefined\fixtureLegacyHidden
+    \ifxmBreakAfterActivity\fixtureError{Scoped break leaked}\fi
+    \ifxmShowPracticePaths\fixtureError{Scoped path switch leaked}\fi
+  \else
+    \ifxmBreakAfterActivity\else\fixtureError{Scoped break leaked}\fi
+    \ifxmShowPracticePaths\else\fixtureError{Scoped path switch leaked}\fi
+  \fi
+}
+BookEndMarker.
+\typeout{REMAINING-BOOK-COMPLETE}
+\end{document}
