@@ -55,3 +55,107 @@
 \addtranslation{English}{warning}{Warning}% Used in theorems.dtx
 
 \addtranslation{English}{Solution}{Solution}% Used in solution.dtx
+
+% The PDF headings use capitalized keys, while HTML and older authored
+% content also use the original lowercase keys. Share the same translations.
+\addtranslation{English}{Hint}{\GetTranslationFor{English}{hint}}
+\addtranslation{English}{Feedback}{\GetTranslationFor{English}{feedback}}
+\addtranslation{English}{Theorem}{\GetTranslationFor{English}{theorem}}
+\addtranslation{English}{Algorithm}{\GetTranslationFor{English}{algorithm}}
+\addtranslation{English}{Axiom}{\GetTranslationFor{English}{axiom}}
+\addtranslation{English}{Claim}{\GetTranslationFor{English}{claim}}
+\addtranslation{English}{Conclusion}{\GetTranslationFor{English}{conclusion}}
+\addtranslation{English}{Condition}{\GetTranslationFor{English}{condition}}
+\addtranslation{English}{Conjecture}{\GetTranslationFor{English}{conjecture}}
+\addtranslation{English}{Corollary}{\GetTranslationFor{English}{corollary}}
+\addtranslation{English}{Criterion}{\GetTranslationFor{English}{criterion}}
+\addtranslation{English}{Definition}{\GetTranslationFor{English}{definition}}
+\addtranslation{English}{Example}{\GetTranslationFor{English}{example}}
+\addtranslation{English}{Explanation}{\GetTranslationFor{English}{explanation}}
+\addtranslation{English}{Fact}{\GetTranslationFor{English}{fact}}
+\addtranslation{English}{Lemma}{\GetTranslationFor{English}{lemma}}
+\addtranslation{English}{Formula}{\GetTranslationFor{English}{formula}}
+\addtranslation{English}{Idea}{\GetTranslationFor{English}{idea}}
+\addtranslation{English}{Notation}{\GetTranslationFor{English}{notation}}
+\addtranslation{English}{Model}{\GetTranslationFor{English}{model}}
+\addtranslation{English}{Observation}{\GetTranslationFor{English}{observation}}
+\addtranslation{English}{Proposition}{\GetTranslationFor{English}{proposition}}
+\addtranslation{English}{Paradox}{\GetTranslationFor{English}{paradox}}
+\addtranslation{English}{Procedure}{\GetTranslationFor{English}{procedure}}
+\addtranslation{English}{Remark}{\GetTranslationFor{English}{remark}}
+\addtranslation{English}{Summary}{\GetTranslationFor{English}{summary}}
+\addtranslation{English}{Template}{\GetTranslationFor{English}{template}}
+\addtranslation{English}{Warning}{\GetTranslationFor{English}{warning}}
+\addtranslation{English}{Select All}{Select All}% Short HTML label.
+
+% Use the English dictionary for missing translations in other languages.
+\addtranslationfallback{Problem}{\GetTranslationFor{English}{Problem}}
+\addtranslationfallback{Exercise}{\GetTranslationFor{English}{Exercise}}
+\addtranslationfallback{Exploration}{\GetTranslationFor{English}{Exploration}}
+\addtranslationfallback{Question}{\GetTranslationFor{English}{Question}}
+\addtranslationfallback{Multiple Choice}{\GetTranslationFor{English}{Multiple Choice}}
+\addtranslationfallback{Select All Correct Answers}{\GetTranslationFor{English}{Select All Correct Answers}}
+\addtranslationfallback{hint}{\GetTranslationFor{English}{hint}}
+\addtranslationfallback{Free Response}{\GetTranslationFor{English}{Free Response}}
+\addtranslationfallback{Free Response (Given)}{\GetTranslationFor{English}{Free Response (Given)}}
+\addtranslationfallback{feedback}{\GetTranslationFor{English}{feedback}}
+\addtranslationfallback{attempt}{\GetTranslationFor{English}{attempt}}
+\addtranslationfallback{correct}{\GetTranslationFor{English}{correct}}
+\addtranslationfallback{Instructor Introduction}{\GetTranslationFor{English}{Instructor Introduction}}
+\addtranslationfallback{Instructor Notes}{\GetTranslationFor{English}{Instructor Notes}}
+\addtranslationfallback{theorem}{\GetTranslationFor{English}{theorem}}
+\addtranslationfallback{algorithm}{\GetTranslationFor{English}{algorithm}}
+\addtranslationfallback{axiom}{\GetTranslationFor{English}{axiom}}
+\addtranslationfallback{claim}{\GetTranslationFor{English}{claim}}
+\addtranslationfallback{conclusion}{\GetTranslationFor{English}{conclusion}}
+\addtranslationfallback{condition}{\GetTranslationFor{English}{condition}}
+\addtranslationfallback{conjecture}{\GetTranslationFor{English}{conjecture}}
+\addtranslationfallback{corollary}{\GetTranslationFor{English}{corollary}}
+\addtranslationfallback{criterion}{\GetTranslationFor{English}{criterion}}
+\addtranslationfallback{definition}{\GetTranslationFor{English}{definition}}
+\addtranslationfallback{example}{\GetTranslationFor{English}{example}}
+\addtranslationfallback{explanation}{\GetTranslationFor{English}{explanation}}
+\addtranslationfallback{fact}{\GetTranslationFor{English}{fact}}
+\addtranslationfallback{lemma}{\GetTranslationFor{English}{lemma}}
+\addtranslationfallback{formula}{\GetTranslationFor{English}{formula}}
+\addtranslationfallback{idea}{\GetTranslationFor{English}{idea}}
+\addtranslationfallback{notation}{\GetTranslationFor{English}{notation}}
+\addtranslationfallback{model}{\GetTranslationFor{English}{model}}
+\addtranslationfallback{observation}{\GetTranslationFor{English}{observation}}
+\addtranslationfallback{proposition}{\GetTranslationFor{English}{proposition}}
+\addtranslationfallback{paradox}{\GetTranslationFor{English}{paradox}}
+\addtranslationfallback{procedure}{\GetTranslationFor{English}{procedure}}
+\addtranslationfallback{remark}{\GetTranslationFor{English}{remark}}
+\addtranslationfallback{summary}{\GetTranslationFor{English}{summary}}
+\addtranslationfallback{template}{\GetTranslationFor{English}{template}}
+\addtranslationfallback{warning}{\GetTranslationFor{English}{warning}}
+\addtranslationfallback{Solution}{\GetTranslationFor{English}{Solution}}
+\addtranslationfallback{Hint}{\GetTranslationFor{English}{Hint}}
+\addtranslationfallback{Feedback}{\GetTranslationFor{English}{Feedback}}
+\addtranslationfallback{Theorem}{\GetTranslationFor{English}{Theorem}}
+\addtranslationfallback{Algorithm}{\GetTranslationFor{English}{Algorithm}}
+\addtranslationfallback{Axiom}{\GetTranslationFor{English}{Axiom}}
+\addtranslationfallback{Claim}{\GetTranslationFor{English}{Claim}}
+\addtranslationfallback{Conclusion}{\GetTranslationFor{English}{Conclusion}}
+\addtranslationfallback{Condition}{\GetTranslationFor{English}{Condition}}
+\addtranslationfallback{Conjecture}{\GetTranslationFor{English}{Conjecture}}
+\addtranslationfallback{Corollary}{\GetTranslationFor{English}{Corollary}}
+\addtranslationfallback{Criterion}{\GetTranslationFor{English}{Criterion}}
+\addtranslationfallback{Definition}{\GetTranslationFor{English}{Definition}}
+\addtranslationfallback{Example}{\GetTranslationFor{English}{Example}}
+\addtranslationfallback{Explanation}{\GetTranslationFor{English}{Explanation}}
+\addtranslationfallback{Fact}{\GetTranslationFor{English}{Fact}}
+\addtranslationfallback{Lemma}{\GetTranslationFor{English}{Lemma}}
+\addtranslationfallback{Formula}{\GetTranslationFor{English}{Formula}}
+\addtranslationfallback{Idea}{\GetTranslationFor{English}{Idea}}
+\addtranslationfallback{Notation}{\GetTranslationFor{English}{Notation}}
+\addtranslationfallback{Model}{\GetTranslationFor{English}{Model}}
+\addtranslationfallback{Observation}{\GetTranslationFor{English}{Observation}}
+\addtranslationfallback{Proposition}{\GetTranslationFor{English}{Proposition}}
+\addtranslationfallback{Paradox}{\GetTranslationFor{English}{Paradox}}
+\addtranslationfallback{Procedure}{\GetTranslationFor{English}{Procedure}}
+\addtranslationfallback{Remark}{\GetTranslationFor{English}{Remark}}
+\addtranslationfallback{Summary}{\GetTranslationFor{English}{Summary}}
+\addtranslationfallback{Template}{\GetTranslationFor{English}{Template}}
+\addtranslationfallback{Warning}{\GetTranslationFor{English}{Warning}}
+\addtranslationfallback{Select All}{\GetTranslationFor{English}{Select All}}
