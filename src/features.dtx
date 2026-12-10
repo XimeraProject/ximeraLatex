@@ -1,0 +1,98 @@
+% \subsection{Feature switches and internal state}
+% Declare all class-owned conditionals and their initial values here, before
+% options are processed. Collection-only switches are extracted before the
+% parent class loads; HTML-only script guards belong to the HTML adapter.
+%    \begin{macrocode}
+%<*classXimera>
+%%
+%%%%%%%% The following is from features.dtx
+%%
+%% Single authoritative compilation-backend check; distinct from content visibility.
+\newif\ifonline% Actual TeX4ht backend; otherwise PDF.
+\onlinefalse% Default: PDF until backend detected.
+\ifdefined\HCode
+   \onlinetrue
+\else
+   \onlinefalse
+\fi
+
+\newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists.
+\xmShowCorrectChoiceMarkstrue% Default: show marks.
+\newif\ifxmShowAnswers% Fill ordinary answer blanks in PDF.
+\xmShowAnswerstrue% Default: show answers.
+\newif\ifxmDecorateGivenAnswers% Decorate given answers with a labeled box in PDF.
+\xmDecorateGivenAnswerstrue% Default: decorate.
+\newif\ifxmShowAuthorAttribution% Print activity author attribution.
+\xmShowAuthorAttributiontrue% Default: show authors.
+\newif\ifxmBreakAfterProblem% Start a new PDF page after a problem.
+\xmBreakAfterProblemfalse% Default: keep continuous.
+\newif\ifxmShowOnlineProblemNumbers% Display (hierarchical) numbers on online problems.
+\xmShowOnlineProblemNumbersfalse% Default: hide numbers.
+\newif\ifxmShowHints% Display hints in PDF.
+\xmShowHintstrue% Default: show hints.
+\newif\ifxmShowSolutions% Display solutions in PDF.
+\xmShowSolutionstrue% Default: show solutions.
+\newif\ifxmShowFeedback% Display feedback in PDF.
+\xmShowFeedbacktrue% Default: show feedback.
+\newif\ifxmShowInstructorNotes% Display instructor introductions and notes.
+\xmShowInstructorNotestrue% Default: show notes.
+\newif\ifxmShowPrompts% Display prompts (from the prompt environment) in PDF.
+\xmShowPromptstrue% Default: show prompts.
+\newif\ifxmShowFreeResponses% Display nongiven free responses in PDF.
+\xmShowFreeResponsestrue% Default: show responses.
+\newif\ifxmDecorateGivenFreeResponses% Label given free responses in PDF.
+\xmDecorateGivenFreeResponsestrue% Default: label responses.
+\newif\ifxmShowOnlyCorrectWordChoice% Print only the correct word-choice option.
+\xmShowOnlyCorrectWordChoicefalse% Default: show all choices.
+\newif\ifxmShowActivityNumbers% Number activity titles in PDF.
+\xmShowActivityNumbersfalse% Default: omit numbers.
+\newif\ifxmShowPracticePaths% Print practice file paths in PDF.
+\xmShowPracticePathstrue% Default: show paths.
+\newif\ifxmShowLearningOutcomes% Display learning outcome lists.
+\xmShowLearningOutcomestrue% Default: show outcomes.
+\newif\ifxmShowLinkFootnotes% Add URL footnotes to named PDF links.
+\xmShowLinkFootnotestrue% Default: add footnotes.
+\newif\ifxmShowPrintedAltText% Print image alt text when legacy gate permits.
+\xmShowPrintedAltTexttrue% Default: print alt text.
+\newif\ifxmStylePrompts% Apply special PDF formatting to visible prompt environments.
+\xmStylePromptstrue% Default: style prompts.
+\newif\ifxmLoadPreamble% Load the automatic shared LaTeX preamble if present.
+\xmLoadPreambletrue% Default: load preamble.
+\newif\ifxmLoadPrintstyle% Load the automatic PDF printstyle if present.
+\xmLoadPrintstyletrue% Default: load printstyle.
+\newif\ifxmShowHtmlOnlyInPdf% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally).
+\xmShowHtmlOnlyInPdffalse% Default: omit; not for permanent use.
+\newif\ifxmUseActivitySectionNumbers% Prefix internal section numbers with activity number.
+\xmUseActivitySectionNumbersfalse% Default: use ordinary numbers.
+\newif\ifxmUseExpandableHints% Render online hints as expandable content.
+\xmUseExpandableHintstrue% Default: use expandable hints.
+
+%% Additional presentation switches and internal state
+\newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
+\xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
+%<classXimera>% Internal state used while processing class options.
+\newif\ifxm@handoutRequested% Remember handout selection during option processing.
+\xm@handoutRequestedfalse% Default: not selected.
+\newif\ifxm@useOnlinePresentationPreset% Apply online-oriented presentation, also for special PDF compilation.
+\xm@useOnlinePresentationPresetfalse% Default: ordinary PDF presentation.
+\newif\iffirstinlinechoice% Track the first inline word-choice item.
+\firstinlinechoicetrue% Default: first item.
+\newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
+\xmShowAccordionHeadingstrue% Default: print headings.
+\newif\ifxm@trackHintDepth% Preserve historical hint-depth tracking until hint cleanup.
+\xm@trackHintDepthtrue% Default: track nesting.
+%</classXimera>
+%    \end{macrocode}
+
+%    \begin{macrocode}
+%<*classXourse>
+%%
+%%%%%%%% The following is from features.dtx
+%%
+\newif\ifxmShowXourseTOC% Automatically print the collection table of contents.
+\xmShowXourseTOCtrue% Default: include ToC.
+\newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
+\xmBreakAfterActivitytrue% Default: break pages.
+%</classXourse>
+%    \end{macrocode}
+

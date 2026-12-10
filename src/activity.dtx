@@ -7,6 +7,9 @@
 % |\subfile|.
 %    \begin{macrocode}
 %<*classXourse>
+%%
+%%%%%%%% The following is from activity.dtx
+%%
 \newcommand{\skip@preamble}{%
     \let\document\relax\let\enddocument\relax%
     \newenvironment{document}{\let\input\otherinput}{}%
@@ -43,8 +46,7 @@
 % When |notoc| option is used, we do not include a table of contents.
 % Otherwise we include a table of contents in every course packet.
 %    \begin{macrocode}
-\ifnotoc
-\else
+\ifxmShowXourseTOC
   \tableofcontents\clearpage
   \clearpage
 \fi
@@ -77,71 +79,43 @@
 % preamble of the included file.
 %    \begin{macrocode}
 %<*classXourse>
-\ifnonewpage
 \newcommand{\activity}[2][]{%
-	\setkeys{activity}{#1}
+  \setkeys{activity}{#1}
   \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\par\vspace{\topsep}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup%
+  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
   \let\input\otherinput}
-\else
-\newcommand{\activity}[2][]{%
-	\setkeys{activity}{#1}
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\clearpage
-  \let\input\otherinput}
-\fi
 \relax
 %</classXourse>
 %    \end{macrocode}
 
 %    \begin{macrocode}
 %<*htXourse>
+%%
+%%%%%%%% The following is from activity.dtx
+%%
 \renewcommand\activity[2][]{%
 \ifvmode \IgnorePar\fi \EndP\HCode{<a class="activity card \activitystyle" href="#2" data-options="#1">#2</a>}\IgnoreIndent%
 }
 %</htXourse>
 %    \end{macrocode}
 
-% When running xake, we can just ignore activities
-%    \begin{macrocode}
-%<*classXourse>
-\ifxake
-\renewcommand\activity[2][]{}
-\fi
-%</classXourse>
-%    \end{macrocode}
 
 
 % \subsubsection{Practice activities}
 % \DescribeMacro{\practice}{Like |\activity| but not expecting a title.}
 %    \begin{macrocode}
 %<*classXourse>
-\ifhandout
-\newcommand{\practice}[2][]{
-	\setkeys{practice}{#1}%!!!!!
+\def\xm@practicePathFormat#1{\texttt{\detokenize{#1}}}
+\newcommand{\practice}[2][]{\ifxmShowPracticePaths\xm@practicePathFormat{#2}\else\space\fi%
+  \setkeys{practice}{#1}%!!!!!
   \renewcommand{\input}[1]{}
   \begingroup\skip@preamble\otherinput{#2}\endgroup
   \let\input\otherinput}
-\else
-\newcommand{\practice}[2][]{\texttt{\detokenize{#2}}%% gives file name for practice
-	\setkeys{practice}{#1}%!!!!!
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup
-  \let\input\otherinput}
-\fi
 \relax
 %</classXourse>
 %    \end{macrocode}
 
-% The practice environment does nothing, but will eventually produce
-% exercises at the end of an activity
-%    \begin{macrocode}
-%<*classXourse>
-\ifxake
-\renewcommand\practice[2][]{}
-\fi
-%</classXourse>
-%    \end{macrocode}
 
 % I suppose it is reasonable for practice cards to NOT have an activitystyle, since the activitystyle is basically PRACTICE.
 %    \begin{macrocode}

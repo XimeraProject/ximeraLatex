@@ -1,101 +1,46 @@
 % \subsubsection{Instructor notes}
 %    \begin{macrocode}
 %<*classXimera>
-
-%% instructor intro/instructor notes
 %%
-\ifhandout % what follows is handout behavior
-	\ifinstructornotes
-	\newenvironment{instructorIntro}%
-		       {%
-			 \begin{trivlist}
-			 \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}]
-			}
-		       % %% line at the bottom} 
-		       {
-			 \end{trivlist}
-			 \par\addvspace{.5ex}\nobreak\noindent\hung
-		       }
-	\else
-	\newenvironment{instructorIntro}%
-		       {%
-			 \setbox0\vbox\bgroup
-		       }
-		       {%If this mysteriously starts breaking
-                        % remove \ignorespacesafterend
-			 \egroup\ignorespacesafterend
-		       }
-	               \fi
-\else% for handout, so what follows is default
-\ifinstructornotes
-		\newenvironment{instructorIntro}%
-			       {%
-			         \setbox0\vbox\bgroup
-			       }
-			{%
-			  \egroup
-			}
-	                \else
-		        \newenvironment{instructorIntro}%
-			{%
-			  \begin{trivlist}
-			  \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}]
-			}
-			% %% line at the bottom} 
-			{
-			  \end{trivlist}
-			  \par\addvspace{.5ex}\nobreak\noindent\hung
-			}
-	                \fi
+%%%%%%%% The following is from instructornotes.dtx
+%%
+
+\newcommand{\xm@InstructorIntroLabelFormat}{\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}}
+\newcommand{\xm@InstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
+\newcommand{\xm@InstructorBodyFormat}{}
+\newcommand{\xm@AfterInstructorBlock}{\par\addvspace{.5ex}\nobreak\noindent\hung}
+\newcommand{\xm@instructorVisibleEnd}{ \end{trivlist}\xm@AfterInstructorBlock}
+\newcommand{\xm@instructorHiddenEnd}{\egroup}
+\newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
+\ifonline
+  \expandafter\@firstoftwo
+\else
+  \expandafter\@secondoftwo
 \fi
+{\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
+{\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
+\newcommand{\xm@instructorBegin}[2]{%
+  \xm@ifShowInstructorNotes
+    \let\xm@instructorEnd\xm@instructorVisibleEnd
+    \begin{trivlist}
+    \item[\hskip \labelsep#1]
+    \xm@InstructorBodyFormat
+  \else
+    \let\xm@instructorEnd#2%
+    \setbox0\vbox\bgroup
+  \fi
+}
+\newenvironment{instructorIntro}{%
+  \ifxmIgnoreHiddenIntroSpace
+    \let\xm@introHiddenEnd\xm@instructorHiddenIntroEnd
+  \else
+    \let\xm@introHiddenEnd\xm@instructorHiddenEnd
+  \fi
+  \xm@instructorBegin{\xm@InstructorIntroLabelFormat}{\xm@introHiddenEnd}%
+}{\xm@instructorEnd}
+\newenvironment{instructorNotes}{%
+  \xm@instructorBegin{\xm@InstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
+}{\xm@instructorEnd}
 
-
-
-
-%% instructorNotes environment
-\ifhandout % what follows is handout behavior
-\ifinstructornotes
-\newenvironment{instructorNotes}%
-	       {%
-		 \begin{trivlist}
-		 \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}]
-	       }
-	       % %% line at the bottom} 
-	       {
-			\end{trivlist}
-		 \par\addvspace{.5ex}\nobreak\noindent\hung
-	       }
-	       \else
-		\newenvironment{instructorNotes}%
-			       {%
-			         \setbox0\vbox\bgroup
-			       }
-			{%
-			  \egroup
-			}
-	                \fi
-\else% for handout, so what follows is default
-\ifinstructornotes
-\newenvironment{instructorNotes}%
-	       {%
-		 \setbox0\vbox\bgroup
-	       }
-	       {%
-		 \egroup
-	       }
-	       \else
-	       \newenvironment{instructorNotes}%
-		              {%
-			        \begin{trivlist}
-			        \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}]
-		              }
-		              % %% line at the bottom} 
-		              {
-			        \end{trivlist}
-			        \par\addvspace{.5ex}\nobreak\noindent\hung
-		              }
-	                      \fi
-                              \fi
-                              
 %</classXimera>
 %    \end{macrocode}

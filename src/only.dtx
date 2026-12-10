@@ -14,22 +14,33 @@
 % For more advanced usage also commands \verb|\ifonline| and \verb|ifonlineTF| are provided.
 % \\
 % The technique used to distinguish between the PDF-version and the online HTML-version is always the existence of the TeX4ht macro \verb|\HCode|.
-% Older distinctions such as \verb|\ifxake|, \verb|ifhandout| or \verb|\iftikzexport| should no longer be used for this purpose.
+% Older distinctions such as \verb|\ifonline|, \verb|ifhandout| or \verb|\iftikzexport| should no longer be used for this purpose.
 %
 
 % \DescribeEnv{prompt}{The prompt part for mathmode}
 %    \begin{macrocode}
 %<*classXimera>
-\ifxake
+%%
+%%%%%%%% The following is from only.dtx
+%%
+\newcommand{\xm@PromptBodyFormat}{\color{gray!50!black}}
+\ifonline
         \newenvironment{prompt}{}{}
 \else
-\ifhandout
-	\NewEnviron{prompt}{}
-    % Breaks when put in mathmode ?
-    % \newenvironment{prompt}{\suppress}{\endsuppress} 
-\else
-	\newenvironment{prompt}{\bgroup\color{gray!50!black}}{\egroup}
-\fi
+\newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xm@PromptBodyFormat\fi}
+\newcommand{\xm@promptVisibleEnd}{\egroup}
+\newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
+\newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
+\newenvironment{prompt}{%
+  \ifxmShowPrompts
+    \let\xm@promptBegin\xm@promptVisibleBegin
+    \let\xm@promptEnd\xm@promptVisibleEnd
+  \else
+    \let\xm@promptBegin\xm@promptHiddenBegin
+    \let\xm@promptEnd\xm@promptHiddenEnd
+  \fi
+  \xm@promptBegin
+}{\xm@promptEnd}
 \fi
 %    \end{macrocode}
 % \DescribeEnv{onlyHtml}{Only display online}
@@ -38,19 +49,28 @@
 % \\
 % \DescribeEnv{onlineOnly}{Only display online (deprecated: use onlyHtml instead)}
 %    \begin{macrocode}
-\ifdefined\HCode
+\newcommand{\xm@HtmlOnlyBodyFormat}{\color{red!50!black}}
+\ifonline
 	\newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
 	\newenvironment{onlyHtml}{\bgroup}{\egroup}
 	\newenvironment{onlineOnly}{\bgroup}{\egroup}
 \else
 	\newenvironment{onlyPdf}{\bgroup}{\egroup}
-	\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-		\newenvironment{onlyHtml}{\bgroup\color{red!50!black}}{\egroup}
-		\newenvironment{onlineOnly}{\bgroup\color{red!50!black}}{\egroup}
-	\else
-		\newenvironment{onlyHtml}{\setbox0\vbox\bgroup}{\egroup}
-		\newenvironment{onlineOnly}{\setbox0\vbox\bgroup}{\egroup}
-	\fi
+  \ifdefined\xmPrintHtmlOnlyAlsoInPdf
+    \xmShowHtmlOnlyInPdftrue
+  \fi
+  \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xm@HtmlOnlyBodyFormat}
+  \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
+  \newcommand{\xm@htmlOnlyEnvBegin}{%
+    \ifxmShowHtmlOnlyInPdf
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyVisibleBegin
+    \else
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyHiddenBegin
+    \fi
+    \xm@htmlOnlyBegin
+  }
+  \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
+  \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
 \fi
 
 %    \end{macrocode}
@@ -59,17 +79,19 @@
 % \DescribeMacro{\pdfOnly}{Only display in the PDF}
 %    \begin{macrocode}
 
-\ifdefined\HCode
+\ifonline
 	\newcommand{\pdfOnly}[1]{}
 	\newcommand{\htmlOnly}[1]{#1}
 \else
-	\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-		\newcommand{\pdfOnly}[1]{#1}
-		\newcommand{\htmlOnly}[1]{\bgroup\color{red!50!black}#1\egroup}
-	\else
-		\newcommand{\pdfOnly}[1]{#1}
-		\newcommand{\htmlOnly}[1]{}
-	\fi
+  \newcommand{\pdfOnly}[1]{#1}
+  \newcommand{\htmlOnly}[1]{%
+    \ifxmShowHtmlOnlyInPdf
+      \expandafter\@firstofone
+    \else
+      \expandafter\@gobble
+    \fi
+    {\bgroup\xm@HtmlOnlyBodyFormat#1\egroup}%
+  }
 \fi
 
 %    \end{macrocode}
@@ -80,11 +102,5 @@
 % An alternatife for \pdfOnly/\begin{htmlOnly} : 
 % Usage: Hello \ifonlineTF{online reader}{PDF reader}
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
-\newif{\ifonline}
-\ifdefined\HCode
-\onlinetrue
-\else
-\onlinefalse
-\fi
 %</classXimera>
 %    \end{macrocode}

@@ -8,6 +8,7 @@ cd "$root"
 all=(
   test-compare-matrix
   check-baseline-smoke
+  check-option-gates
   check-generated
   check-housekeeping-review
   check-review-presentation
@@ -28,7 +29,7 @@ all=(
 )
 # Only baseline-compatible suites run by default. Pending acceptance suites
 # remain individually selectable and must be enabled with their owning PR.
-baseline=(test-compare-matrix check-baseline-smoke)
+baseline=(test-compare-matrix check-baseline-smoke check-generated check-option-gates)
 if [ "$#" -eq 0 ]; then set -- "${baseline[@]}"; fi
 if [ "$1" = "--all-candidate" ]; then shift; [ "$#" -eq 0 ] || exit 2; set -- "${all[@]}"; fi
 echo "Selected suites: $*"

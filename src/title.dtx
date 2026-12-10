@@ -4,6 +4,9 @@
 % \DescribeMacro{\author}{Activities have authors.  Warn the user if no author is provided.}
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from title.dtx
+%%
 \let\@emptyauthor\@author
 \def\@authorfootnote{\gdef\@thefnmark{}\@footnotetext}
 \def\author#1{\gdef\@author{#1}}
@@ -13,6 +16,9 @@
 % Include author name in meta tags
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from title.dtx
+%%
 \Configure{@HEAD}{\HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}}
 %</htXimera>
 %    \end{macrocode}
@@ -37,8 +43,8 @@
 \setcounter{titlenumber}{0}
 
 \newpagestyle{main}{
-\sethead[\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
-{}{}{\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
+\sethead[\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
+{}{}{\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
 \setfoot[\thepage][][] % even
 {}{}{\thepage} % odd
 }
@@ -51,22 +57,19 @@
 \renewcommand\maketitle{%
   \addtocounter{titlenumber}{1}%
   {\flushleft\large\bfseries \@pretitle\par\vspace{-1em}}
-  {\flushleft\LARGE\bfseries {\ifnumbers\thetitlenumber\fi}{\ifnumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
+  {\flushleft\LARGE\bfseries {\ifxmShowActivityNumbers\thetitlenumber\fi}{\ifxmShowActivityNumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
   \phantomsection%
-  \ifnumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
+  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
   \vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\par\vspace{2em}
   %\ifnooutcomes\else\let\thefootnote\relax\footnote{Learning outcomes: \theoutcomes}\fi% Depreciated with new outcome mechanism.
-  \ifnoauthor\else\@authorfootnote{Author(s):~\@author}\fi
+  \ifxmShowAuthorAttribution\@authorfootnote{Author(s):~\@author}\fi
   \aftergroup\@afterindentfalse
   \aftergroup\@afterheading}
 
-\ifnumbers
-\setcounter{secnumdepth}{2}
-\renewcommand{\thesection}{\arabic{titlenumber}.\arabic{section}}
-\renewcommand{\thesubsection}{\arabic{titlenumber}.\arabic{section}.\arabic{subsection}}
-\else
-\setcounter{secnumdepth}{-2}
-\fi
+\let\xm@baseThesection\thesection
+\let\xm@baseThesubsection\thesubsection
+\renewcommand{\thesection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}\else\xm@baseThesection\fi}
+\renewcommand{\thesubsection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}.\arabic{subsection}\else\xm@baseThesubsection\fi}
 
 \def\activitystyle{}
 \newcounter{sectiontitlenumber}
@@ -107,7 +110,7 @@
 }}
 
 
-\iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
+\ifxm@useOnlinePresentationPreset%% allows xake to handle \chapterstyle and \sectionstye
 \renewcommand\chapterstyle{\def\activitystyle{chapter}}
 \renewcommand\sectionstyle{\def\activitystyle{section}}
 \else

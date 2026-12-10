@@ -3,6 +3,9 @@
 % \DescribeMacro{\xmDefaultGraphicsPath}{Base graphicspath, deafult '/xmPictures'. Can only be changed BEFORE loading ximera.cls!}
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from image.dtx
+%%
 % Provide a default graphicspath
 % (somewhat tricky: an activity can be included in a xourse in a wildly different path !)
 % Suggested convention: put all images in i /pictures folder in the root of your project
@@ -29,9 +32,9 @@
 \providecommand\xmaltprint{}   
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
 \newcommand{\xmalt}[1]{%     %% see infra for HTML implementation;  2026, J. Kuan
-  \ifdefined\xmaltprint%
+  \ifxmShowPrintedAltText\ifdefined\xmaltprint%
      {\footnotesize\color{gray}Alt text: #1}%
-  \fi%
+  \fi\fi%
 }
 %</classXimera>
 %    \end{macrocode}
@@ -41,6 +44,9 @@
 % clicks on the image, it zooms in.
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from image.dtx
+%%
 \newcounter{imagealt}
 \setcounter{imagealt}{0}
 \renewenvironment{image}[1][]{\stepcounter{imagealt}%
@@ -54,6 +60,9 @@
 }
 %</htXimera>
 %<*cfgXimera>
+%%
+%%%%%%%% The following is from image.dtx
+%%
 %%  Although we accept many formats, SVG is preferred on the web.
 %%  Since we have a different mechanism for producing |alt| text, we
 %%  want to ignore tex4ht's own method fo producing alt text.

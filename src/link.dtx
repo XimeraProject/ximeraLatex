@@ -1,42 +1,49 @@
-% Hyperlinks to outside documents
+% \subsection{link}
+% Named PDF links can add URL footnotes; HTML stars choose same-tab navigation. Omitted link text is the URL; explicit empty text remains empty.
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from link.dtx
+%%
+\newcommand{\xm@linkFootnoteText}[2]{See #1 at \url{#2}}% Default printed link footnote text.
 %% \link[name]{url}   (opens in new tab)
 %% \link*[name]{url}   (opens in *same* tab)  (this was default behaviour for \link till 2025/06))
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
 %%  The footnote is not added after  \let\xmLinkHasFootnote\undefined
 \def\xmLinkHasFootnote{1}
-\NewDocumentCommand{\link}{s o m}%
- {%
-\ifdefined\HCode%
-  \IfBooleanTF{#1}%
-    { % Starred version    %
-      \IfNoValueTF{#2}%
-        {    \HCode{<a href="#3">}\Hurl{#3}\HCode{</a>}}%
-        {    \HCode{<a href="#3">}#2\HCode{</a>}}%
-    }%
-    { % Unstarred version%
-      \IfNoValueTF{#2}%
-        {    \HCode{<a href="#3" target="_blank">}\Hurl{#3}\HCode{</a>}}%
-        {    \HCode{<a href="#3" target="_blank">}#2\HCode{</a>}}%
-    }%
-\else   % PDF %
-      \IfNoValueTF{#2}%
-        {\url{#3}}%
-        {\href{#3}{#2}\ifdefined\xmLinkHasFootnote\footnote{See #2 at \url{#3}}\fi}% SWITCH ARGS ... !%
- \fi%
- }%
 
+%<classXimera>% PDF implementation; ximera.4ht supplies the HTML renderer.
+%<classXimera>% Argument specification {s o m}:
+%<classXimera>% s (#1): optional star, tested with \IfBooleanTF in the HTML adapter.
+%<classXimera>% o (#2): optional bracketed link text, tested with \IfNoValueTF.
+%<classXimera>% m (#3): mandatory destination URL in braces.
+%<classXimera>% Omitted link text displays the URL itself; empty brackets are explicit text.
+%<classXimera>% The star is accepted but has no effect on PDF rendering.
+\NewDocumentCommand{\link}{s o m}{%
+   \IfNoValueTF{#2}%
+      {\url{#3}}%
+      {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xm@linkFootnoteText{#2}{#3}}\fi\fi}%
+}
 %</classXimera>
 %    \end{macrocode}
-
-
 %    \begin{macrocode}
 %<*htXimera>
-
-% because hyperref redefines stuff atbegindocument, we do too.
-% NOTE 202506: Is this needed/wanted?
+%%
+%%%%%%%% The following is from link.dtx
+%%
 \AtBeginDocument{\renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}}
 
+%% HTML rendering for the public link command. The class supplies its PDF form.
+%<htXimera>% Argument specification {s o m}:
+%<htXimera>% s (#1): optional star, tested with \IfBooleanTF.
+%<htXimera>% o (#2): optional bracketed link text, tested with \IfNoValueTF.
+%<htXimera>% m (#3): mandatory destination URL in braces.
+%<htXimera>% Omitted link text displays the URL itself; empty brackets are explicit text.
+%<htXimera>% The star selects same-tab navigation; unstarred opens a new tab.
+\RenewDocumentCommand{\link}{s o m}{%
+  \IfBooleanTF{#1}{\HCode{<a href="#3">}}{\HCode{<a href="#3" target="_blank">}}%
+  \IfNoValueTF{#2}{\Hurl{#3}}{#2}%
+  \HCode{</a>}%
+}
 %</htXimera>
 %    \end{macrocode}

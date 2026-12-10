@@ -5,7 +5,8 @@
 %% The original source files were:
 %%
 %% ximera.dtx  (with options: `classXourse')
-%% src/optionsxourse.dtx  (with options: `classXourse')
+%% src/features.dtx  (with options: `classXourse')
+%% src/classoptions.dtx  (with options: `classXourse')
 %% src/activity.dtx  (with options: `classXourse')
 %% src/sectioning.dtx  (with options: `classXourse')
 %% src/logo.dtx  (with options: `classXourse')
@@ -29,16 +30,28 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newif\ifnotoc
-\notocfalse
-\DeclareOption{notoc}{\notoctrue}
-\newif\ifnonewpage
-\nonewpagefalse
-\DeclareOption{nonewpage}{\nonewpagetrue}
+
+%%
+%%%%%%%% The following is from features.dtx
+%%
+\newif\ifxmShowXourseTOC% Automatically print the collection table of contents.
+\xmShowXourseTOCtrue% Default: include ToC.
+\newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
+\xmBreakAfterActivitytrue% Default: break pages.
+
+
+%%
+%%%%%%%% The following is from classoptions.dtx
+%%
+\DeclareOption{notoc}{\xmShowXourseTOCfalse}
+\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
+% Remaining shared options are forwarded to ximera below.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
 \LoadClass{ximera}
-
+%%
+%%%%%%%% The following is from activity.dtx
+%%
 \newcommand{\skip@preamble}{%
     \let\document\relax\let\enddocument\relax%
     \newenvironment{document}{\let\input\otherinput}{}%
@@ -60,8 +73,7 @@
 {\large \@date}
 \end{center}
 \clearpage
-\ifnotoc
-\else
+\ifxmShowXourseTOC
   \tableofcontents\clearpage
   \clearpage
 \fi
@@ -70,44 +82,22 @@
 }
 \relax
 
-\ifnonewpage
 \newcommand{\activity}[2][]{%
-\setkeys{activity}{#1}
+  \setkeys{activity}{#1}
   \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\par\vspace{\topsep}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup%
+  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
   \let\input\otherinput}
-\else
-\newcommand{\activity}[2][]{%
-\setkeys{activity}{#1}
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\clearpage
-  \let\input\otherinput}
-\fi
 \relax
 
 
-\ifxake
-\renewcommand\activity[2][]{}
-\fi
-
-\ifhandout
-\newcommand{\practice}[2][]{
-\setkeys{practice}{#1}%!!!!!
+\def\xm@practicePathFormat#1{\texttt{\detokenize{#1}}}
+\newcommand{\practice}[2][]{\ifxmShowPracticePaths\xm@practicePathFormat{#2}\else\space\fi%
+  \setkeys{practice}{#1}%!!!!!
   \renewcommand{\input}[1]{}
   \begingroup\skip@preamble\otherinput{#2}\endgroup
   \let\input\otherinput}
-\else
-\newcommand{\practice}[2][]{\texttt{\detokenize{#2}}%% gives file name for practice
-\setkeys{practice}{#1}%!!!!!
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup
-  \let\input\otherinput}
-\fi
 \relax
-
-\ifxake
-\renewcommand\practice[2][]{}
-\fi
 
 
 \renewcommand*\l@section{\@dottedtocline{1}{1.5em}{4.2em}}

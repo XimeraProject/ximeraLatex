@@ -5,6 +5,9 @@
 % \url{http://tex.stackexchange.com/questions/11098/nice-formatting-for-theorems}
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from problem.dtx
+%%
 %    \end{macrocode}
 %    \begin{macrocode}
 \newcommand{\hang}{% top theorem decoration
@@ -83,11 +86,7 @@
 \fi
 \fi
 \addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
-\ifhandout
-\ifnewpage
-\newpage
-\fi
-\fi
+\ifxmBreakAfterProblem\newpage\fi
 \end{trivlist}
 }
 %% Add a simple command that handles all the problem creation aspects:
@@ -118,42 +117,43 @@
 %    \end{macrocode}
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from problem.dtx
+%%
 %    \end{macrocode}
 %    \begin{macrocode}
 \newcounter{identification}
 \setcounter{identification}{0}
+\def\probNumDisp{}% Otherwise don't display a problem number.
 \newcommand{\ConfigureQuestionEnv}[2]{%
-\renewenvironment{#1}{
-  }
-  {
-  }%
+\renewenvironment{#1}{}{}
   \ConfigureEnv{#1}
   {
-%    \ifnumberedProblems% The code below is all to generate online problem numbering if option is set.
-%    \stepcounter{problem@Depth}% Started a problem, so we've sunk another problem layer.
-%    \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-%    \else
-%      \expandafter\newcounter{depth\Roman{problem@Depth}Count}
-%      \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-%    \fi
-%    \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
-%    \def\problemNumDisp{
-%    \arabic{depthICount}% Top Level Problem Number: X.1.1.1.1 Number.
-%    \ifcsname c@depthIICount\endcsname\ifnum\value{problem@Depth}>1 .\arabic{depthIICount}\fi% Problem 1.X.1.1.1 Number.
-%    \ifcsname c@depthIIICount\endcsname\ifnum\value{problem@Depth}>2 .\arabic{depthIIICount}\fi% Problem 1.1.X.1.1 Number.
-%    \ifcsname c@depthIVCount\endcsname\ifnum\value{problem@Depth}>3 .\arabic{depthIVCount}\fi% Problem 1.1.1.X.1 Number.
-%    \ifcsname c@depthVCount\endcsname\ifnum\value{problem@Depth}>4 .\arabic{depthVCount}\fi% Problem 1.1.1.1.X Number.
-%    \fi\fi\fi\fi
-%      }
-%  \else
-    \def\problemNumDisp{}% Otherwise don't display a problem number.
-%  \fi
+    \stepcounter{problem@Depth}% Started a problem, so we've sunk another problem layer.
+    \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+    \else
+      \expandafter\newcounter{depth\Roman{problem@Depth}Count}
+      \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
+    \fi
+    \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
+    \ifxmShowOnlineProblemNumbers
+    \def\probNumDisp{
+    \space\arabic{depthICount}% Top Level Problem Number: X.1.1.1.1 Number.
+    \ifcsname c@depthIICount\endcsname\ifnum\value{problem@Depth}>1 .\arabic{depthIICount}\fi% Problem 1.X.1.1.1 Number.
+    \ifcsname c@depthIIICount\endcsname\ifnum\value{problem@Depth}>2 .\arabic{depthIIICount}\fi% Problem 1.1.X.1.1 Number.
+    \ifcsname c@depthIVCount\endcsname\ifnum\value{problem@Depth}>3 .\arabic{depthIVCount}\fi% Problem 1.1.1.X.1 Number.
+    \ifcsname c@depthVCount\endcsname\ifnum\value{problem@Depth}>4 .\arabic{depthVCount}\fi% Problem 1.1.1.1.X Number.
+    \fi\fi\fi\fi
+      }
+    \else
+      \def\probNumDisp{}%
+    \fi
   \stepcounter{identification}
   \ifvmode
   \IgnorePar
   \fi
 \EndP
-\HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered=" \problemNumDisp" titletext=" \GetTranslation{#2}">}
+\HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered="\probNumDisp" titletext=" \GetTranslation{#2}">}
 }
 {
 \stepcounter{problem@Depth}
@@ -163,6 +163,7 @@
 \fi
 \fi
 \addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
+
 \ifvmode
 \IgnorePar
 \fi
@@ -175,8 +176,10 @@
 \ConfigureQuestionEnv{exercise}{Exercise}
 \ConfigureQuestionEnv{question}{Question}
 \ConfigureQuestionEnv{exploration}{Exploration}
-
 \ifdefined\xmNotHintAsExpandable
+  \xmUseExpandableHintsfalse
+\fi
+\ifxmUseExpandableHints\else
   \ConfigureQuestionEnv{hint}{hint} % 2024: hint is no longer a 'question-environment'. 
 \fi
 %    \end{macrocode}

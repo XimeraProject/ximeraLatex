@@ -4,27 +4,32 @@
 %   doc todo
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from preamble.dtx
+%%
 % If somewhere a file \xmDefaultPreamble (default:ximerapreamble.tex) 
 % is found: load it
 \def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
+\ifxmLoadPreamble
     \IfFileExists{\xmDefaultPreamble}
     {
         \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
-        \input{\xmDefaultPreamble}
+        \input{\xmDefaultPreamble}\makeatletter
     }{
         \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
     }
+\fi
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
-\iftikzexport\else   % only in PDF        
+\ifonline\else\ifxmLoadPrintstyle   % only in PDF        
     \IfFileExists{\xmDefaultPrintstyle}
     {
         \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-        \input{\xmDefaultPrintstyle}
+        \input{\xmDefaultPrintstyle}\makeatletter
     }{
         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
     }    
-\fi
+\fi\fi
 
 %</classXimera>
 %   \end{macrocode}

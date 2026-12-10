@@ -1,0 +1,110 @@
+% \subsection{Options for the class}
+% Options select feature switches or bundles of switches, declared in
+% features.dtx. Process in declaration order so handout precedes hints and
+% newpage. Preserve ordinary article option forwarding and the obsolete
+% xake diagnostic. Explicit instructor visibility is applied after presets.
+% The online presentation preset is not the actual compilation backend.
+% Scope: assign each gateway affected by the historical option or the approved
+% revised feature bundle, including default-valued assignments. Leave unrelated
+% independent switches untouched. Preserve reviewed compatibility corrections.
+%    \begin{macrocode}
+%<*classXimera>
+%%
+%%%%%%%% The following is from classoptions.dtx
+%%
+\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
+%%% Options
+
+\DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
+\DeclareOption{handout}{% PDF-only handout presentation; HTML export keeps interactive content.
+   \xm@handoutRequestedtrue% Handout selected.
+   \xmShowCorrectChoiceMarksfalse% Hide marks.
+   \xmShowAnswersfalse% Hide answers.
+   \xmDecorateGivenAnswersfalse% Print plainly.
+   \xmShowSolutionsfalse% Hide solutions.
+   \xmShowFeedbackfalse% Hide feedback.
+   \xmShowPromptsfalse% Hide prompts.
+   \xmShowFreeResponsesfalse% Hide responses.
+   \xmShowPracticePathsfalse% Hide paths.
+   \xmDecorateGivenFreeResponsesfalse% Omit label.
+   \xmShowHintsfalse% Hide hints.
+   \xmShowInstructorNotesfalse% Hide notes.
+   \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
+   \xmBreakAfterProblemfalse% Continuous problems unless newpage is selected.
+}
+\DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
+%<classXimera>% The shared preamble loads during class initialization, so an opt-out
+%<classXimera>% for it must be available before any author preamble is read.
+\DeclareOption{nodefaultpreamble}{\xmLoadPreamblefalse}
+\DeclareOption{nodefaultprintstyle}{\xmLoadPrintstylefalse}
+\DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
+%<classXimera>% Explicit visibility overrides the preset. Hide wins conflicting options.
+\DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
+\DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
+\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints.
+\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\else\xmBreakAfterProblemfalse\fi}% Page break after each problem when using handout.
+\DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
+\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
+%<classXimera>% Obsolete Go-xake option: accept old source without changing presentation.
+\DeclareOption{xake}{\ClassWarningNoLine{ximera}{Obsolete xake option ignored; use the normal PDF/HTML compilation workflow}}
+%<classXimera>% tikzexport is still used by the LuaXake pdfexport compiler as a preset,
+%<classXimera>% not as a request to run the obsolete TikZ externalization renderer.
+\DeclareOption{tikzexport}{\xm@useOnlinePresentationPresettrue}% Select online presentation preset; not the obsolete externalizer.
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
+%<classXimera>% Process in declaration order so handout precedes hints/newpage.
+\ProcessOptions\relax
+\LoadClass{article}
+
+%<classXimera>% Preserve the existing online presentation preset. The author manual
+%<classXimera>% describes the print options as PDF-only; HTML must keep interactive data.
+%<classXimera>% Explicit online switches (e.g. onlineProblemNumbers) remain independent.
+\ifonline
+   \xm@useOnlinePresentationPresettrue% Export selected.
+\fi
+\ifxm@useOnlinePresentationPreset
+   \xmLoadPrintstylefalse% Skip printstyle.
+   \xmShowCorrectChoiceMarkstrue% Show marks.
+   \xmShowAnswerstrue% Show answers.
+   \xmDecorateGivenAnswerstrue% Decorate.
+   \xmShowSolutionstrue% Show solutions.
+   \xmShowFeedbacktrue% Show feedback.
+   \xmShowPromptstrue% Show prompts.
+   \xmStylePromptstrue% Restore ordinary PDF prompt styling.
+   \xmShowFreeResponsestrue% Show responses.
+   \xmShowPracticePathstrue% Show paths.
+   \xmDecorateGivenFreeResponsestrue% Label responses.
+   \xmShowHintstrue% Show hints.
+   \xmShowInstructorNotestrue% Show notes.
+   \xmBreakAfterProblemfalse% Keep continuous.
+   \xmShowActivityNumbersfalse% Omit numbers.
+   \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
+   \xmShowLearningOutcomestrue% Show outcomes.
+   \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
+   \xmShowAccordionHeadingsfalse% Legacy disclosure heading policy until its separate PR.
+   \xm@trackHintDepthtrue% Restore legacy hint-depth tracking in export presentation.
+\fi
+
+%<classXimera>% Apply explicit instructor visibility after all presets.
+\xm@instructorNotesOverride
+%</classXimera>
+%    \end{macrocode}
+
+% \subsection{Collection options}
+% Collection-only switches are initialized by features.dtx. By default,
+% a xourse prints its table of contents and starts each activity on a new
+% page. Forward all other options to the ximera parent class.
+%    \begin{macrocode}
+%<*classXourse>
+%%
+%%%%%%%% The following is from classoptions.dtx
+%%
+\DeclareOption{notoc}{\xmShowXourseTOCfalse}
+\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
+%<classXourse>% Remaining shared options are forwarded to ximera below.
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
+\ProcessOptions\relax
+\LoadClass{ximera}
+%</classXourse>
+%    \end{macrocode}
