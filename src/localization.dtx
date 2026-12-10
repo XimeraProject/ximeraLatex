@@ -1,42 +1,60 @@
-% \subsection{localize}
-%%% This section builds the meta commands that support the various language implementations.
-%%% Each new language is added by adding a new file named (languageName).sty in the localization folder.
-%%%   e.g. to add french you would add a french.sty file in the localization folder.
-%%% This file is a list of translations of the relevant environment words.
-%%%   The best way to do add a new language is to:
-%%%       1) copy the english.sty file contents
-%%%       2) replace the second entry in each \addTranslation command 
-%%%           with the translation of the word in the first entry.
+% \subsection{localization}
+% Use Babel's active language with English fallback, dialect aliases and group-local cache entries. Without Babel, use the authored English labels.
 %    \begin{macrocode}
 %<*classXimera>
-%    \end{macrocode}
-%    \begin{macrocode}
-\AddToHook{begindocument/before}{\@ifpackageloaded{babel}{% Only load the translations package if babel is actually loaded.
-\RequirePackage{translations}
-%%% Now load the relevant dictionary file;
-\IfFileExists{xmDictionary-\localename.trsl}{%
-    % If it exists, load it on babel.
-    \input{xmDictionary-\localename.trsl}
-}{% If it doesn't exist, report a warning
-    \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-\localename.trsl}
+%%
+%%%%%%%% The following is from localization.dtx
+%%
+%% Ximera labels follow Babel's active language when Babel is loaded.
+%<classXimera>%  To add a language, copy src/localization/xmDictionary-english.trsl to
+%<classXimera>%  xmDictionary-<babel-language>.trsl and register the translated labels
+%<classXimera>%  for that language (omit the English-only fallback declarations).
+\newcommand{\xm@loadDictionary}[1]{%
+   \ifcsname xm@dictionaryChecked@#1\endcsname\else
+      \InputIfFileExists{xmDictionary-#1.trsl}{}{%
+         \PackageWarning{Localization}{No Ximera dictionary xmDictionary-#1.trsl found; using English fallback}%
+      }%
+      % Keep this marker local, just like the dictionary's translation definitions.
+      \expandafter\def\csname xm@dictionaryChecked@#1\endcsname{}%
+   \fi
 }
-
-\let\selectlanguageOLD\selectlanguage
-\renewcommand{\selectlanguage}[1]{
-    \selectlanguageOLD{#1}
-    \IfFileExists{xmDictionary-#1.trsl}{%
-        % If it exists, load it on babel.
-        \input{xmDictionary-\localename.trsl}
-    }{% If it doesn't exist, report a warning
-        \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-#1.trsl}
-    }
+%<classXimera>% Common Babel aliases and dialects whose Ximera dictionaries use another name.
+\@namedef{xm@dictionaryAlias@american}{english}
+\@namedef{xm@dictionaryAlias@australian}{english}
+\@namedef{xm@dictionaryAlias@british}{english}
+\@namedef{xm@dictionaryAlias@canadian}{english}
+\@namedef{xm@dictionaryAlias@newzealand}{english}
+\@namedef{xm@dictionaryAlias@UKenglish}{english}
+\@namedef{xm@dictionaryAlias@USenglish}{english}
+\@namedef{xm@dictionaryAlias@francais}{french}
+\@namedef{xm@dictionaryAlias@canadien}{french}
+\@namedef{xm@dictionaryAlias@acadian}{french}
+\@namedef{xm@dictionaryAlias@frenchle}{french}
+\@namedef{xm@dictionaryAlias@portuges}{portuguese}
+\@namedef{xm@dictionaryAlias@brazilian}{brazil}
+\newcommand{\xm@loadCurrentDictionary}{%
+   % Use Babel's actual language name, which is also used by translations.
+   \edef\xm@dictionaryLanguage{\languagename}%
+   \IfFileExists{xmDictionary-\xm@dictionaryLanguage.trsl}{}{%
+      \ifdefined\localename
+         \IfFileExists{xmDictionary-\localename.trsl}{\edef\xm@dictionaryLanguage{\localename}}{}%
+      \fi
+      \ifcsname xm@dictionaryAlias@\xm@dictionaryLanguage\endcsname
+         \edef\xm@dictionaryLanguage{\csname xm@dictionaryAlias@\xm@dictionaryLanguage\endcsname}%
+      \fi
+   }%
+   \expandafter\xm@loadDictionary\expandafter{\xm@dictionaryLanguage}%
 }
-}% End of 'if babel package loaded' section.
-{% If babel package isn't loaded, we don't need any of the translation support, just make the '\GetTranslation' return the default.
-\providecommand{\GetTranslation}[1]{#1}% A little hacky to make sure the theorem environments are actually capitalized correctly.
+\AddToHook{begindocument/before}{%
+   \@ifpackageloaded{babel}{%
+      \RequirePackage{translations}%
+      \xm@loadDictionary{english}% Register the English translations and fallback first.
+      \xm@loadCurrentDictionary
+      % Use Babel's language-change hook rather than redefining \selectlanguage.
+      \AddBabelHook{ximera-localization}{afterextras}{\xm@loadCurrentDictionary}%
+   }{%
+      \providecommand{\GetTranslation}[1]{#1}% Without Babel, use the authored English label.
+   }%
 }
-}% End of 'do this right before begin document' hook.
-%    \end{macrocode}
-%    \begin{macrocode}
 %</classXimera>
 %    \end{macrocode}

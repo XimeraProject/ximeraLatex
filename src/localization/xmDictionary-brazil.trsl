@@ -54,3 +54,35 @@
 \addtranslation{Brazil}{warning}{Aviso}% Used in theorems.dtx
 
 \addtranslation{Brazil}{Solution}{Solução}% Used in solution.dtx
+
+% The PDF headings use capitalized keys, while HTML and older authored
+% content also use the original lowercase keys. Share the same translations.
+\addtranslation{Brazil}{Hint}{\GetTranslationFor{Brazil}{hint}}
+\addtranslation{Brazil}{Feedback}{\GetTranslationFor{Brazil}{feedback}}
+\addtranslation{Brazil}{Theorem}{\GetTranslationFor{Brazil}{theorem}}
+\addtranslation{Brazil}{Algorithm}{\GetTranslationFor{Brazil}{algorithm}}
+\addtranslation{Brazil}{Axiom}{\GetTranslationFor{Brazil}{axiom}}
+\addtranslation{Brazil}{Claim}{\GetTranslationFor{Brazil}{claim}}
+\addtranslation{Brazil}{Conclusion}{\GetTranslationFor{Brazil}{conclusion}}
+\addtranslation{Brazil}{Condition}{\GetTranslationFor{Brazil}{condition}}
+\addtranslation{Brazil}{Conjecture}{\GetTranslationFor{Brazil}{conjecture}}
+\addtranslation{Brazil}{Corollary}{\GetTranslationFor{Brazil}{corollary}}
+\addtranslation{Brazil}{Criterion}{\GetTranslationFor{Brazil}{criterion}}
+\addtranslation{Brazil}{Definition}{\GetTranslationFor{Brazil}{definition}}
+\addtranslation{Brazil}{Example}{\GetTranslationFor{Brazil}{example}}
+\addtranslation{Brazil}{Explanation}{\GetTranslationFor{Brazil}{explanation}}
+\addtranslation{Brazil}{Fact}{\GetTranslationFor{Brazil}{fact}}
+\addtranslation{Brazil}{Lemma}{\GetTranslationFor{Brazil}{lemma}}
+\addtranslation{Brazil}{Formula}{\GetTranslationFor{Brazil}{formula}}
+\addtranslation{Brazil}{Idea}{\GetTranslationFor{Brazil}{idea}}
+\addtranslation{Brazil}{Notation}{\GetTranslationFor{Brazil}{notation}}
+\addtranslation{Brazil}{Model}{\GetTranslationFor{Brazil}{model}}
+\addtranslation{Brazil}{Observation}{\GetTranslationFor{Brazil}{observation}}
+\addtranslation{Brazil}{Proposition}{\GetTranslationFor{Brazil}{proposition}}
+\addtranslation{Brazil}{Paradox}{\GetTranslationFor{Brazil}{paradox}}
+\addtranslation{Brazil}{Procedure}{\GetTranslationFor{Brazil}{procedure}}
+\addtranslation{Brazil}{Remark}{\GetTranslationFor{Brazil}{remark}}
+\addtranslation{Brazil}{Summary}{\GetTranslationFor{Brazil}{summary}}
+\addtranslation{Brazil}{Template}{\GetTranslationFor{Brazil}{template}}
+\addtranslation{Brazil}{Warning}{\GetTranslationFor{Brazil}{warning}}
+\addtranslation{Brazil}{Select All}{Selecionar tudo}% Short HTML label.

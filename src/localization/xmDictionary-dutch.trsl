@@ -55,3 +55,35 @@
 \addtranslation{Dutch}{warning}{Waarschuwing}% Used in theorems.dtx
 
 \addtranslation{Dutch}{Solution}{Oplossing}% Used in solution.dtx
+
+% The PDF headings use capitalized keys, while HTML and older authored
+% content also use the original lowercase keys. Share the same translations.
+\addtranslation{Dutch}{Hint}{\GetTranslationFor{Dutch}{hint}}
+\addtranslation{Dutch}{Feedback}{\GetTranslationFor{Dutch}{feedback}}
+\addtranslation{Dutch}{Theorem}{\GetTranslationFor{Dutch}{theorem}}
+\addtranslation{Dutch}{Algorithm}{\GetTranslationFor{Dutch}{algorithm}}
+\addtranslation{Dutch}{Axiom}{\GetTranslationFor{Dutch}{axiom}}
+\addtranslation{Dutch}{Claim}{\GetTranslationFor{Dutch}{claim}}
+\addtranslation{Dutch}{Conclusion}{\GetTranslationFor{Dutch}{conclusion}}
+\addtranslation{Dutch}{Condition}{\GetTranslationFor{Dutch}{condition}}
+\addtranslation{Dutch}{Conjecture}{\GetTranslationFor{Dutch}{conjecture}}
+\addtranslation{Dutch}{Corollary}{\GetTranslationFor{Dutch}{corollary}}
+\addtranslation{Dutch}{Criterion}{\GetTranslationFor{Dutch}{criterion}}
+\addtranslation{Dutch}{Definition}{\GetTranslationFor{Dutch}{definition}}
+\addtranslation{Dutch}{Example}{\GetTranslationFor{Dutch}{example}}
+\addtranslation{Dutch}{Explanation}{\GetTranslationFor{Dutch}{explanation}}
+\addtranslation{Dutch}{Fact}{\GetTranslationFor{Dutch}{fact}}
+\addtranslation{Dutch}{Lemma}{\GetTranslationFor{Dutch}{lemma}}
+\addtranslation{Dutch}{Formula}{\GetTranslationFor{Dutch}{formula}}
+\addtranslation{Dutch}{Idea}{\GetTranslationFor{Dutch}{idea}}
+\addtranslation{Dutch}{Notation}{\GetTranslationFor{Dutch}{notation}}
+\addtranslation{Dutch}{Model}{\GetTranslationFor{Dutch}{model}}
+\addtranslation{Dutch}{Observation}{\GetTranslationFor{Dutch}{observation}}
+\addtranslation{Dutch}{Proposition}{\GetTranslationFor{Dutch}{proposition}}
+\addtranslation{Dutch}{Paradox}{\GetTranslationFor{Dutch}{paradox}}
+\addtranslation{Dutch}{Procedure}{\GetTranslationFor{Dutch}{procedure}}
+\addtranslation{Dutch}{Remark}{\GetTranslationFor{Dutch}{remark}}
+\addtranslation{Dutch}{Summary}{\GetTranslationFor{Dutch}{summary}}
+\addtranslation{Dutch}{Template}{\GetTranslationFor{Dutch}{template}}
+\addtranslation{Dutch}{Warning}{\GetTranslationFor{Dutch}{warning}}
+\addtranslation{Dutch}{Select All}{Alles selecteren}% Short HTML label.

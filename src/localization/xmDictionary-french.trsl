@@ -55,4 +55,34 @@
 
 \addtranslation{French}{Solution}{Solution}% Used in solution.dtx
 
-
+% The PDF headings use capitalized keys, while HTML and older authored
+% content also use the original lowercase keys. Share the same translations.
+\addtranslation{French}{Hint}{\GetTranslationFor{French}{hint}}
+\addtranslation{French}{Feedback}{\GetTranslationFor{French}{feedback}}
+\addtranslation{French}{Theorem}{\GetTranslationFor{French}{theorem}}
+\addtranslation{French}{Algorithm}{\GetTranslationFor{French}{algorithm}}
+\addtranslation{French}{Axiom}{\GetTranslationFor{French}{axiom}}
+\addtranslation{French}{Claim}{\GetTranslationFor{French}{claim}}
+\addtranslation{French}{Conclusion}{\GetTranslationFor{French}{conclusion}}
+\addtranslation{French}{Condition}{\GetTranslationFor{French}{condition}}
+\addtranslation{French}{Conjecture}{\GetTranslationFor{French}{conjecture}}
+\addtranslation{French}{Corollary}{\GetTranslationFor{French}{corollary}}
+\addtranslation{French}{Criterion}{\GetTranslationFor{French}{criterion}}
+\addtranslation{French}{Definition}{\GetTranslationFor{French}{definition}}
+\addtranslation{French}{Example}{\GetTranslationFor{French}{example}}
+\addtranslation{French}{Explanation}{\GetTranslationFor{French}{explanation}}
+\addtranslation{French}{Fact}{\GetTranslationFor{French}{fact}}
+\addtranslation{French}{Lemma}{\GetTranslationFor{French}{lemma}}
+\addtranslation{French}{Formula}{\GetTranslationFor{French}{formula}}
+\addtranslation{French}{Idea}{\GetTranslationFor{French}{idea}}
+\addtranslation{French}{Notation}{\GetTranslationFor{French}{notation}}
+\addtranslation{French}{Model}{\GetTranslationFor{French}{model}}
+\addtranslation{French}{Observation}{\GetTranslationFor{French}{observation}}
+\addtranslation{French}{Proposition}{\GetTranslationFor{French}{proposition}}
+\addtranslation{French}{Paradox}{\GetTranslationFor{French}{paradox}}
+\addtranslation{French}{Procedure}{\GetTranslationFor{French}{procedure}}
+\addtranslation{French}{Remark}{\GetTranslationFor{French}{remark}}
+\addtranslation{French}{Summary}{\GetTranslationFor{French}{summary}}
+\addtranslation{French}{Template}{\GetTranslationFor{French}{template}}
+\addtranslation{French}{Warning}{\GetTranslationFor{French}{warning}}
+\addtranslation{French}{Select All}{Tout sélectionner}% Short HTML label.
