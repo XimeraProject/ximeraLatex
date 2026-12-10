@@ -9,7 +9,7 @@
 %% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
 %%   ( used luaxake rather than sed ...)
 \newwrite\myfile
-\ifdefined\HCode
+\ifonline
 \immediate\openout\myfile=\jobname.xmjax
 
 %% From |only.dtx| we must also create |prompt| on the MathJax side.

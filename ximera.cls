@@ -50,8 +50,6 @@
 %% src/jax.dtx  (with options: `classXimera')
 %% src/accordion.dtx  (with options: `classXimera')
 %% src/ungraded.dtx  (with options: `classXimera')
-%% src/clearEnv.dtx  (with options: `classXimera')
-%% src/hideEnv.dtx  (with options: `classXimera')
 %% src/localization.dtx  (with options: `classXimera')
 %% src/preamble.dtx  (with options: `classXimera')
 %% ------------:| ------------------------------------------------------------
@@ -73,23 +71,20 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\let\m\message
-\def\w{\m{::}}\def\t{\m{:::}}\def\s{\m{ }}\def\n{\m{^^J}}\def\u{::'}\def\d{'::}\def\v{:::::}
-\n
-\m{\d.}\s\m{.\u}\w\m{}\m{\v}\s\s\m{\v}\m{}\m{.\v\v\v::::.}\s\m{}\t\n
-\s\m{\d.\u}\s\w\t\t\s\t\t\w\m{}\s\s\s\s\s\s\s\t\s\m{\u::}\n
-\s\s\t\s\s\w\t\m{}\t\t\m{}\t\m{ ::::\v}\m{.\v:\u}\m{}\m{\u}\m{\d}\n
-\s\m{.\u::.}\s\w\t\m{}\t\t\m{}\t\w\s\s\s\s\w\m{}\m{\d.}\s\m{\u}\s\m{\d}\n
-\m{.\u}\s\m{\d.}\w\t\s\m{':\u}\s\t\m{\d\v::}\w\s\m{}\m{\d.\u}\s\s\m{\d}\n
-\n
-\let\w\undefined
-\let\t\undefined
-\let\s\undefined
-\let\n\undefined
-\let\u\undefined
-\let\d\undefined
-\let\v\undefined
-\let\m\undefined
+%%
+%%%%%%%% The following is from banner.dtx
+%%
+% Print the Ximera banner without redefining existing LaTeX commands.
+\newcommand{\xmPrintBanner}{%
+  \message{^^J}%
+  \message{'::.}\message{ }\message{.::'}\message{::}\message{}\message{:::::}\message{ }\message{ }\message{:::::}\message{}\message{.:::::::::::::::::::.}\message{ }\message{}\message{:::}\message{^^J}%
+  \message{ }\message{'::.::'}\message{ }\message{::}\message{:::}\message{:::}\message{ }\message{:::}\message{:::}\message{::}\message{}\message{ }\message{ }\message{ }\message{ }\message{ }\message{ }\message{ }\message{:::}\message{ }\message{::'::}\message{^^J}%
+  \message{ }\message{ }\message{:::}\message{ }\message{ }\message{::}\message{:::}\message{}\message{:::}\message{:::}\message{}\message{:::}\message{ :::::::::}\message{.::::::::'}\message{}\message{::'}\message{'::}\message{^^J}%
+  \message{ }\message{.::'::.}\message{ }\message{::}\message{:::}\message{}\message{:::}\message{:::}\message{}\message{:::}\message{::}\message{ }\message{ }\message{ }\message{ }\message{::}\message{}\message{'::.}\message{ }\message{::'}\message{ }\message{'::}\message{^^J}%
+  \message{.::'}\message{ }\message{'::.}\message{::}\message{:::}\message{ }\message{':::'}\message{ }\message{:::}\message{':::::::::}\message{::}\message{ }\message{}\message{'::.::'}\message{ }\message{ }\message{'::}\message{^^J}%
+  \message{^^J}%
+}
+\xmPrintBanner
 %%
 %%%%%%%% The following is from features.dtx
 %%
@@ -165,8 +160,6 @@
 \firstinlinechoicetrue% Default: first item.
 \newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
 \xmShowAccordionHeadingstrue% Default: print headings.
-\newif\ifxm@trackHintDepth% Preserve historical hint-depth tracking until hint cleanup.
-\xm@trackHintDepthtrue% Default: track nesting.
 
 
 %%
@@ -203,7 +196,7 @@
 \DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
 \DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
 \DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
-\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints.
+\DeclareOption{hints}{\xmShowHintstrue}% Show hints.
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\else\xmBreakAfterProblemfalse\fi}% Page break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
@@ -243,7 +236,6 @@
    \xmShowLearningOutcomestrue% Show outcomes.
    \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
    \xmShowAccordionHeadingsfalse% Legacy disclosure heading policy until its separate PR.
-   \xm@trackHintDepthtrue% Restore legacy hint-depth tracking in export presentation.
 \fi
 
 % Apply explicit instructor visibility after all presets.
@@ -277,11 +269,17 @@
 \RequirePackage{gettitlestring}
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
-\ifdefined\HCode
+%%
+%%%%%%%% The following is from hyperref.dtx
+%%
+% Page-label configuration is load-time only; preserve the explicit PDF option.
+\ifonline\else
+   \PassOptionsToPackage{pdfpagelabels}{hyperref}
+\fi
 \RequirePackage{hyperref}
-\else
-\RequirePackage[pdfpagelabels,colorlinks=true,allcolors=blue!30!black]{hyperref}
-\pdfstringdefDisableCommands{\def\hskip{}}%% quiets warning
+\ifonline\else
+   \hypersetup{colorlinks=true,allcolors=blue!30!black}
+   \pdfstringdefDisableCommands{\def\hskip{}}% Quiet PDF-string warnings.
 \fi
 \font\dummyft@=dummy \relax
 \def\suppress{%
@@ -336,11 +334,19 @@
 \xmDefaultParagraphLayout
 
 
-\newcommand{\license}{\excludecomment}
+%%
+%%%%%%%% The following is from metadata.dtx
+%%
+% Metadata declarations do not produce typeset output.
+\newcommand{\license}[1]{}
+\newcommand{\acknowledgement}[1]{}
 
-\newcommand{\acknowledgement}{\excludecomment}
+% Taxonomy metadata; leave amsmath's equation \tag unchanged.
+\newcommand{\xmTag}[1]{}
 
-\renewcommand{\tag}{\excludecomment}
+
+
+
 %%
 %%%%%%%% The following is from macros.dtx
 %%
@@ -734,8 +740,6 @@
    \setbox0\vbox\bgroup
 }
 
-\newcounter{hintLevel}
-\setcounter{hintLevel}{0}
 \newenvironment{hint}{%
    \ifxmShowHints
       \xm@visibleAuxBlock{\xmBeforeHintStyle}%
@@ -744,8 +748,7 @@
    \else
       \xm@hiddenAuxBlock{\ignorespacesafterend}%
    \fi
-   \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
-}{\xm@auxEnd\ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi}
+}{\xm@auxEnd}
 %%
 %%%%%%%% The following is from abstract.dtx
 %%
@@ -996,7 +999,6 @@
       \fi%
    \fi%
 }
-
 
 
 %%
@@ -1538,18 +1540,15 @@
 }
 
 
+%%
+%%%%%%%% The following is from interactives/sagemath.dtx
+%%
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
-
-\DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
-
-\DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
-
-
 %% Pre-202412: .jax file written in non-\HCode, and in a next run inserted by ximera.cfg in .html file
 %% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
 %%   ( used luaxake rather than sed ...)
 \newwrite\myfile
-\ifdefined\HCode
+\ifonline
 \immediate\openout\myfile=\jobname.xmjax
 
 %% From |only.dtx| we must also create |prompt| on the MathJax side.
@@ -1587,39 +1586,6 @@
 }
 
 \newenvironment{ungraded}{}{}
-\newcommand{\clearEnv}[1]{
-    %% Syntax: \clearEnv{envName}
-    %   #1 is envName is the name of the environment you want to clear. This will (re)define the
-    %       begin and end environments, as well as the internal counter from \newtheoremenv to \relax.
-    \expandafter\let\csname #1\endcsname\relax
-    \expandafter\let\csname end#1\endcsname\relax
-    \expandafter\let\csname c@#1\endcsname\relax
-    }
-
-\newcommand{\hideEnv}[2][]{
-    %% Syntax: \hideEnv[NewCode]{environmentName}
-
-    \expandafter\def\csname temp@#2\endcsname\csname #2\endcsname
-    \expandafter\def\csname temp@end#2\endcsname\csname end#2\endcsname
-    \expandafter\def\csname#2\endcsname{
-        \ifnum\value{depth@Check}<1
-        Suppress Should start here.
-        \suppress
-        \fi
-        \stepcounter{depth@Check}
-
-        }
-    \expandafter\def\csname end#2\endcsname{
-        \addtocounter{depth@Check}{-1}
-        \ifnum\value{depth@Check}<1
-        Suppress Should End Here.
-        \endsuppress
-        \fi
-
-    \noexpand{#1}
-    }
-    }
-
 %%% This section builds the meta commands that support the various language implementations.
 %%% Each new language is added by adding a new file named (languageName).sty in the localization folder.
 %%%   e.g. to add french you would add a french.sty file in the localization folder.
