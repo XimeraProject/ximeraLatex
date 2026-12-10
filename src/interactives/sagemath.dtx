@@ -1,5 +1,5 @@
 % \subsection{sagemath}
-% Load SageTeX when installed. Retired sageCell and sageOutput widgets are not extracted. Preserve SageTeX and sagesilent; passive Sage plot support is a separate change.
+% Load SageTeX when installed. Retired sageCell and sageOutput widgets are not extracted. Preserve SageTeX and sagesilent; HTML sageplot accepts both optional arguments and emits passive plot markers.
 %    \begin{macrocode}
 %<*classXimera>
 %%
@@ -18,7 +18,6 @@
   \renewenvironment{sagesilent}{\NoFonts}{\EndNoFonts}
 \fi
 \ScriptEnv{sagesilent}{\ifvmode \IgnorePar\fi \EndP\HCode{<script type="text/sagemath">}\HtmlParOff}{\HtmlParOn\HCode{</script></div>}}
-
 
 \ifdefined\sageplot
   \renewcommand{\sageplot}[1][]{%
