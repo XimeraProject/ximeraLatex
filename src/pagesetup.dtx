@@ -2,18 +2,30 @@
 % We want non-indented spaced-out paragraphs.
 %    \begin{macrocode}
 %<*classXimera>
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+%%
+%%%%%%%% The following is from pagesetup.dtx
+%%
+%% Preserve the historical Ximera layout as the built-in default.
+%<classXimera>%  Apply these hooks once, before loading the shared preamble and printstyle,
+%<classXimera>%  so normal LaTeX length assignments in either file can override the defaults.
+%<classXimera>%  Authors may also predefine either hook before \documentclass.
+\providecommand{\xmDefaultPageLayout}{% Default: 62pt margins, 345pt text width, 14pt head height.
+   \setlength{\oddsidemargin}{62pt}%
+   \setlength{\evensidemargin}{62pt}%
+   \setlength{\textwidth}{345pt}%
+   \setlength{\headheight}{14pt}%
+}
+\providecommand{\xmDefaultParagraphLayout}{% Default: no indentation, 5pt paragraph skip.
+   \setlength{\parindent}{0pt}%
+   \setlength{\parskip}{5pt}%
+}
+\xmDefaultPageLayout
+\xmDefaultParagraphLayout
 %</classXimera>
 %    \end{macrocode}
 % To avoid weird margins in 2-sided mode, change the margins.
 %    \begin{macrocode}
-%<*classXimera>
-\oddsidemargin 62pt
-\evensidemargin 62pt
-\textwidth 345pt
-\headheight 14pt
-%</classXimera>
+
 %    \end{macrocode}
 % On the HTML side, there is more complicated page setup to perform.
 %    \begin{macrocode}

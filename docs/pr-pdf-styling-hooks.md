@@ -1,0 +1,7 @@
+# Foundational PDF style-hook candidate
+
+Depends on the regression infrastructure and feature-gateway candidates. Adds PDF layout, title, numbering, theorem, problem, auxiliary-block, response, choice, image, listing, and resource hooks. Actual HTML rendering remains in the adapters where possible. This branch includes the shared title dispatcher, local author/abstract state, and recursive read-only problem-number helpers as prerequisites; those are real structural changes, not merely typography. It retains the old disclosure environments and hint-depth tracking, grouped validator, legacy freeResponse syntax/default, server video markup and footnote implementation. CSS-loader, new disclosure API, Hallmos, answer collector, and subsequent compatibility fixes are outside this PR.
+
+The guide source is docs/ximera-pdf-style-guide.tex. Build the companion PDF with pdflatex from docs/ and add it before submitting. The guide was compiled separately; the generated class and fixture require validation in the actual checkout. Run the default regression batch and the differential comparison against the preceding branch. Do not use the fully integrated acceptance suite as evidence that this isolated candidate passes.
+
+The source is authoritative; checked-in generated files were reconstructed by static docstrip extraction in the constrained editing environment. Run check-generated.sh, investigate any differences, and commit actual regeneration where needed before submission.

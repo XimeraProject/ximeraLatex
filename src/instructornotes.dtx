@@ -1,46 +1,67 @@
-% \subsubsection{Instructor notes}
+% \subsection{instructornotes}
+% Instructor introductions and notes share independent visibility, layout and scoped end actions. Retain the historical bottom decoration and hidden-introduction spacing policy.
 %    \begin{macrocode}
 %<*classXimera>
 %%
 %%%%%%%% The following is from instructornotes.dtx
 %%
+\newcommand{\xmBeforeInstructorIntroStyle}{}% Style hook for before visible instructor introduction layout.
+\newcommand{\xmInstructorIntroBodyBegin}{}% Style hook for at the start of visible instructor introduction body content.
+\newcommand{\xmInstructorIntroBodyEnd}{}% Style hook for at the end of visible instructor introduction body content.
+\newcommand{\xmAfterInstructorIntroStyle}{% Default instructor-block bottom decoration.
+   \par\addvspace{.5ex}\nobreak\noindent
+   \nobreak
+   \begingroup%
+      \setlength{\unitlength}{.005\linewidth}% \linewidth/200
+      \begin{picture}(0,0)(1.5,0)%
+         \linethickness{1pt} \color{black!50}%
+         \put(60,0){\line(1,0){143}}% Bottom line
+         \multido{\iA=0+1,\iB=50+-10}{5}{% Bottom hangs
+            \color{black!\iB}%
+            \put(203,\iA){\line(0,1){1}}% Bottom right hang
+            \put(\iB,0){\line(60,0){10}}% Left fade out
+         }%
+      \end{picture}%
+   \endgroup%
+}%
+\let\xm@defaultInstructorEndStyle\xmAfterInstructorIntroStyle
+\newcommand{\xmBeforeInstructorNotesStyle}{}% Style hook for before visible instructor notes layout.
+\newcommand{\xmInstructorNotesBodyBegin}{}% Style hook for at the start of visible instructor notes body content.
+\newcommand{\xmInstructorNotesBodyEnd}{}% Style hook for at the end of visible instructor notes body content.
+\let\xmAfterInstructorNotesStyle\xmAfterInstructorIntroStyle% Style hook for after visible instructor notes layout.
 
-\newcommand{\xm@InstructorIntroLabelFormat}{\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}}
-\newcommand{\xm@InstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
-\newcommand{\xm@InstructorBodyFormat}{}
-\newcommand{\xm@AfterInstructorBlock}{\par\addvspace{.5ex}\nobreak\noindent\hung}
-\newcommand{\xm@instructorVisibleEnd}{ \end{trivlist}\xm@AfterInstructorBlock}
-\newcommand{\xm@instructorHiddenEnd}{\egroup}
-\newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
 \ifonline
-  \expandafter\@firstoftwo
+   \expandafter\@firstoftwo
 \else
-  \expandafter\@secondoftwo
+   \expandafter\@secondoftwo
 \fi
 {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
 {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
-\newcommand{\xm@instructorBegin}[2]{%
-  \xm@ifShowInstructorNotes
-    \let\xm@instructorEnd\xm@instructorVisibleEnd
-    \begin{trivlist}
-    \item[\hskip \labelsep#1]
-    \xm@InstructorBodyFormat
-  \else
-    \let\xm@instructorEnd#2%
-    \setbox0\vbox\bgroup
-  \fi
+\newcommand{\xm@instructorBegin}[6]{%
+   \xm@ifShowInstructorNotes
+      \ifonline
+         \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
+            {}{}{\xm@defaultInstructorEndStyle}%
+      \else
+         \xm@visibleAuxBlock{#3}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
+            {#4}{#5}{#6}%
+      \fi
+   \else
+      \xm@hiddenAuxBlock{#2}%
+   \fi
 }
 \newenvironment{instructorIntro}{%
-  \ifxmIgnoreHiddenIntroSpace
-    \let\xm@introHiddenEnd\xm@instructorHiddenIntroEnd
-  \else
-    \let\xm@introHiddenEnd\xm@instructorHiddenEnd
-  \fi
-  \xm@instructorBegin{\xm@InstructorIntroLabelFormat}{\xm@introHiddenEnd}%
-}{\xm@instructorEnd}
+   \ifxmIgnoreHiddenIntroSpace
+      \let\xm@introHiddenEnd\ignorespacesafterend
+   \else
+      \let\xm@introHiddenEnd\relax
+   \fi
+   \xm@instructorBegin{Instructor Introduction}{\xm@introHiddenEnd}%
+      {\xmBeforeInstructorIntroStyle}{\xmInstructorIntroBodyBegin}{\xmInstructorIntroBodyEnd}{\xmAfterInstructorIntroStyle}%
+}{\xm@auxEnd}
 \newenvironment{instructorNotes}{%
-  \xm@instructorBegin{\xm@InstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
-}{\xm@instructorEnd}
-
+   \xm@instructorBegin{Instructor Notes}{}%
+      {\xmBeforeInstructorNotesStyle}{\xmInstructorNotesBodyBegin}{\xmInstructorNotesBodyEnd}{\xmAfterInstructorNotesStyle}%
+}{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}

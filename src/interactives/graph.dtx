@@ -2,7 +2,11 @@
 % \DescribeMacro{\graph}{An embedded graph (in math mode).}
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\graph}[2][]{\text{Graph of $#2$}}
+%%
+%%%%%%%% The following is from interactives/graph.dtx
+%%
+\newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}% Style hook for printed graph representation.
+\newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 %</classXimera>
 %    \end{macrocode}
 

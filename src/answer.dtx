@@ -5,99 +5,76 @@
 %%
 %%%%%%%% The following is from answer.dtx
 %%
+\newcommand{\answerFormatLength}{2cm}% Style hook for fixed answer-line width.
+%% Presentation values; existing named answer renderers remain the public
+%% selection interface. These are evaluated at each use.
+\newcommand{\xmAnswerRuleThickness}{0.4pt}% Style hook for answer-line thickness.
+\newcommand{\xmAnswerFlexibleScale}{2}% Style hook for flexible answer-box scale.
+\newcommand{\xmAnswerColor}{blue}% Style hook for visible answer color.
+\newcommand{\xmGivenAnswerAnnotation}{\scriptstyle\mathrm{given}}% Style hook for given-answer annotation.
+\newcommand{\xmAnswerDots}{\ldots\ldots}% Style hook for dotted answer placeholder.
+
+\newcommand{\answerFormatDots}[1]{\xmAnswerDots}% Style hook for dotted answer renderer.
+\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{\xmAnswerRuleThickness}}% Style hook for fixed-width answer-line renderer.
+\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*\xmAnswerFlexibleScale}{\xmAnswerRuleThickness}}% Style hook for content-width answer-line renderer.
+\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{\xmAnswerFlexibleScale}{\phantom{$#1$}}}}% Style hook for content-width blank answer box.
+
+\newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}% Style hook for plain answer renderer.
+\newcommand{\answerFormatBlue}[1]{\color{\xmAnswerColor}\ensuremath{#1}}% Style hook for colored answer renderer.
+\newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}% Style hook for boxed answer renderer.
+\newcommand{\answerFormatBoxedGiven}[1]{\underset{\xmGivenAnswerAnnotation}{\fbox{\ensuremath{#1}}}}% Style hook for boxed given-answer renderer.
+
+\let\handoutAnswerFormat\answerFormatDots% Style hook for handout answer renderer selection.
+\let\defaultAnswerFormat\answerFormatBlue% Style hook for default answer renderer selection.
+\let\givenAnswerFormat\answerFormatBoxedGiven% Style hook for given-answer renderer selection.
 
 \ifonline
-\newcommand{\recordvariable}[1]{}
+   \newcommand{\recordvariable}[1]{}
 \else
-\newwrite\idfile
-\immediate\openout\idfile=\jobname.ids
-\newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
+   \newwrite\idfile
+   \immediate\openout\idfile=\jobname.ids
+   \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
 \fi
-%    \end{macrocode}
-% Determines if answer is shown in handout mode.  when |given=true|,
-% show answer in handout mode, show answer in ``given box'' outside
-% handout mode.  When |given=false|, do not show answer in handout
-% mode, show answer outside handout mode
-%    \begin{macrocode}
-\define@key{answer}{given}[true]{\def\ans@given{#1}} 
-%    \end{macrocode}
-% Used for setting numeric answer tolerance for online student input.
-%    \begin{macrocode}
+\define@key{answer}{given}[true]{\def\ans@given{#1}}
+%<classXimera>% Accept answer options used by the HTML backend without PDF-only assignments.
 \define@key{answer}{tolerance}{\def\ans@tol{#1}}
-%    \end{macrocode}
-% Used to run dynamic js code on student provided answers. Note:
-% currently pdf outputs the validator code itself.
-%    \begin{macrocode}
 \define@key{answer}{validator}{}
-%    \end{macrocode}
-% Used for assigning a js ID to answer for dynamic code (eg validators).
-%    \begin{macrocode}
+
+
 \define@key{answer}{id}{\def\ans@id{#1}}
-%    \end{macrocode}
-% Used to set anticipated input format; eg "string".
-%    \begin{macrocode}
 \define@key{answer}{format}{}
-%    \end{macrocode}
-% Used to hide the answer input box on the web.
-%    \begin{macrocode}
+%<classXimera>% Online-only options remain valid in PDF; the HTML backend handles them.
 \define@key{answer}{onlinenoinput}[false]{}
-%    \end{macrocode}
-% Used to add a `show answer' button to the answer blank.
-%    \begin{macrocode}
 \define@key{answer}{onlineshowanswerbutton}[false]{}
-%    \end{macrocode}
-% Set default values for |\answer| command |key=value| pairs.
-% Default values are |given = false|.
-%    \begin{macrocode}
-\setkeys{answer}{id=,given=false,onlinenoinput=false,onlineshowanswerbutton=false}
-%    \end{macrocode}
-% Basic code for |\answer|.
-%    \begin{macrocode}
+\setkeys{answer}{id=,given=false}
 
-% Options for handout
-\newcommand{\answerFormatLength}{2cm}
 
-\newcommand{\answerFormatDots}[1]{\ldots\ldots}
-\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{0.4pt}}
-\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*2}{0.4pt}}
-\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{2}{\phantom{$#1$}}}}
-
-% options for default (i.e with answers filled in)
-\newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}
-\newcommand{\answerFormatBlue}[1]{\color{blue}\ensuremath{#1}}
-\newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}
-\newcommand{\answerFormatBoxedGiven}[1]{\underset{\scriptstyle\mathrm{given}}{\fbox{\ensuremath{#1}}}}
-
-% defaults for handout and default mode, and for \answer[given]
-\let\handoutAnswerFormat\answerFormatDots
-\let\defaultAnswerFormat\answerFormatBlue
-\let\givenAnswerFormat\answerFormatBoxedGiven
 
 \newcommand{\answer}[2][]{%
-	\ifmmode%
-		\setkeys{answer}{#1}%
-		\recordvariable{\ans@id}
-		\ifthenelse{\boolean{\ans@given}}
-			{% Start then statement
-			\ifxmDecorateGivenAnswers
-				\givenAnswerFormat{#2} %% in case the argument helps formatting
-			\else
-				#2
-			\fi
-			}% End then statement
-			{% Start else statement
-			\ifxmShowAnswers
-				\defaultAnswerFormat{#2} %% in case the argument helps formatting
-			\else
-				\handoutAnswerFormat{#2} %% in case the argument helps formatting
-			\fi
-			}% End else statement
-	\else%
-		\GenericError{\space\space\space\space}% Throw an error based on... something? -- Jason
-		{Attempt to use \@backslashchar answer outside of math mode}
-		{See https://github.com/ximeraProject/ximeraLatex for explanation.}
-		{Need to use either inline or display math.}%
-	\fi
+   \ifmmode%
+      \setkeys{answer}{#1}%
+      \recordvariable{\ans@id}
+      \ifthenelse{\boolean{\ans@given}}
+         {% Start then statement
+            \ifxmDecorateGivenAnswers
+               \givenAnswerFormat{#2} %% in case the argument helps formatting
+            \else
+               #2
+            \fi
+         }% End then statement
+         {% Start else statement
+            \ifxmShowAnswers
+               \defaultAnswerFormat{#2} %% in case the argument helps formatting
+            \else
+               \handoutAnswerFormat{#2} %% in case the argument helps formatting
+            \fi
+         }% End else statement
+   \else%
+      \GenericError{\space\space\space\space}% Throw an error if the answer isn't in mathmode.
+         {Attempt to use \@backslashchar answer outside of math mode}
+         {See https://github.com/ximeraProject/ximeraLatex for explanation.}
+         {Need to use either inline or display math.}%
+   \fi
 }
 %</classXimera>
 %    \end{macrocode}

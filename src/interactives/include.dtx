@@ -4,12 +4,18 @@
 % loaded as an interactive widget.}
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from interactives/include.dtx
+%%
+\newcommand{\xmResourceLinkFormat}[3]{#3}% Style hook for printed interactive resource links.
+\newcommand{\xmInteractiveFormat}[2]{Interactive}% Style hook for printed generic interactive representation.
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
+
 \newcommand{\includeinteractive}[2][]{
-\setkeys*{interactive}{#1}%
-\ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
-Interactive
+   \setkeys*{interactive}{#1}%
+   \ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
+   \xmInteractiveFormat{#1}{#2}
 }
 %</classXimera>
 %    \end{macrocode}

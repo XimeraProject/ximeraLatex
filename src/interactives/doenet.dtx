@@ -2,8 +2,11 @@
 % \DescribeMacro{\doenet}{Doenet command. Requires id and width, and height as arguments.}
 %    \begin{macrocode}
 %<*classXimera>
-%Doenet link
-\newcommand{\doenet}[3]{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}%
+%%
+%%%%%%%% The following is from interactives/doenet.dtx
+%%
+\newcommand{\xmDoenetFormat}[3]{\xmResourceLinkFormat{doenet}{https://beta.doenet.org/activityViewer/#1}{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}}% Style hook for printed Doenet representation.
+\newcommand{\doenet}[3]{\xmDoenetFormat{#1}{#2}{#3}}%
 %</classXimera>
 %    \end{macrocode}
 %    \begin{macrocode}

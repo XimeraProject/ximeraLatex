@@ -4,23 +4,39 @@
 %
 %    \begin{macrocode}
 %<*classXimera>
-\DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
+%%
+%%%%%%%% The following is from verbatim.dtx
+%%
+\newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}% Style hook for code listings.
+\newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}% Style hook for Python listings.
+\newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript code listings.
+\ifonline
+   \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
+\else
+   \DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
+\fi
+\ifonline
+   \DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
+\else
+   \DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
+\fi
+\ifonline
+   \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\else
+   \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
+\fi
 %</classXimera>
 %    \end{macrocode}
 % \DescribeEnv{python}{A python answer environment} You cannot use
 % Environ with the fancyvrb/listings package if you want nested
 % environments
 %    \begin{macrocode}
-%<*classXimera>
-\DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
-%</classXimera>
+
 %    \end{macrocode}
 % \DescribeEnv{javascriptCode}{A JavaScript answer environment} Unfortunately the name |javascript| is already used for the actual, executed (!) JavaScript interactive.
 % environments
 %    \begin{macrocode}
-%<*classXimera>
-\DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
-%</classXimera>
+
 %<*cfgXimera>
 \renewenvironment{javascriptCode}{\NoFonts}{\EndNoFonts}
 \ScriptEnv{javascriptCode}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="javascript-code" id="javascript\arabic{identification}"><script type="text/text">}\HtmlParOff}{\HtmlParOn\HCode{\Hnewline</script></div>}}

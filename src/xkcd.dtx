@@ -2,7 +2,11 @@
 % \DescribeMacro{\xkcd}{Reference an XKCD cartoon.}
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\xkcd}[1]{#1}
+%%
+%%%%%%%% The following is from xkcd.dtx
+%%
+\newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
+\newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 %</classXimera>
 %    \end{macrocode}
 % On the web, this should be an image linked to the actual XKCD website.

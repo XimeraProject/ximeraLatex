@@ -1,106 +1,77 @@
-% \subsubsection{Only in HTML or PDF}
-% Ximera provides several techniques to display some content only in the PDF, or only online.
-% The \verb|prompt| environment can be used to hide the data-entry part of a problem from the PDF: it's contents only get displayed online.
-% \\
-% The lower level commands \verb|\pdfOnly| and \verb|\htmlOnly| also limit the output to either PDF or online, similarly to the environments
-% \verb|onlyPdf| and \verb|onlyHtml|.
-% \\
-% If \verb|\xmPrintHtmlOnlyAlsoInPdf| is set, the online/html only things are printed in the PDF anyway (e.g. for review).
-% \\
-% Unfortunately it is not possible in \LaTeX\ to have a command and an environment with the same name. We opted for the above (confusing\ldots) names. 
-% \\
-% For backward compatibility, the deprecated environment \verb|onlineOnly| is identical to \verb|onlyHtml|.
-% \\
-% For more advanced usage also commands \verb|\ifonline| and \verb|ifonlineTF| are provided.
-% \\
-% The technique used to distinguish between the PDF-version and the online HTML-version is always the existence of the TeX4ht macro \verb|\HCode|.
-% Older distinctions such as \verb|\ifonline|, \verb|ifhandout| or \verb|\iftikzexport| should no longer be used for this purpose.
-%
-
-% \DescribeEnv{prompt}{The prompt part for mathmode}
+% \subsection{only}
+% Backend-specific environments and diagnostic PDF visibility. Prompt visibility and styling are independent.
 %    \begin{macrocode}
 %<*classXimera>
 %%
 %%%%%%%% The following is from only.dtx
 %%
-\newcommand{\xm@PromptBodyFormat}{\color{gray!50!black}}
+\newcommand{\xmBeforePromptStyle}{}% Style hook for before visible styled prompt layout.
+\newcommand{\xmPromptBodyBegin}{\color{gray!50!black}}% Default: dark gray prompt text.
+\newcommand{\xmPromptBodyEnd}{}% Style hook for at the end of visible styled prompt body content.
+\newcommand{\xmAfterPromptStyle}{}% Style hook for after visible styled prompt layout.
+%<classXimera>% HTML prompts are transparent; the PDF renderer uses the ordinary feature switches.
 \ifonline
-        \newenvironment{prompt}{}{}
+   \newenvironment{prompt}{}{}
 \else
-\newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xm@PromptBodyFormat\fi}
-\newcommand{\xm@promptVisibleEnd}{\egroup}
-\newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
-\newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
-\newenvironment{prompt}{%
-  \ifxmShowPrompts
-    \let\xm@promptBegin\xm@promptVisibleBegin
-    \let\xm@promptEnd\xm@promptVisibleEnd
-  \else
-    \let\xm@promptBegin\xm@promptHiddenBegin
-    \let\xm@promptEnd\xm@promptHiddenEnd
-  \fi
-  \xm@promptBegin
-}{\xm@promptEnd}
+   \newcommand{\xm@promptStyledBegin}{\xmBeforePromptStyle\bgroup\xmPromptBodyBegin}
+   \newcommand{\xm@promptStyledEnd}{\xmPromptBodyEnd\egroup\xmAfterPromptStyle}
+   \newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
+   \newenvironment{prompt}{%
+      \ifxmShowPrompts
+         \ifxmStylePrompts
+            \let\xm@promptBegin\xm@promptStyledBegin
+            \let\xm@promptEnd\xm@promptStyledEnd
+         \else
+            \let\xm@promptBegin\bgroup
+            \let\xm@promptEnd\egroup
+         \fi
+      \else
+         \let\xm@promptBegin\xm@promptHiddenBegin
+         \let\xm@promptEnd\ignorespacesafterend
+      \fi
+      \xm@promptBegin
+   }{\xm@promptEnd}
 \fi
-%    \end{macrocode}
-% \DescribeEnv{onlyHtml}{Only display online}
-% \\
-% \DescribeEnv{onlyPdf}{Only display in the PDF}
-% \\
-% \DescribeEnv{onlineOnly}{Only display online (deprecated: use onlyHtml instead)}
-%    \begin{macrocode}
-\newcommand{\xm@HtmlOnlyBodyFormat}{\color{red!50!black}}
+\newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}% Style hook for HTML-only content in diagnostic PDFs.
 \ifonline
-	\newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
-	\newenvironment{onlyHtml}{\bgroup}{\egroup}
-	\newenvironment{onlineOnly}{\bgroup}{\egroup}
+   \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
+   \newenvironment{onlyHtml}{\bgroup}{\egroup}
+   \newenvironment{onlineOnly}{\bgroup}{\egroup}
 \else
-	\newenvironment{onlyPdf}{\bgroup}{\egroup}
-  \ifdefined\xmPrintHtmlOnlyAlsoInPdf
-    \xmShowHtmlOnlyInPdftrue
-  \fi
-  \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xm@HtmlOnlyBodyFormat}
-  \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
-  \newcommand{\xm@htmlOnlyEnvBegin}{%
-    \ifxmShowHtmlOnlyInPdf
-      \let\xm@htmlOnlyBegin\xm@htmlOnlyVisibleBegin
-    \else
-      \let\xm@htmlOnlyBegin\xm@htmlOnlyHiddenBegin
-    \fi
-    \xm@htmlOnlyBegin
-  }
-  \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
-  \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
-\fi
-
-%    \end{macrocode}
-% \DescribeMacro{\htmlOnly}{Only display online}
-% \\
-% \DescribeMacro{\pdfOnly}{Only display in the PDF}
-%    \begin{macrocode}
-
-\ifonline
-	\newcommand{\pdfOnly}[1]{}
-	\newcommand{\htmlOnly}[1]{#1}
-\else
-  \newcommand{\pdfOnly}[1]{#1}
-  \newcommand{\htmlOnly}[1]{%
-    \ifxmShowHtmlOnlyInPdf
-      \expandafter\@firstofone
-    \else
-      \expandafter\@gobble
-    \fi
-    {\bgroup\xm@HtmlOnlyBodyFormat#1\egroup}%
-  }
+   \newenvironment{onlyPdf}{\bgroup}{\egroup}
+   \ifdefined\xmPrintHtmlOnlyAlsoInPdf
+      \xmShowHtmlOnlyInPdftrue
+   \fi
+   % Finish branch selection before opening the group or hidden box.
+   \newcommand{\xm@htmlOnlyEnvBegin}{%
+      \ifxmShowHtmlOnlyInPdf
+         \expandafter\@firstoftwo
+      \else
+         \expandafter\@secondoftwo
+      \fi
+      {\bgroup\xmHtmlOnlyBodyFormat}%
+      {\setbox0\vbox\bgroup}%
+   }
+   \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
+   \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
 \fi
 
-%    \end{macrocode}
-% \DescribeMacro{\ifonline}{Only execute online (ie in HTML version) }
-% \\
-% \DescribeMacro{\ifonlineTF}{Different output online vs PDF}
-%    \begin{macrocode}
-% An alternatife for \pdfOnly/\begin{htmlOnly} : 
-% Usage: Hello \ifonlineTF{online reader}{PDF reader}
+
+\ifonline
+   \newcommand{\pdfOnly}[1]{}
+   \newcommand{\htmlOnly}[1]{#1}
+\else
+   \newcommand{\pdfOnly}[1]{#1}
+   \newcommand{\htmlOnly}[1]{%
+      \ifxmShowHtmlOnlyInPdf
+         \expandafter\@firstofone
+      \else
+         \expandafter\@gobble
+      \fi
+      {\bgroup\xmHtmlOnlyBodyFormat#1\egroup}%
+   }
+\fi
+
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
 %</classXimera>
 %    \end{macrocode}

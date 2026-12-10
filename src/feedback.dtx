@@ -10,6 +10,12 @@
 %%
 %%%%%%%% The following is from feedback.dtx
 %%
+\newcommand{\xmBeforeFeedbackStyle}{}% Style hook for before visible feedback layout.
+\newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}% Style hook for displayed feedback condition.
+\newcommand{\xmFeedbackBodyBegin}{\small\slshape}% Style hook for at the start of visible feedback body content.
+\newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
+\newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
+
 \newcommand{\PH@Command}{}
 %    \end{macrocode}
 % Validator should take an argument and detokenize it and display it
@@ -23,31 +29,17 @@
 	\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize. 
 	}{}
 %    \end{macrocode}
-% When the independent feedback switch is off, execute its body in a
-% discarded box as before. Select the paired end at environment entry.
-% The optional argument is now parsed even when the feedback is hidden.
-%    \begin{macrocode}
-\newcommand{\xm@FeedbackLabelFormat}[1]{%
-  \small\slshape\bfseries \GetTranslation{Feedback}%
-  \ifonlineTF{(\texttt{\expandafter\detokenize\expandafter{#1}})}%
-             {(\expandafter\texttt{#1})}:%
-  \hspace{2ex}%
-}
-\newcommand{\xm@FeedbackBodyFormat}{\small\slshape}
-\newcommand{\xm@feedbackVisibleEnd}{\end{trivlist}}
-\newcommand{\xm@feedbackHiddenEnd}{\egroup}
-\newenvironment{feedback}[1][attempt]{%
-  \ifxmShowFeedback
-    \let\xm@feedbackEnd\xm@feedbackVisibleEnd
-    \edef\PH@Command{\GetTranslation{#1}}%
-    \begin{trivlist}
-    \item[\hskip \labelsep\xm@FeedbackLabelFormat{\PH@Command}]\xm@FeedbackBodyFormat
-  \else
-    \let\xm@feedbackEnd\xm@feedbackHiddenEnd
-    \setbox0\vbox\bgroup
-  \fi
-}{\xm@feedbackEnd}
 
+\newenvironment{feedback}[1][attempt]{%
+   \ifxmShowFeedback
+      \edef\xm@feedbackCondition{\GetTranslation{#1}}%
+      \xm@visibleAuxBlock{\xmBeforeFeedbackStyle}%
+      {\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}\xmFeedbackTitleStyle{\xm@feedbackCondition}]}%
+      {\xmFeedbackBodyBegin}{\xmFeedbackBodyEnd}{\xmAfterFeedbackStyle}%
+   \else
+      \xm@hiddenAuxBlock{}%
+   \fi
+}{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}
 % Feedback environments take an optional parameter (which describes

@@ -1,24 +1,59 @@
-% \subsubsection{Abstract}
-% \DescribeEnv{abstract}{Every activity should include a short abstract.}
+% \subsection{abstract}
+% An absent or blank abstract produces no output. PDF title rendering uses the stored body; HTML conditionally emits its own container.
 %    \begin{macrocode}
 %<*classXimera>
-\let\abstract\relax
-\let\endabstract\relax
-% Use of environ package, may want to find a better way.
-% see the messing around with \theabstract in title.dtx ... Is this really needed/wanted?
-\NewEnviron{abstract}{\protected@xdef\theabstract{\BODY}}
+%%
+%%%%%%%% The following is from abstract.dtx
+%%
+%<classXimera>% Abstracts are optional. Ignore whitespace and empty paragraphs when
+%<classXimera>% deciding whether to render one; retain the actual body of nonempty abstracts.
+\let\theabstract\@empty
+\ExplSyntaxOn
+\cs_new_protected:Npn \xm@abstractIfBlankTF #1
+{
+   \group_begin:
+      \tl_set:Nn \l_tmpa_tl {#1}
+      \tl_remove_all:Nn \l_tmpa_tl {\par}
+      \tl_if_blank:VTF \l_tmpa_tl
+         { \group_end: \use_i:nn }
+         { \group_end: \use_ii:nn }
+}
+\ExplSyntaxOff
+%<classXimera>% Store the body for the PDF title renderer, even after the abstract
+%<classXimera>% environment's own group closes. Xourse resets/restores it per inclusion.
+\RenewDocumentEnvironment{abstract}{+b}{%
+   \xm@abstractIfBlankTF{#1}
+      {\global\let\theabstract\@empty}
+      {\protected@xdef\theabstract{#1}}%
+}{}
 %</classXimera>
-%    \end{macrocode}
-% The abstract has been stored in |\theabstract| and should be emitted
-% as a div. The code below is required for the abstract to show online.
-%    \begin{macrocode}
-%<*cfgXimera>
-\ifvmode\IgnorePar\fi\EndP
-\ConfigureEnv{abstract}{\ifvmode\IgnorePar\fi\EndP\HCode{\Hnewline<div class="abstract">}\par}{\ifvmode\IgnorePar\fi\EndP\HCode{\Hnewline</div>}\par}{}{}
-%</cfgXimera>
 %    \end{macrocode}
 %    \begin{macrocode}
 %<*htXimera>
-\RenewEnviron{abstract}{\BODY}
+%%
+%%%%%%%% The following is from abstract.dtx
+%%
+%<htXimera>% Emit the abstract container only for a nonblank body. Native body
+%<htXimera>% collection is needed here to decide before opening the HTML container.
+\RenewDocumentEnvironment{abstract}{+b}{%
+  \xm@abstractIfBlankTF{#1}{}{%
+    \ifvmode\IgnorePar\fi\EndP
+    \HCode{\Hnewline<div class="abstract">}\par
+    #1%
+    \ifvmode\IgnorePar\fi\EndP
+    \HCode{\Hnewline</div>}\par
+  }%
+}{}
 %</htXimera>
+%    \end{macrocode}
+%    \begin{macrocode}
+%<*cfgXimera>
+%%
+%%%%%%%% The following is from abstract.dtx
+%%
+\ifvmode\IgnorePar\fi\EndP
+%<cfgXimera>% Disable TeX4ht's default abstract wrapper; ximera.4ht emits the
+%<cfgXimera>% Ximera container conditionally, only for a nonblank abstract body.
+\ConfigureEnv{abstract}{}{}{}{}
+%</cfgXimera>
 %    \end{macrocode}

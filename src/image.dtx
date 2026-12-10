@@ -6,37 +6,38 @@
 %%
 %%%%%%%% The following is from image.dtx
 %%
-% Provide a default graphicspath
-% (somewhat tricky: an activity can be included in a xourse in a wildly different path !)
-% Suggested convention: put all images in i /pictures folder in the root of your project
 \providecommand{\xmDefaultGraphicsPath}{/xmPictures}
+\newcommand{\xmDefaultImageWidth}{3in}% Style hook for default image width.
+\newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}% Style hook for printed image layout.
+\newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}% Style hook for printed image alternative text.
 \graphicspath{  %% When looking for images,
-{./}            %% look here first,
-{.\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
-{..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
-{../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
-{../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {./}            %% look here first,
+   {.\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
 }
-%\newenvironment{image}[1][]{\begin{center}}{\end{center}}
-\NewEnviron{image}[1][3in]{% 
-  \begin{center}\resizebox{#1}{!}{\BODY}\end{center}% resize and center
+\NewDocumentEnvironment{image}{O{\xmDefaultImageWidth} +b}{%
+   \xmImageFormat{#1}{#2}%
+}{}
+\newcommand{\alt}[1]{}       %% Deprecated
+
+\providecommand\xmaltprint{}
+%% use \undef\xmaltprint to NOT have \xmalt output in the PDF
+%<classXimera>% ximera.4ht replaces this PDF alt-text presentation for HTML.
+\newcommand{\xmalt}[1]{%
+   \ifxmShowPrintedAltText
+      \ifdefined\xmaltprint%
+         \xmPrintedAltTextFormat{#1}%
+      \fi%
+   \fi%
 }
 %</classXimera>
 %    \end{macrocode}
 % \DescribeMacro{\alt}{Inside an |image| environment, |\alt| provides alt-text for assistive technology like screenreaders.}
 % \DescribeMacro{\xmalt}{Generic command to provide alt-text for assistive technology like screenreaders, via the HTML <details> tag.}
 %    \begin{macrocode}
-%<*classXimera>
-\newcommand{\alt}[1]{}       %% Deprecated 
 
-\providecommand\xmaltprint{}   
-%% use \undef\xmaltprint to NOT have \xmalt output in the PDF
-\newcommand{\xmalt}[1]{%     %% see infra for HTML implementation;  2026, J. Kuan
-  \ifxmShowPrintedAltText\ifdefined\xmaltprint%
-     {\footnotesize\color{gray}Alt text: #1}%
-  \fi\fi%
-}
-%</classXimera>
 %    \end{macrocode}
 % The |image| environment doesn't actually work in tex4ht as defined
 % with NewEnviron; so this renewenvironment is needed.

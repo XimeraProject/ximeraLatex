@@ -1,0 +1,85 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{helvet,courier}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{fancyvrb}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{18354B}
+\definecolor{accent}{HTML}{245D76}
+\newcommand{\hook}[1]{\allowbreak\texttt{\detokenize{#1}}}
+\newcommand{\subhead}[1]{\par\medskip{\large\bfseries\color{accent}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{plain}
+\begin{document}
+\raggedright\setlength{\parskip}{5pt}\emergencystretch=3em
+{\color{accent}\bfseries XIMERA AUTHOR GUIDE}\par
+{\Huge\bfseries\color{ink} PDF print styling}\par
+\smallskip
+{\large A guide to the foundational PDF style-hook API}\par
+\hrule\medskip
+\textbf{Purpose.} Keep mathematical content, numbering, visibility and online rendering independent of the appearance of a printed document. Use the hooks below rather than replacing the entire implementation of an environment.
+
+\subhead{1. Where to put a style}
+A shared \hook{xmPreamble.tex} is loaded for both backends unless disabled. A PDF-only \hook{xmPrintstyle.sty} can hold your print formatting. The class searches for these files through its input path. The printstyle is not loaded for HTML or the online-oriented export preset. To opt out, use the class option \hook{nodefaultprintstyle}. Use a document-local redefinition when only one activity needs a different style.
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+% xmPrintstyle.sty
+\setlength{\parskip}{6pt}
+\renewcommand{\xmInlineMathStyle}{\textstyle}
+\renewcommand{\xmDefaultImageWidth}{.85\linewidth}
+\renewcommand{\xmBeforeProblemStyle}{\medskip}
+\renewcommand{\xmProblemBodyBegin}{\normalfont}
+\renewcommand{\xmAfterProblemStyle}{\smallskip}
+\end{Verbatim}
+
+\subhead{2. Timing and separation}
+The page and paragraph initialization hooks are executed once before the shared preamble and printstyle. Their built-in defaults preserve the original dimensions: odd/even side margins 62 pt, text width 345 pt, header height 14 pt, paragraph indentation 0 pt and paragraph skip 5 pt. Override lengths directly in a printstyle, or predefine \hook{\xmDefaultPageLayout} and \hook{\xmDefaultParagraphLayout} before the class loads. Merely redefining an already-executed initialization hook does not reapply its settings.
+
+Class options and feature switches control \emph{whether} content appears. Style hooks control \emph{how} visible PDF content looks. For example, use \hook{\xmShowHintsfalse} to hide hints, not a hook that consumes the hint body. HTML rendering belongs to the TeX4ht adapters; do not put HTML markup in a PDF printstyle.
+
+\subhead{3. Safe environment hooks}
+The common pattern is \hook{\xmBefore...Style}, \hook{\xm...BodyBegin}, \hook{\xm...BodyEnd}, and \hook{\xmAfter...Style}. Keep the begin/end operations balanced and preserve the body. For theorem-like hooks, the role is an explicit argument. The others listed on the next page take no arguments unless stated. Do not globally change counters or write sidecars from styling hooks.
+\newpage
+{\LARGE\bfseries\color{ink} Blocks and mathematical content}\par
+\subhead{Problem-like environments}
+\hook{\xmBeforeProblemStyle}, \hook{\xmProblemBodyBegin}, \hook{\xmProblemBodyEnd}, \hook{\xmAfterProblemStyle}. These apply to problems, exercises, questions and explorations. Default body is slanted. \hook{\xmProblemNumberStyle} formats the current number; \hook{\xmReadProblemNumber} reads it without incrementing a counter. Use \hook{\xmSetProblemNumberFormat{1}{\Roman}} to set the first nesting level; e.g., use \hook{\alph} for the next level. Avoid counter increments in the number renderer.
+\begin{Verbatim}[fontsize=\small,frame=single]
+\xmSetProblemNumberFormat{1}{\Roman}
+\xmSetProblemNumberFormat{2}{\alph}
+\renewcommand{\xmProblemNumberStyle}{%
+  \space\textbf{\xmReadProblemNumber}\space}
+\end{Verbatim}
+\subhead{Theorems and proofs}
+The theorem hooks \hook{\xmBeforeTheoremStyle}, \hook{\xmTheoremBodyBegin}, \hook{\xmTheoremBodyEnd}, and \hook{\xmAfterTheoremStyle} take one role argument (such as definition). \hook{\xmTheoremNumberStyle} takes role, native number and counter name; \hook{\xmTheoremTitleStyle} takes role and optional title. The default is upright numbering, upright parenthesized optional title and normal-font body. Preserve native theorem numbering and labels.
+
+Proofs have \hook{\xmBeforeProofStyle}, \hook{\xmProofBodyBegin}, \hook{\xmProofBodyEnd}, \hook{\xmAfterProofStyle} and \hook{\xmProofTitleStyle} (one title argument). The default proof ends with a black square.
+\begin{Verbatim}[fontsize=\small,frame=single]
+\renewcommand{\xmTheoremNumberStyle}[3]{\Roman{#3}}
+\renewcommand{\xmTheoremTitleStyle}[2]{\textup{(#2)}}
+\renewcommand{\xmTheoremBodyBegin}[1]{\normalfont}
+\end{Verbatim}
+\subhead{Answers and choices}
+\hook{\answerFormatLength} (2 cm), \hook{\xmAnswerRuleThickness} (0.4 pt), \hook{\xmAnswerFlexibleScale} (2), \hook{\xmAnswerColor} (blue), \hook{\xmGivenAnswerAnnotation} and \hook{\xmAnswerDots} control answer renderers. Choose the hidden, visible and given renderer through \hook{\handoutAnswerFormat}, \hook{\defaultAnswerFormat}, and \hook{\givenAnswerFormat}. Available renderers include \hook{\answerFormatLine}, \hook{\answerFormatFlexibleLine}, \hook{\answerFormatPlain}, and \hook{\answerFormatBoxedGiven}.
+
+\hook{\xmCorrectChoiceMark} defaults to a checkmark. \hook{\xmChoiceListMarkFormat} and \hook{\xmChoiceInlineMarkFormat} control its placement; \hook{\xmChoiceItemFormat} takes the choice text. Multiple-choice and select-all blocks follow the four-hook pattern (roles MultipleChoice and SelectAll). \hook{\xmWordChoiceOpen}, \hook{\xmWordChoiceSeparator}, \hook{\xmWordChoiceAfterItem}, and \hook{\xmWordChoiceClose} control inline delimiters.
+\newpage
+{\LARGE\bfseries\color{ink} Titles, auxiliary blocks and resources}\par
+\subhead{Auxiliary blocks}
+The four-hook pattern applies to Hint, Solution, Feedback, FreeResponse, InstructorIntro, InstructorNotes, Prompt and Dialogue. For example, \hook{\xmBeforeHintStyle}, \hook{\xmHintBodyBegin}, \hook{\xmHintBodyEnd}, and \hook{\xmAfterHintStyle}. Hint and feedback bodies default to small slanted type. Instructor blocks retain their bottom decoration. \hook{\xmHintNumberStyle} takes the translated heading; \hook{\xmFeedbackTitleStyle} takes the condition; \hook{\xmDialogueLabelFormat} takes the speaker. Prompts are styled in PDF and transparent online.
+\subhead{Book and activity titles}
+\hook{\xmBookTitleFormat} takes title, author and date. \hook{\xmActivityTitleFormat} takes number, separator and title; chapter and section title formats take number and title. The matching Activity, Chapter and Section pretitle formats take pretitle text; their ToC formats take number and title. \hook{\xmPracticeTitleFormat} takes role, number, title and the normal title-rendering action (default executes the fourth argument). \hook{\xmTitleAbstractFormat} takes abstract text; \hook{\xmAfterTitleAbstract} controls spacing. \hook{\xmAuthorTextStyle} and \hook{\xmAuthorAttributionFormat} style author text and its label, respectively; the latter takes the author text. \hook{\xmBetweenActivities} and \hook{\xmPracticePathFormat} (one path) control collection spacing and path appearance. \hook{\xmRunningTitleFormat} takes number, separator and title; \hook{\xmRunningPageFormat} takes the page number. Keep ToC formats suitable for moving arguments.
+\subhead{Images, links, listings and interactives}
+\hook{\xmDefaultImageWidth} defaults to 3 in; \hook{\xmImageFormat} takes width and content. \hook{\xmPrintedAltTextFormat} takes alt text, and \hook{\xmLinkFootnoteText} takes label and URL. Listing options are separate zero-argument hooks: \hook{\xmCodeListingOptions}, \hook{\xmPythonListingOptions}, \hook{\xmJavaScriptListingOptions} and \hook{\xmJavaScriptCodeListingOptions}. \hook{\xmInlineJavaScriptFormat} takes the expression.
+
+The generic \hook{\xmResourceLinkFormat} takes resource type, URL and fallback printed text; the default prints the fallback. Individual resource formatters include YouTube, GeoGebra, Desmos, Doenet, GoogleSheet, Graph and Xkcd (see their owning DTX modules for full signatures). \hook{\xmInteractiveFormat} takes options and source; its default prints Interactive.
+\begin{Verbatim}[fontsize=\small,frame=single]
+\renewcommand{\xmResourceLinkFormat}[3]{%
+  \par\noindent\textbf{Online resource: }\url{#2}\par}
+\end{Verbatim}
+\subhead{Verification}
+Compile an activity and a collection with and without the style. Check numbering, text, hidden content, nested blocks and page layout. Check that the corresponding HTML and sidecars are unchanged. Developers can use the regression suite in \hook{tests/regression}. This guide covers the foundational PDF API, not later disclosure, validator or optional answer-collection migrations. Consult the owning DTX files for the authoritative implementation and default definitions.
+\end{document}

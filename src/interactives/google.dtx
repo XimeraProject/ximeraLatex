@@ -4,10 +4,13 @@
 % sheet ID and range for cell range.  command definition}
 %    \begin{macrocode}
 %<*classXimera>
-% Google Spreadsheet link (read only)
-\newcommand{\googleSheet}[5]{%
-  Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}%
+%%
+%%%%%%%% The following is from interactives/google.dtx
+%%
+\newcommand{\xmGoogleSheetFormat}[5]{%
+   \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
 }
+\newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 %</classXimera>
 %    \end{macrocode}
 
