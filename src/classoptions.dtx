@@ -37,13 +37,14 @@
 %<classXimera>% for it must be available before any author preamble is read.
 \DeclareOption{nodefaultpreamble}{\xmLoadPreamblefalse}
 \DeclareOption{nodefaultprintstyle}{\xmLoadPrintstylefalse}
+\DeclareOption{nodefaultcss}{\xmLoadCSSfalse}
 \DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
 %<classXimera>% Explicit visibility overrides the preset. Hide wins conflicting options.
 \DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
 \DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
 \DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
 \DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
-\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints.
+\DeclareOption{hints}{\xmShowHintstrue}% Show hints.
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\else\xmBreakAfterProblemfalse\fi}% Page break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
@@ -82,8 +83,6 @@
    \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
    \xmShowLearningOutcomestrue% Show outcomes.
    \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
-   \xmShowAccordionHeadingsfalse% Legacy disclosure heading policy until its separate PR.
-   \xm@trackHintDepthtrue% Restore legacy hint-depth tracking in export presentation.
 \fi
 
 %<classXimera>% Apply explicit instructor visibility after all presets.

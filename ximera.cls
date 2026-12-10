@@ -45,13 +45,9 @@
 %% src/instructornotes.dtx  (with options: `classXimera')
 %% src/xkcd.dtx  (with options: `classXimera')
 %% src/foldable.dtx  (with options: `classXimera')
-%% src/leash.dtx  (with options: `classXimera')
 %% src/interactives/sagemath.dtx  (with options: `classXimera')
 %% src/jax.dtx  (with options: `classXimera')
-%% src/accordion.dtx  (with options: `classXimera')
 %% src/ungraded.dtx  (with options: `classXimera')
-%% src/clearEnv.dtx  (with options: `classXimera')
-%% src/hideEnv.dtx  (with options: `classXimera')
 %% src/localization.dtx  (with options: `classXimera')
 %% src/preamble.dtx  (with options: `classXimera')
 %% ------------:| ------------------------------------------------------------
@@ -73,23 +69,20 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\let\m\message
-\def\w{\m{::}}\def\t{\m{:::}}\def\s{\m{ }}\def\n{\m{^^J}}\def\u{::'}\def\d{'::}\def\v{:::::}
-\n
-\m{\d.}\s\m{.\u}\w\m{}\m{\v}\s\s\m{\v}\m{}\m{.\v\v\v::::.}\s\m{}\t\n
-\s\m{\d.\u}\s\w\t\t\s\t\t\w\m{}\s\s\s\s\s\s\s\t\s\m{\u::}\n
-\s\s\t\s\s\w\t\m{}\t\t\m{}\t\m{ ::::\v}\m{.\v:\u}\m{}\m{\u}\m{\d}\n
-\s\m{.\u::.}\s\w\t\m{}\t\t\m{}\t\w\s\s\s\s\w\m{}\m{\d.}\s\m{\u}\s\m{\d}\n
-\m{.\u}\s\m{\d.}\w\t\s\m{':\u}\s\t\m{\d\v::}\w\s\m{}\m{\d.\u}\s\s\m{\d}\n
-\n
-\let\w\undefined
-\let\t\undefined
-\let\s\undefined
-\let\n\undefined
-\let\u\undefined
-\let\d\undefined
-\let\v\undefined
-\let\m\undefined
+%%
+%%%%%%%% The following is from banner.dtx
+%%
+% Print the Ximera banner without redefining existing LaTeX commands.
+\newcommand{\xmPrintBanner}{%
+  \message{^^J}%
+  \message{'::.}\message{ }\message{.::'}\message{::}\message{}\message{:::::}\message{ }\message{ }\message{:::::}\message{}\message{.:::::::::::::::::::.}\message{ }\message{}\message{:::}\message{^^J}%
+  \message{ }\message{'::.::'}\message{ }\message{::}\message{:::}\message{:::}\message{ }\message{:::}\message{:::}\message{::}\message{}\message{ }\message{ }\message{ }\message{ }\message{ }\message{ }\message{ }\message{:::}\message{ }\message{::'::}\message{^^J}%
+  \message{ }\message{ }\message{:::}\message{ }\message{ }\message{::}\message{:::}\message{}\message{:::}\message{:::}\message{}\message{:::}\message{ :::::::::}\message{.::::::::'}\message{}\message{::'}\message{'::}\message{^^J}%
+  \message{ }\message{.::'::.}\message{ }\message{::}\message{:::}\message{}\message{:::}\message{:::}\message{}\message{:::}\message{::}\message{ }\message{ }\message{ }\message{ }\message{::}\message{}\message{'::.}\message{ }\message{::'}\message{ }\message{'::}\message{^^J}%
+  \message{.::'}\message{ }\message{'::.}\message{::}\message{:::}\message{ }\message{':::'}\message{ }\message{:::}\message{':::::::::}\message{::}\message{ }\message{}\message{'::.::'}\message{ }\message{ }\message{'::}\message{^^J}%
+  \message{^^J}%
+}
+\xmPrintBanner
 %%
 %%%%%%%% The following is from features.dtx
 %%
@@ -163,10 +156,24 @@
 \xm@useOnlinePresentationPresetfalse% Default: ordinary PDF presentation.
 \newif\iffirstinlinechoice% Track the first inline word-choice item.
 \firstinlinechoicetrue% Default: first item.
-\newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
-\xmShowAccordionHeadingstrue% Default: print headings.
-\newif\ifxm@trackHintDepth% Preserve historical hint-depth tracking until hint cleanup.
-\xm@trackHintDepthtrue% Default: track nesting.
+\newif\ifxmFoldableDefaultOpen% Default initial disclosure state.
+\xmFoldableDefaultOpentrue% Default: true.
+\newif\ifxm@foldableOpen% Current foldable initial state.
+\xm@foldableOpenfalse% Default: false.
+\newif\ifxm@foldableTitleSeen% Tracks a supplied foldable title.
+\xm@foldableTitleSeenfalse% Default: false.
+\newif\ifxm@foldableInitialSeen% Tracks a supplied initial-state key.
+\xm@foldableInitialSeenfalse% Default: false.
+\newif\ifxm@foldableTitleBlank% Tracks a blank foldable title.
+\xm@foldableTitleBlankfalse% Default: false.
+\newif\ifxmLoadCSS% Load the automatic online CSS file if present.
+\xmLoadCSStrue% Default: load CSS.
+\newif\ifxmFreeResponseDefaultGiven% Default given status for free responses.
+\xmFreeResponseDefaultGiventrue% Default: true.
+\newif\ifxm@freeResponseGiven% Current free response given state.
+\xm@freeResponseGivenfalse% Default: false.
+\newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
+\xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 
 
 %%
@@ -197,13 +204,14 @@
 % for it must be available before any author preamble is read.
 \DeclareOption{nodefaultpreamble}{\xmLoadPreamblefalse}
 \DeclareOption{nodefaultprintstyle}{\xmLoadPrintstylefalse}
+\DeclareOption{nodefaultcss}{\xmLoadCSSfalse}
 \DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
 % Explicit visibility overrides the preset. Hide wins conflicting options.
 \DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
 \DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
 \DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
 \DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
-\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints.
+\DeclareOption{hints}{\xmShowHintstrue}% Show hints.
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\else\xmBreakAfterProblemfalse\fi}% Page break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
@@ -242,8 +250,6 @@
    \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
    \xmShowLearningOutcomestrue% Show outcomes.
    \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
-   \xmShowAccordionHeadingsfalse% Legacy disclosure heading policy until its separate PR.
-   \xm@trackHintDepthtrue% Restore legacy hint-depth tracking in export presentation.
 \fi
 
 % Apply explicit instructor visibility after all presets.
@@ -271,17 +277,24 @@
 \RequirePackage{listings} %% is this required???
 
 \RequirePackage{xkeyval}
+\RequirePackage{kvsetkeys}% Canonical foldable option parser.
 
 \RequirePackage{currfile}
 \RequirePackage{comment}
 \RequirePackage{gettitlestring}
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
-\ifdefined\HCode
+%%
+%%%%%%%% The following is from hyperref.dtx
+%%
+% Page-label configuration is load-time only; preserve the explicit PDF option.
+\ifonline\else
+   \PassOptionsToPackage{pdfpagelabels}{hyperref}
+\fi
 \RequirePackage{hyperref}
-\else
-\RequirePackage[pdfpagelabels,colorlinks=true,allcolors=blue!30!black]{hyperref}
-\pdfstringdefDisableCommands{\def\hskip{}}%% quiets warning
+\ifonline\else
+   \hypersetup{colorlinks=true,allcolors=blue!30!black}
+   \pdfstringdefDisableCommands{\def\hskip{}}% Quiet PDF-string warnings.
 \fi
 \font\dummyft@=dummy \relax
 \def\suppress{%
@@ -336,11 +349,19 @@
 \xmDefaultParagraphLayout
 
 
-\newcommand{\license}{\excludecomment}
+%%
+%%%%%%%% The following is from metadata.dtx
+%%
+% Metadata declarations do not produce typeset output.
+\newcommand{\license}[1]{}
+\newcommand{\acknowledgement}[1]{}
 
-\newcommand{\acknowledgement}{\excludecomment}
+% Taxonomy metadata; leave amsmath's equation \tag unchanged.
+\newcommand{\xmTag}[1]{}
 
-\renewcommand{\tag}{\excludecomment}
+
+
+
 %%
 %%%%%%%% The following is from macros.dtx
 %%
@@ -734,8 +755,6 @@
    \setbox0\vbox\bgroup
 }
 
-\newcounter{hintLevel}
-\setcounter{hintLevel}{0}
 \newenvironment{hint}{%
    \ifxmShowHints
       \xm@visibleAuxBlock{\xmBeforeHintStyle}%
@@ -744,8 +763,8 @@
    \else
       \xm@hiddenAuxBlock{\ignorespacesafterend}%
    \fi
-   \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
-}{\xm@auxEnd\ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi}
+}{\xm@auxEnd}
+
 %%
 %%%%%%%% The following is from abstract.dtx
 %%
@@ -996,7 +1015,6 @@
       \fi%
    \fi%
 }
-
 
 
 %%
@@ -1349,10 +1367,18 @@
 \newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
 \newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
 
-\newcommand{\PH@Command}{}
-\newenvironment{validator}[1][]{
-\def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize.
+% Standalone grouped validator environment is unsupported pending repair of
+% group validation and math-expressions loading. The answer validator key remains supported.
+% % Style hook for printed validator text.
+% \newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
+% \newenvironment{validator}[1][]{
+%    \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
+%    \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
+% }{}
+% Accept legacy group validators without executing their broken group code.
+\newenvironment{validator}[1][]{%
+   \ClassWarning{ximera}{Grouped validator environment is temporarily disabled pending repair.%
+      \MessageBreak Group validation code ignored; individual answer validation remains available}%
 }{}
 
 \newenvironment{feedback}[1][attempt]{%
@@ -1377,8 +1403,27 @@
 \newboolean{given}
 \setboolean{given}{true}
 
-\newenvironment{freeResponse}[1][false]{%
-   \ifthenelse{\boolean{#1}}{%
+% Default given status is configurable; each response has its own local key state.
+\define@key{freeResponse}{given}[true]{%
+   \ifthenelse{\equal{#1}{true}}{\xm@freeResponseGiventrue}{%
+      \ifthenelse{\equal{#1}{false}}{\xm@freeResponseGivenfalse}{%
+         \PackageError{ximera}{Invalid freeResponse given value: #1}{Use given=true or given=false.}%
+      }%
+   }%
+}
+\define@key{freeResponse}{true}[]{\xm@freeResponseGiventrue}
+\define@key{freeResponse}{false}[]{\xm@freeResponseGivenfalse}
+\newcommand{\xm@freeResponseOptions}[1]{%
+   \ifxmFreeResponseDefaultGiven
+      \xm@freeResponseGiventrue
+   \else
+      \xm@freeResponseGivenfalse
+   \fi
+   \setkeys{freeResponse}{#1}%
+}
+\newenvironment{freeResponse}[1][]{%
+   \xm@freeResponseOptions{#1}%
+   \ifxm@freeResponseGiven
       \ifxmDecorateGivenFreeResponses
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
             {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
@@ -1387,7 +1432,7 @@
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
             {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
       \fi
-   }{%
+   \else
       \ifxmShowFreeResponses
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
             {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
@@ -1395,9 +1440,8 @@
       \else
          \xm@hiddenAuxBlock{}%
       \fi
-   }%
+   \fi
 }{\xm@auxEnd}
-
 %%
 %%%%%%%% The following is from verbatim.dtx
 %%
@@ -1513,43 +1557,124 @@
 %%
 \newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
-
-\colorlet{textColor}{black} % since textColor is referenced below
-\colorlet{background}{white} % since background is referenced below
-
-%% pretty-foldable
-\newenvironment{foldable}{%
-}{%
+%%
+%%%%%%%% The following is from foldable.dtx
+%%
+%% Foldable content: one author interface in both backends.
+\newcommand{\xmBeforeFoldableStyle}{}% Before the PDF block.
+\newcommand{\xmFoldableTitleStyle}[1]{\par\noindent\textbf{#1}\par}% PDF title.
+\newcommand{\xmFoldableBodyBegin}{}% Start of PDF body.
+\newcommand{\xmFoldableBodyEnd}{}% End of PDF body.
+\newcommand{\xmAfterFoldableStyle}{}% After the PDF block.
+\newcommand{\xmFoldableDefaultTitle}{\GetTranslation{Additional content}}% Online label when no title is supplied.
+% Standard LaTeX2e key definitions and kvsetkeys entry parser.
+\newcommand{\xm@foldableTitle}{}
+\newcommand{\xm@foldableError}[1]{%
+   \PackageError{ximera}{Foldable: #1}{Use initial=open/closed, title=..., or a bare title.}%
 }
-
-%% pretty-expandable
-%% Overwritten in .4ht, but probably also in accordion!
-\ifdefined\xmNotExpandableAsAccordion
-\newenvironment{expandable}{}{}
-\else
-\newenvironment{expandable}[2]{}{}
-\fi
-
-\newcommand{\unfoldable}[1]{#1}
-
-
-\newenvironment{leash}[1]{%
-}{%
+%% Title processing is handled by a separate command so that both the
+%  explicit title key and the shorthand syntax (a title supplied without
+%  a key-value pairing) can use the same processing logic.
+\newcommand{\xm@foldableSetTitle}[1]{%
+   \ifxm@foldableTitleSeen
+      \xm@foldableError{Duplicate title}%
+   \else
+      \xm@foldableTitleSeentrue
+      \def\xm@foldableTitle{#1}%
+      % Check for a blank title without expanding its authored content.
+      \edef\xm@foldableTitleCheck{\detokenize{#1}\space}%
+      \edef\xm@foldableTitleCheck{\expandafter\zap@space\xm@foldableTitleCheck \@empty}%
+      \ifx\xm@foldableTitleCheck\@empty
+         \xm@foldableTitleBlanktrue
+      \else
+         \xm@foldableTitleBlankfalse
+      \fi
+   \fi
 }
-
-
+\define@key{xmFoldable}{title}{\xm@foldableSetTitle{#1}}
+\define@key{xmFoldable}{initial}{%
+   \ifxm@foldableInitialSeen
+      \xm@foldableError{Duplicate initial key}%
+   \else
+      \xm@foldableInitialSeentrue
+      \def\xm@foldableState{#1}%
+      \def\xm@foldableOpenValue{open}%
+      \def\xm@foldableClosedValue{closed}%
+      \ifx\xm@foldableState\xm@foldableOpenValue
+         \xm@foldableOpentrue
+      \else\ifx\xm@foldableState\xm@foldableClosedValue
+         \xm@foldableOpenfalse
+      \else
+         \xm@foldableError{initial must be open or closed}%
+      \fi\fi
+   \fi
+}
+% kvsetkeys reports a bare entry via \kv@value=\relax. Dispatch explicit
+% keys directly to their xkeyval handlers; no second parse or expansion.
+\newcommand{\xm@foldableParseEntry}[2]{%
+   \ifx\kv@value\relax
+      \xm@foldableSetTitle{#1}%
+   \else
+      \ifcsname KV@xmFoldable@\detokenize{#1}\endcsname
+         \csname KV@xmFoldable@\detokenize{#1}\endcsname{#2}%
+      \else
+         \xm@foldableError{Unknown key '\detokenize{#1}'}%
+      \fi
+   \fi
+}
+\newcommand{\xm@foldableOptions}[1]{%
+   \let\xm@foldableTitle\@empty
+   \xm@foldableTitleSeenfalse
+   \xm@foldableInitialSeenfalse
+   \xm@foldableTitleBlanktrue
+   \ifxmFoldableDefaultOpen\xm@foldableOpentrue\else\xm@foldableOpenfalse\fi
+   \kv@parse{#1}{\xm@foldableParseEntry}%
+}
+\newcommand{\xm@foldableTitleTF}{%
+   \ifxm@foldableTitleBlank
+      \expandafter\@firstoftwo
+   \else
+      \expandafter\@secondoftwo
+   \fi
+}
+\newenvironment{foldable}[1][]{%
+   \xm@foldableOptions{#1}%
+   \xmBeforeFoldableStyle%
+   \xm@foldableTitleTF{}{\expandafter\xmFoldableTitleStyle\expandafter{\xm@foldableTitle}}%
+   \xmFoldableBodyBegin%
+}{%
+   \xmFoldableBodyEnd\xmAfterFoldableStyle%
+}
+% Deprecated compatibility interface: one renderer, not a separate disclosure system.
+% The common two-braced-argument form takes legacy CSS class and title.
+% A single braced argument is treated as the historical class, not a title.
+% Optional groups permit the old no-argument form, with the usual ambiguity
+% if the content itself starts with a braced group.
+\newcommand{\xm@expandableLegacyClass}[1]{%
+   \@ifnextchar\bgroup
+      {\xm@expandableLegacyTitle}%
+      {\begin{foldable}}%
+}
+\newcommand{\xm@expandableLegacyTitle}[1]{%
+   \begin{foldable}[title={#1}]%
+}
+\newenvironment{expandable}{%
+   \ClassWarning{ximera}{Deprecated expandable environment; use foldable instead}%
+   \@ifnextchar\bgroup
+      {\xm@expandableLegacyClass}%
+      {\begin{foldable}}%
+}{%
+   \end{foldable}%
+}
+%%
+%%%%%%%% The following is from interactives/sagemath.dtx
+%%
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
-
-\DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
-
-\DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
-
-
 %% Pre-202412: .jax file written in non-\HCode, and in a next run inserted by ximera.cfg in .html file
 %% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
 %%   ( used luaxake rather than sed ...)
 \newwrite\myfile
-\ifdefined\HCode
+\ifonline
 \immediate\openout\myfile=\jobname.xmjax
 
 %% From |only.dtx| we must also create |prompt| on the MathJax side.
@@ -1568,117 +1693,109 @@
 
 \fi
 
-%%
-%%%%%%%% The following is from accordion.dtx
-%%
-
-\colorlet{textColor}{black} % since textColor is referenced below
-\colorlet{background}{white} % since background is referenced below
-
-%% accordion container
-\newenvironment{accordion}{%
-}{%
-}
-%% pretty-accordion
-\def\xm@accordionItemHeadingFormat#1{\paragraph{#1}}
-\newenvironment{accordion-item}[1][]{%
-  \ifxmShowAccordionHeadings\xm@accordionItemHeadingFormat{#1}\fi
-}{%
-}
-
 \newenvironment{ungraded}{}{}
-\newcommand{\clearEnv}[1]{
-    %% Syntax: \clearEnv{envName}
-    %   #1 is envName is the name of the environment you want to clear. This will (re)define the
-    %       begin and end environments, as well as the internal counter from \newtheoremenv to \relax.
-    \expandafter\let\csname #1\endcsname\relax
-    \expandafter\let\csname end#1\endcsname\relax
-    \expandafter\let\csname c@#1\endcsname\relax
-    }
-
-\newcommand{\hideEnv}[2][]{
-    %% Syntax: \hideEnv[NewCode]{environmentName}
-
-    \expandafter\def\csname temp@#2\endcsname\csname #2\endcsname
-    \expandafter\def\csname temp@end#2\endcsname\csname end#2\endcsname
-    \expandafter\def\csname#2\endcsname{
-        \ifnum\value{depth@Check}<1
-        Suppress Should start here.
-        \suppress
-        \fi
-        \stepcounter{depth@Check}
-
-        }
-    \expandafter\def\csname end#2\endcsname{
-        \addtocounter{depth@Check}{-1}
-        \ifnum\value{depth@Check}<1
-        Suppress Should End Here.
-        \endsuppress
-        \fi
-
-    \noexpand{#1}
-    }
-    }
-
-%%% This section builds the meta commands that support the various language implementations.
-%%% Each new language is added by adding a new file named (languageName).sty in the localization folder.
-%%%   e.g. to add french you would add a french.sty file in the localization folder.
-%%% This file is a list of translations of the relevant environment words.
-%%%   The best way to do add a new language is to:
-%%%       1) copy the english.sty file contents
-%%%       2) replace the second entry in each \addTranslation command
-%%%           with the translation of the word in the first entry.
-\AddToHook{begindocument/before}{\@ifpackageloaded{babel}{% Only load the translations package if babel is actually loaded.
-\RequirePackage{translations}
-%%% Now load the relevant dictionary file;
-\IfFileExists{xmDictionary-\localename.trsl}{%
-    % If it exists, load it on babel.
-    \input{xmDictionary-\localename.trsl}
-}{% If it doesn't exist, report a warning
-    \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-\localename.trsl}
+%%
+%%%%%%%% The following is from localization.dtx
+%%
+%% Ximera labels follow Babel's active language when Babel is loaded.
+%  To add a language, copy src/localization/xmDictionary-english.trsl to
+%  xmDictionary-<babel-language>.trsl and register the translated labels
+%  for that language (omit the English-only fallback declarations).
+\newcommand{\xm@loadDictionary}[1]{%
+   \ifcsname xm@dictionaryChecked@#1\endcsname\else
+      \InputIfFileExists{xmDictionary-#1.trsl}{}{%
+         \PackageWarning{Localization}{No Ximera dictionary xmDictionary-#1.trsl found; using English fallback}%
+      }%
+      % Keep this marker local, just like the dictionary's translation definitions.
+      \expandafter\def\csname xm@dictionaryChecked@#1\endcsname{}%
+   \fi
 }
-
-\let\selectlanguageOLD\selectlanguage
-\renewcommand{\selectlanguage}[1]{
-    \selectlanguageOLD{#1}
-    \IfFileExists{xmDictionary-#1.trsl}{%
-        % If it exists, load it on babel.
-        \input{xmDictionary-\localename.trsl}
-    }{% If it doesn't exist, report a warning
-        \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-#1.trsl}
-    }
+% Common Babel aliases and dialects whose Ximera dictionaries use another name.
+\@namedef{xm@dictionaryAlias@american}{english}
+\@namedef{xm@dictionaryAlias@australian}{english}
+\@namedef{xm@dictionaryAlias@british}{english}
+\@namedef{xm@dictionaryAlias@canadian}{english}
+\@namedef{xm@dictionaryAlias@newzealand}{english}
+\@namedef{xm@dictionaryAlias@UKenglish}{english}
+\@namedef{xm@dictionaryAlias@USenglish}{english}
+\@namedef{xm@dictionaryAlias@francais}{french}
+\@namedef{xm@dictionaryAlias@canadien}{french}
+\@namedef{xm@dictionaryAlias@acadian}{french}
+\@namedef{xm@dictionaryAlias@frenchle}{french}
+\@namedef{xm@dictionaryAlias@portuges}{portuguese}
+\@namedef{xm@dictionaryAlias@brazilian}{brazil}
+\newcommand{\xm@loadCurrentDictionary}{%
+   % Use Babel's actual language name, which is also used by translations.
+   \edef\xm@dictionaryLanguage{\languagename}%
+   \IfFileExists{xmDictionary-\xm@dictionaryLanguage.trsl}{}{%
+      \ifdefined\localename
+         \IfFileExists{xmDictionary-\localename.trsl}{\edef\xm@dictionaryLanguage{\localename}}{}%
+      \fi
+      \ifcsname xm@dictionaryAlias@\xm@dictionaryLanguage\endcsname
+         \edef\xm@dictionaryLanguage{\csname xm@dictionaryAlias@\xm@dictionaryLanguage\endcsname}%
+      \fi
+   }%
+   \expandafter\xm@loadDictionary\expandafter{\xm@dictionaryLanguage}%
 }
-}% End of 'if babel package loaded' section.
-{% If babel package isn't loaded, we don't need any of the translation support, just make the '\GetTranslation' return the default.
-\providecommand{\GetTranslation}[1]{#1}% A little hacky to make sure the theorem environments are actually capitalized correctly.
+\AddToHook{begindocument/before}{%
+   \@ifpackageloaded{babel}{%
+      \RequirePackage{translations}%
+      \xm@loadDictionary{english}% Register the English translations and fallback first.
+      \xm@loadCurrentDictionary
+      % Use Babel's language-change hook rather than redefining \selectlanguage.
+      \AddBabelHook{ximera-localization}{afterextras}{\xm@loadCurrentDictionary}%
+   }{%
+      \providecommand{\GetTranslation}[1]{#1}% Without Babel, use the authored English label.
+   }%
 }
-}% End of 'do this right before begin document' hook.
 %%
 %%%%%%%% The following is from preamble.dtx
 %%
-\def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
+%% Search parent directories so that activities compiled independently
+%  can locate shared course files using the same input paths as when
+%  they are compiled as part of a xourse.
+\def\input@path{{./}{../}{../../}{../../../}}
+
+%% Optional course files share one lookup and logging mechanism.
+%  The loader passes the resolved filename to the appropriate reader.
+%  Missing files are ordinary: the built-in defaults remain in effect.
+\newcommand{\xm@loadOptionalFile}[3]{%
+   \IfFileExists{#2}{%
+      \typeout{Loading Ximera #1 #2}%
+      \expandafter#3\expandafter{\@filef@und}%
+   }{%
+      \typeout{Info: No Ximera #1 loaded (#2)}%
+   }%
+}
+\newcommand{\xm@inputDefaultTeX}[1]{%
+   \input{#1}%
+   \makeatletter% An authored preamble may have changed the @ catcode.
+}
+
+% Load shared LaTeX definitions first in either backend.
+% The preamble may configure or disable the backend-specific styles.
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
 \ifxmLoadPreamble
-    \IfFileExists{\xmDefaultPreamble}
-    {
-        \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
-        \input{\xmDefaultPreamble}\makeatletter
-    }{
-        \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
-    }
+   \xm@loadOptionalFile{defaultPreamble}{\xmDefaultPreamble}\xm@inputDefaultTeX
 \fi
+
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
-\ifonline\else\ifxmLoadPrintstyle   % only in PDF
-    \IfFileExists{\xmDefaultPrintstyle}
-    {
-        \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-        \input{\xmDefaultPrintstyle}\makeatletter
-    }{
-        \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
-    }
-\fi\fi
+\providecommand{\xmDefaultCSS}{xmCSS.css}
+% Keep the existing PDF printstyle load point: class initialization after
+% the shared preamble, before the author document's ordinary preamble.
+\ifonline\else
+   \ifxmLoadPrintstyle
+      \xm@loadOptionalFile{defaultPrintstyle}{\xmDefaultPrintstyle}\xm@inputDefaultTeX
+   \fi
+\fi
 
-
+% The HTML adapter calls this when the body begins, after the author
+% preamble. CSS is read as text by ximera.cfg, never executed as LaTeX.
+\newcommand{\xm@loadDefaultCSS}{%
+   \ifxmLoadCSS
+      \xm@loadOptionalFile{defaultCSS}{\xmDefaultCSS}\xm@copyDefaultCSS
+   \fi
+}
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
 %% 

@@ -77,10 +77,24 @@
 \xm@useOnlinePresentationPresetfalse% Default: ordinary PDF presentation.
 \newif\iffirstinlinechoice% Track the first inline word-choice item.
 \firstinlinechoicetrue% Default: first item.
-\newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
-\xmShowAccordionHeadingstrue% Default: print headings.
-\newif\ifxm@trackHintDepth% Preserve historical hint-depth tracking until hint cleanup.
-\xm@trackHintDepthtrue% Default: track nesting.
+\newif\ifxmFoldableDefaultOpen% Default initial disclosure state.
+\xmFoldableDefaultOpentrue% Default: true.
+\newif\ifxm@foldableOpen% Current foldable initial state.
+\xm@foldableOpenfalse% Default: false.
+\newif\ifxm@foldableTitleSeen% Tracks a supplied foldable title.
+\xm@foldableTitleSeenfalse% Default: false.
+\newif\ifxm@foldableInitialSeen% Tracks a supplied initial-state key.
+\xm@foldableInitialSeenfalse% Default: false.
+\newif\ifxm@foldableTitleBlank% Tracks a blank foldable title.
+\xm@foldableTitleBlankfalse% Default: false.
+\newif\ifxmLoadCSS% Load the automatic online CSS file if present.
+\xmLoadCSStrue% Default: load CSS.
+\newif\ifxmFreeResponseDefaultGiven% Default given status for free responses.
+\xmFreeResponseDefaultGiventrue% Default: true.
+\newif\ifxm@freeResponseGiven% Current free response given state.
+\xm@freeResponseGivenfalse% Default: false.
+\newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
+\xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 %</classXimera>
 %    \end{macrocode}
 
@@ -103,5 +117,9 @@
 %%
 \newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
 \xm@hallmosScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@inlineFootnoteScriptLoaded% Tracks emission of the inline footnote script.
+\xm@inlineFootnoteScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@popoverFootnoteScriptLoaded% Tracks emission of the popover footnote script.
+\xm@popoverFootnoteScriptLoadedfalse% Default: not emitted.
 %</htXimera>
 %    \end{macrocode}

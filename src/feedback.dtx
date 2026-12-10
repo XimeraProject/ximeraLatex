@@ -1,10 +1,5 @@
-% \subsubsection{Feedback}
-% \DescribeEnv{feedback}{An initially hidden environment that uncovers itself at an appropriate time.}
-% New Validator rewrite code added by Jason Nowell. Original code
-% provided by Jim Fowler. Validator is an environment designed to run a
-% custom check on answers (usually) using javascript code.
-%
-% Define a placeholder command for validator and feedback.
+% \subsection{feedback}
+% \DescribeEnv{feedback} Feedback takes an optional condition (attempt, correct, or script). Original validator code by Jim Fowler; validator rewrite by Jason Nowell. Group validators are warning-only pending repair; individual answer validators remain supported.
 %    \begin{macrocode}
 %<*classXimera>
 %%
@@ -16,19 +11,20 @@
 \newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
 \newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
 
-\newcommand{\PH@Command}{}
-%    \end{macrocode}
-% Validator should take an argument and detokenize it and display it
-% at the start of the environment. The original Validator environment
-% had everything framed in an mbox; presumably to make the text look
-% a bit nicer, although this seems redundant with |texttt|. It
-% shouldn't cause any harm so I have left it in for now.
-%    \begin{macrocode}
-\newenvironment{validator}[1][]{
-	\def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-	\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize. 
-	}{}
-%    \end{macrocode}
+%<classXimera>% Standalone grouped validator environment is unsupported pending repair of
+%<classXimera>% group validation and math-expressions loading. The answer validator key remains supported.
+%<classXimera>% % Style hook for printed validator text.
+%<classXimera>% \newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
+%<classXimera>% \newenvironment{validator}[1][]{
+%<classXimera>%    \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
+%<classXimera>%    \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
+%<classXimera>% }{}
+%<classXimera>% Accept legacy group validators without executing their broken group code.
+\newenvironment{validator}[1][]{%
+   \ClassWarning{ximera}{Grouped validator environment is temporarily disabled pending repair.%
+      \MessageBreak Group validation code ignored; individual answer validation remains available}%
+}{}
+
 
 \newenvironment{feedback}[1][attempt]{%
    \ifxmShowFeedback
@@ -42,8 +38,6 @@
 }{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}
-% Feedback environments take an optional parameter (which describes
-% when the feedback is to be provided)
 %    \begin{macrocode}
 %<*htXimera>
 %%
