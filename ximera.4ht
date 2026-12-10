@@ -61,6 +61,7 @@
 %%
 \newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
 \xm@hallmosScriptLoadedfalse% Default: not emitted.
+
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
@@ -208,6 +209,7 @@
 \ConfigureEnv{proof}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="proof">}
 \ConfigureList{trivlist}{\ifvmode\IgnorePar\fi\EndP}{}{}{}
 }{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}{}{}
+
 %%
 %%%%%%%% The following is from image.dtx
 %%
@@ -299,6 +301,7 @@
 \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
 \def\endvalidator{\HCode{</div>}}
 
+
 %%
 %%%%%%%% The following is from choice.dtx
 %%
@@ -316,6 +319,7 @@
 \let\inlinechoice\choice
 
 
+
 \renewenvironment{multipleChoice}[1][]
 {\setkeys{multipleChoice}{#1}%
 \stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="multiple-choice" }%
@@ -324,8 +328,10 @@
 }{\HCode{</div>}\IgnoreIndent}
 \ConfigureEnv{multipleChoice}{}{}{}{}
 
+
 \renewenvironment{multipleChoice@}{\refstepcounter{problem}}{}%
 \ConfigureEnv{multipleChoice@}{\stepcounter{identification}\IgnorePar\HCode{<span class="word-choice" id="word-choice\arabic{identification}">}}{\HCode{</span>}\IgnoreIndent}{}{}
+
 
 
 
@@ -342,6 +348,7 @@
 
 \renewenvironment{javascript}{\NoFonts}{\EndNoFonts}
 \ScriptEnv{javascript}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="javascript" id="javascript\arabic{identification}"><script type="text/javascript">}\HtmlParOff}{\HtmlParOn\HCode{</script></div>}}
+
 
 
 \def\js#1{\stepcounter{identification}\HCode{<span class="inline-javascript" id="javascript\arabic{identification}"><script type="text/javascript"> function javascript\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script></span>}}
