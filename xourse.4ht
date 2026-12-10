@@ -65,13 +65,6 @@
 }{
 \ifvmode \IgnorePar\fi \EndP\HCode{</div>}\IgnoreIndent%
 }
-%%
-%%%%%%%% The following is from interactives/video.dtx
-%%
-\renewcommand\youtube[1]{%
-\ifvmode \IgnorePar\fi \EndP\HCode{<a class="youtube" href="https://www.youtube.com/watch?v=#1">#1</a>}\IgnoreIndent%
-}
-
 \Hinput{xourse}
 
 %% 
