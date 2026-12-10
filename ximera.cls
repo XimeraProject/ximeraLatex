@@ -45,10 +45,8 @@
 %% src/instructornotes.dtx  (with options: `classXimera')
 %% src/xkcd.dtx  (with options: `classXimera')
 %% src/foldable.dtx  (with options: `classXimera')
-%% src/leash.dtx  (with options: `classXimera')
 %% src/interactives/sagemath.dtx  (with options: `classXimera')
 %% src/jax.dtx  (with options: `classXimera')
-%% src/accordion.dtx  (with options: `classXimera')
 %% src/ungraded.dtx  (with options: `classXimera')
 %% src/clearEnv.dtx  (with options: `classXimera')
 %% src/hideEnv.dtx  (with options: `classXimera')
@@ -163,10 +161,20 @@
 \xm@useOnlinePresentationPresetfalse% Default: ordinary PDF presentation.
 \newif\iffirstinlinechoice% Track the first inline word-choice item.
 \firstinlinechoicetrue% Default: first item.
-\newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
-\xmShowAccordionHeadingstrue% Default: print headings.
+\newif\ifxmFoldableDefaultOpen% Default initial disclosure state.
+\xmFoldableDefaultOpentrue% Default: true.
+\newif\ifxm@foldableOpen% Current foldable initial state.
+\xm@foldableOpenfalse% Default: false.
+\newif\ifxm@foldableTitleSeen% Tracks a supplied foldable title.
+\xm@foldableTitleSeenfalse% Default: false.
+\newif\ifxm@foldableInitialSeen% Tracks a supplied initial-state key.
+\xm@foldableInitialSeenfalse% Default: false.
+\newif\ifxm@foldableTitleBlank% Tracks a blank foldable title.
+\xm@foldableTitleBlankfalse% Default: false.
 \newif\ifxm@trackHintDepth% Preserve historical hint-depth tracking until hint cleanup.
 \xm@trackHintDepthtrue% Default: track nesting.
+\newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
+\xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 
 
 %%
@@ -242,7 +250,6 @@
    \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
    \xmShowLearningOutcomestrue% Show outcomes.
    \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
-   \xmShowAccordionHeadingsfalse% Legacy disclosure heading policy until its separate PR.
    \xm@trackHintDepthtrue% Restore legacy hint-depth tracking in export presentation.
 \fi
 
@@ -271,6 +278,7 @@
 \RequirePackage{listings} %% is this required???
 
 \RequirePackage{xkeyval}
+\RequirePackage{kvsetkeys}% Canonical foldable option parser.
 
 \RequirePackage{currfile}
 \RequirePackage{comment}
@@ -746,6 +754,7 @@
    \fi
    \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
 }{\xm@auxEnd\ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi}
+
 %%
 %%%%%%%% The following is from abstract.dtx
 %%
@@ -1513,31 +1522,115 @@
 %%
 \newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
-
-\colorlet{textColor}{black} % since textColor is referenced below
-\colorlet{background}{white} % since background is referenced below
-
-%% pretty-foldable
-\newenvironment{foldable}{%
-}{%
+%%
+%%%%%%%% The following is from foldable.dtx
+%%
+%% Foldable content: one author interface in both backends.
+\newcommand{\xmBeforeFoldableStyle}{}% Before the PDF block.
+\newcommand{\xmFoldableTitleStyle}[1]{\par\noindent\textbf{#1}\par}% PDF title.
+\newcommand{\xmFoldableBodyBegin}{}% Start of PDF body.
+\newcommand{\xmFoldableBodyEnd}{}% End of PDF body.
+\newcommand{\xmAfterFoldableStyle}{}% After the PDF block.
+\newcommand{\xmFoldableDefaultTitle}{\GetTranslation{Additional content}}% Online label when no title is supplied.
+% Standard LaTeX2e key definitions and kvsetkeys entry parser.
+\newcommand{\xm@foldableTitle}{}
+\newcommand{\xm@foldableError}[1]{%
+   \PackageError{ximera}{Foldable: #1}{Use initial=open/closed, title=..., or a bare title.}%
 }
-
-%% pretty-expandable
-%% Overwritten in .4ht, but probably also in accordion!
-\ifdefined\xmNotExpandableAsAccordion
-\newenvironment{expandable}{}{}
-\else
-\newenvironment{expandable}[2]{}{}
-\fi
-
-\newcommand{\unfoldable}[1]{#1}
-
-
-\newenvironment{leash}[1]{%
-}{%
+%% Title processing is handled by a separate command so that both the
+%  explicit title key and the shorthand syntax (a title supplied without
+%  a key-value pairing) can use the same processing logic.
+\newcommand{\xm@foldableSetTitle}[1]{%
+   \ifxm@foldableTitleSeen
+      \xm@foldableError{Duplicate title}%
+   \else
+      \xm@foldableTitleSeentrue
+      \def\xm@foldableTitle{#1}%
+      % Check for a blank title without expanding its authored content.
+      \edef\xm@foldableTitleCheck{\detokenize{#1}\space}%
+      \edef\xm@foldableTitleCheck{\expandafter\zap@space\xm@foldableTitleCheck \@empty}%
+      \ifx\xm@foldableTitleCheck\@empty
+         \xm@foldableTitleBlanktrue
+      \else
+         \xm@foldableTitleBlankfalse
+      \fi
+   \fi
 }
-
-
+\define@key{xmFoldable}{title}{\xm@foldableSetTitle{#1}}
+\define@key{xmFoldable}{initial}{%
+   \ifxm@foldableInitialSeen
+      \xm@foldableError{Duplicate initial key}%
+   \else
+      \xm@foldableInitialSeentrue
+      \def\xm@foldableState{#1}%
+      \def\xm@foldableOpenValue{open}%
+      \def\xm@foldableClosedValue{closed}%
+      \ifx\xm@foldableState\xm@foldableOpenValue
+         \xm@foldableOpentrue
+      \else\ifx\xm@foldableState\xm@foldableClosedValue
+         \xm@foldableOpenfalse
+      \else
+         \xm@foldableError{initial must be open or closed}%
+      \fi\fi
+   \fi
+}
+% kvsetkeys reports a bare entry via \kv@value=\relax. Dispatch explicit
+% keys directly to their xkeyval handlers; no second parse or expansion.
+\newcommand{\xm@foldableParseEntry}[2]{%
+   \ifx\kv@value\relax
+      \xm@foldableSetTitle{#1}%
+   \else
+      \ifcsname KV@xmFoldable@\detokenize{#1}\endcsname
+         \csname KV@xmFoldable@\detokenize{#1}\endcsname{#2}%
+      \else
+         \xm@foldableError{Unknown key '\detokenize{#1}'}%
+      \fi
+   \fi
+}
+\newcommand{\xm@foldableOptions}[1]{%
+   \let\xm@foldableTitle\@empty
+   \xm@foldableTitleSeenfalse
+   \xm@foldableInitialSeenfalse
+   \xm@foldableTitleBlanktrue
+   \ifxmFoldableDefaultOpen\xm@foldableOpentrue\else\xm@foldableOpenfalse\fi
+   \kv@parse{#1}{\xm@foldableParseEntry}%
+}
+\newcommand{\xm@foldableTitleTF}{%
+   \ifxm@foldableTitleBlank
+      \expandafter\@firstoftwo
+   \else
+      \expandafter\@secondoftwo
+   \fi
+}
+\newenvironment{foldable}[1][]{%
+   \xm@foldableOptions{#1}%
+   \xmBeforeFoldableStyle%
+   \xm@foldableTitleTF{}{\expandafter\xmFoldableTitleStyle\expandafter{\xm@foldableTitle}}%
+   \xmFoldableBodyBegin%
+}{%
+   \xmFoldableBodyEnd\xmAfterFoldableStyle%
+}
+% Deprecated compatibility interface: one renderer, not a separate disclosure system.
+% The common two-braced-argument form takes legacy CSS class and title.
+% A single braced argument is treated as the historical class, not a title.
+% Optional groups permit the old no-argument form, with the usual ambiguity
+% if the content itself starts with a braced group.
+\newcommand{\xm@expandableLegacyClass}[1]{%
+   \@ifnextchar\bgroup
+      {\xm@expandableLegacyTitle}%
+      {\begin{foldable}}%
+}
+\newcommand{\xm@expandableLegacyTitle}[1]{%
+   \begin{foldable}[title={#1}]%
+}
+\newenvironment{expandable}{%
+   \ClassWarning{ximera}{Deprecated expandable environment; use foldable instead}%
+   \@ifnextchar\bgroup
+      {\xm@expandableLegacyClass}%
+      {\begin{foldable}}%
+}{%
+   \end{foldable}%
+}
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
 \DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
@@ -1567,24 +1660,6 @@
 \renewcommand{\DeclareMathOperator}[2]{\@OldDeclareMathOperator{#1}{#2}\immediate\write\myfile{\unexpanded{\DeclareMathOperator}{\unexpanded{#1}}{\unexpanded{#2}}}}
 
 \fi
-
-%%
-%%%%%%%% The following is from accordion.dtx
-%%
-
-\colorlet{textColor}{black} % since textColor is referenced below
-\colorlet{background}{white} % since background is referenced below
-
-%% accordion container
-\newenvironment{accordion}{%
-}{%
-}
-%% pretty-accordion
-\def\xm@accordionItemHeadingFormat#1{\paragraph{#1}}
-\newenvironment{accordion-item}[1][]{%
-  \ifxmShowAccordionHeadings\xm@accordionItemHeadingFormat{#1}\fi
-}{%
-}
 
 \newenvironment{ungraded}{}{}
 \newcommand{\clearEnv}[1]{
