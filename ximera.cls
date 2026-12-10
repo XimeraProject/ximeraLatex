@@ -32,6 +32,7 @@
 %% src/interactives/desmos.dtx  (with options: `classXimera')
 %% src/interactives/google.dtx  (with options: `classXimera')
 %% src/interactives/graph.dtx  (with options: `classXimera')
+%% src/interactives/hallmos.dtx  (with options: `classXimera')
 %% src/link.dtx  (with options: `classXimera')
 %% src/interactives/video.dtx  (with options: `classXimera')
 %% src/answer.dtx  (with options: `classXimera')
@@ -1069,6 +1070,16 @@
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 
 
+%%
+%%%%%%%% The following is from interactives/hallmos.dtx
+%%
+\newcommand{\xmBeforeHallmosStyle}{}% Style hook before printed Hallmos content.
+\newcommand{\xmHallmosBodyBegin}{\par\noindent}% Style hook at the start of printed Hallmos body content.
+\newcommand{\xmHallmosBodyEnd}{\par}% Style hook at the end of printed Hallmos body content.
+\newcommand{\xmAfterHallmosStyle}{}% Style hook after printed Hallmos content.
+\newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}% Style hook for printed Hallmos rendering.
+\newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
+\newenvironment{hallmosEnv}[1][]{\xmBeforeHallmosStyle\xmHallmosBodyBegin}{\xmHallmosBodyEnd\xmAfterHallmosStyle}
 %%
 %%%%%%%% The following is from link.dtx
 %%
