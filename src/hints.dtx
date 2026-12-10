@@ -40,3 +40,25 @@
 }{\xm@auxEnd\ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi}
 %</classXimera>
 %    \end{macrocode}
+
+% Specialized hints retain the server contract; accessible hidden heading adapted from PR 272.
+%    \begin{macrocode}
+%<*htXimera>
+%%
+%%%%%%%% The following is from hints.dtx
+%%
+%<htXimera>% Existing UF server hint compatibility markup; independent of author foldables.
+%<htXimera>% Preserve both legacy hint dialects until the specialized hint refactor.
+\ifxmUseExpandableHints
+\RenewEnviron{hint}{%
+   \stepcounter{identification}%
+   \ifvmode\IgnorePar\fi\EndP%
+   \HCode{<div class="accordion">\Hnewline}%
+   \HCode{<h3 class="xmhint"><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">}\GetTranslation{Hint}\HCode{</span></h3>\Hnewline}%
+   \HCode{<div id="accordion-item\arabic{identification}" class="accordion-item xmhint-content">\Hnewline}%
+   \BODY%
+   \HCode{</div>\Hnewline</div>\Hnewline}\IgnoreIndent%
+}
+\fi
+%</htXimera>
+%    \end{macrocode}
