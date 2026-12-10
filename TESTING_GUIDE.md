@@ -1,0 +1,5 @@
+# Batch A — Core maintenance and configuration
+
+Common upstream baseline: 408f056 (HaLLMos merged). Includes PR 5 namespace/metadata/hyperref cleanup, standalone and obsolete Sage widget retirement, image override and dead-state cleanup; PR 6 optional course files and literal CSS; PR 11 MathJax RGB export. No authoring, validator, passive Sage plot, YouTube, footnote or disclosure migration. Legacy disclosure colors remain until that migration. Experimental clearEnv/hideEnv extraction disabled; review old author use.
+
+Run from this checkout: `bash tests/regression/check-generated.sh`, `bash tests/regression/run-regression-batch.sh`, `bash tests/regression/check-course-css-bake.sh`. Check existing course preambles, CSS special characters, tags, images and SageTeX PDF builds. Use the checkout's TeX files rather than system-installed Ximera. Report branch SHA, commands, logs, actual/expected behavior and minimal reproducer. This is an experimental candidate, not a certified build; original integrated tests are historical. No UF production rollout implied.

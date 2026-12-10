@@ -20,7 +20,9 @@ cat > probe.tex <<'EOF'
 \maketitle
 \ifdefined\sageCell\errmessage{Obsolete sageCell still defined}\fi
 \ifdefined\sageOutput\errmessage{Obsolete sageOutput still defined}\fi
-\ifdefined\hintLevel\errmessage{Obsolete hint depth still defined}\fi
+\makeatletter
+\ifdefined\c@hintLevel\errmessage{Obsolete hint depth still defined}\fi
+\makeatother
 \begin{equation}1+1=2\tag{NativeTagMarker}\end{equation}
 \begin{image}ImageBodyMarker.\end{image}
 \begin{hint}HintBodyMarker.\end{hint}
