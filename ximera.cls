@@ -1615,10 +1615,22 @@
 % A single braced argument is treated as the historical class, not a title.
 % Optional groups permit the old no-argument form, with the usual ambiguity
 % if the content itself starts with a braced group.
-\NewDocumentEnvironment{expandable}{g g}{%
+\newcommand{\xm@expandableLegacyClass}[1]{%
+   \@ifnextchar\bgroup
+      {\xm@expandableLegacyTitle}%
+      {\begin{foldable}}%
+}
+\newcommand{\xm@expandableLegacyTitle}[1]{%
+   \begin{foldable}[title={#1}]%
+}
+\newenvironment{expandable}{%
    \ClassWarning{ximera}{Deprecated expandable environment; use foldable instead}%
-   \IfNoValueTF{#2}{\begin{foldable}}{\begin{foldable}[title={#2}]}%
-}{\end{foldable}}
+   \@ifnextchar\bgroup
+      {\xm@expandableLegacyClass}%
+      {\begin{foldable}}%
+}{%
+   \end{foldable}%
+}
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
 \DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
