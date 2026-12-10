@@ -2,8 +2,11 @@
 % \DescribeMacro{\answer}{A math answer}
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from answer.dtx
+%%
 
-\ifdefined\HCode
+\ifonline
 \newcommand{\recordvariable}[1]{}
 \else
 \newwrite\idfile
@@ -76,17 +79,17 @@
 		\recordvariable{\ans@id}
 		\ifthenelse{\boolean{\ans@given}}
 			{% Start then statement
-			\ifhandout 
-				#2
-			\else
+			\ifxmDecorateGivenAnswers
 				\givenAnswerFormat{#2} %% in case the argument helps formatting
+			\else
+				#2
 			\fi
 			}% End then statement
 			{% Start else statement
-			\ifhandout
-				\handoutAnswerFormat{#2} %% in case the argument helps formatting
-			\else% show answer in box outside handout mode
+			\ifxmShowAnswers
 				\defaultAnswerFormat{#2} %% in case the argument helps formatting
+			\else
+				\handoutAnswerFormat{#2} %% in case the argument helps formatting
 			\fi
 			}% End else statement
 	\else%
@@ -102,6 +105,9 @@
 % handled directly by MathJax.
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from answer.dtx
+%%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
 \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}

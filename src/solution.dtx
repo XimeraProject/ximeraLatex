@@ -2,29 +2,31 @@
 % \DescribeEnv{solution}{The solution to a problem.}
 %    \begin{macrocode}
 %<*classXimera>
-%% solution environment
-\ifhandout % what follows is handout behavior
-\newenvironment{solution}%
-	       {%
-		 \setbox0\vbox\bgroup
-	       }
-               {%
-		 \egroup
-	       }
+%%
+%%%%%%%% The following is from solution.dtx
+%%
+\newcommand{\xm@SolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
+\newcommand{\xm@SolutionBodyFormat}{}
+\newcommand{\xm@solutionVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@solutionHiddenEnd}{\egroup}
+\ifonline
+  \expandafter\@firstoftwo
 \else
-\newenvironment{solution}%
-	       {%
-		 \begin{trivlist}
-		 \item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]
-	       }
-	       % %% line at the bottom} 
-	       {
-			\end{trivlist}
-		 % (202410: no longer \par\addvspace{.5ex}\nobreak\noindent\hung
-	       }
+  \expandafter\@secondoftwo
 \fi
-                        
-                              
+{\let\xm@ifShowSolutions\ifxmShowSolutions}
+{\def\xm@ifShowSolutions{\ifxmShowSolutions}}
+\newenvironment{solution}{%
+  \xm@ifShowSolutions
+    \let\xm@solutionEnd\xm@solutionVisibleEnd
+    \begin{trivlist}
+    \item[\hskip \labelsep\xm@SolutionLabelFormat]
+    \xm@SolutionBodyFormat
+  \else
+    \let\xm@solutionEnd\xm@solutionHiddenEnd
+    \setbox0\vbox\bgroup
+  \fi
+}{\xm@solutionEnd}
 
 %</classXimera>
 %    \end{macrocode}

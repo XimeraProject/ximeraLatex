@@ -1,60 +1,68 @@
-% \subsubsection{Learning Outcomes}
+% \subsection{outcomes}
+% Learning outcome lists preserve author customization points and activity-local lookup. HTML metadata and containers are owned by the corresponding adapters.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\preOutcomeLine}{\item }
-\newcommand{\postOutcomeLine}{}
-\newcommand{\preOutcomeBlock}{After completing this content, students should be able to: \begin{itemize}}
-\newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}
+%%
+%%%%%%%% The following is from outcomes.dtx
+%%
+\newcommand{\preOutcomeLine}{\item }% Default: item before each outcome.
+\newcommand{\postOutcomeLine}{}% Default: no trailing markup.
+\newcommand{\preOutcomeBlock}{After completing this content, students should be able to: \begin{itemize}}% Default: introduction and itemized list.
+\newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}% Default: close list and encouragement.
 
-\newcommand{\outcomeHeader}{Goals for this Section}
-\htmlOnly{
-  \newcommand{\outcomeBlock}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
-}
-
+\newcommand{\outcomeHeader}{Goals for this Section}% Default: online goals heading.
+%<classXimera>% ximera.4ht defines \xm@outcomeHtmlBegin and replaces the begin/end hooks.
+%<classXimera>% Keep the HTML outcomeBlock customization point available before the author
+%<classXimera>% preamble; its adapter implementation is installed before rendering.
+\newcommand{\xm@outcomeBegin}{}
+\newcommand{\xm@outcomeEnd}{}
+\ifonline
+   \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
+\fi
 
 \newwrite\outcomefile
 \immediate\openout\outcomefile=\jobname.oc
+%<classXimera>% ximera.cfg replaces \outcome for HTML metadata/inline outcome markup.
 \newcommand{\outcome}[1]{%
-  \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
+   \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
 }
 
+\newcommand{\xm@renderOutcomes}[1]{%
+   \xm@outcomeBegin
+   \expandafter\preOutcomeBlock
+   \input{#1}%
+   \postOutcomeBlock
+   \xm@outcomeEnd
+}
 \newcommand{\displayOutcomes}[1][]{%
-  \immediate\closeout\outcomefile
-  \IfFileExists{\currfiledir\currfilebase.oc}{
-    \htmlOnly{\outcomeBlock}
-      \expandafter\preOutcomeBlock
-      \input{\currfiledir\currfilebase.oc}
-      \postOutcomeBlock
-      \htmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-    }
-    {
-    \IfFileExists{\currfilebase.oc}{
-      \htmlOnly{\outcomeBlock}
-        \expandafter\preOutcomeBlock
-        \input{\currfilebase.oc}
-        \postOutcomeBlock
-        \htmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-      }
-      {
-        No outcome file found.
-      }
-    }
-  }
-%
+   \immediate\closeout\outcomefile
+   \ifxmShowLearningOutcomes
+      \IfFileExists{\currfiledir\currfilebase.oc}%
+         {\xm@renderOutcomes{\currfiledir\currfilebase.oc}}%
+         {\IfFileExists{\currfilebase.oc}%
+            {\xm@renderOutcomes{\currfilebase.oc}}%
+            {No outcome file found.}}%
+   \fi
+}
 %</classXimera>
 %    \end{macrocode}
-% These can appear in either the preamble or in problem environments.
-% with pdflatex, we produce the .oc file which includes ALL the
-% outcomes; in the tex4ht world, we just produce spans for the
-% specific outcomes.
+%    \begin{macrocode}
+%<*htXimera>
+%%
+%%%%%%%% The following is from outcomes.dtx
+%%
+%% Learning outcome containers: the class retains lookup and list rendering.
+\def\xm@outcomeHtmlBegin{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
+\providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
+\def\xm@outcomeBegin{\outcomeBlock}
+\def\xm@outcomeEnd{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
+%</htXimera>
+%    \end{macrocode}
 %    \begin{macrocode}
 %<*cfgXimera>
-\renewcommand{\outcome}[1]{
-  \Configure{@HEAD}{\HCode{<meta name="learning-outcome" content="#1"/>\Hnewline}}
-}
-% Sometimes there are no outcomes at all
-\IfFileExists{\jobname.oc}{\input{\jobname.oc}}{}
-
+%%
+%%%%%%%% The following is from outcomes.dtx
+%%
 \renewcommand{\outcome}[1]{%
   \HCode{<span class="learning-outcome">#1</span>}
 }

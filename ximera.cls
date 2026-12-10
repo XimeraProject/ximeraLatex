@@ -6,9 +6,9 @@
 %%
 %% ximera.dtx  (with options: `classXimera')
 %% src/banner.dtx  (with options: `classXimera')
-%% src/options.dtx  (with options: `classXimera')
+%% src/features.dtx  (with options: `classXimera')
+%% src/classoptions.dtx  (with options: `classXimera')
 %% src/packages.dtx  (with options: `classXimera')
-%% src/tikzexport.dtx  (with options: `classXimera')
 %% src/hyperref.dtx  (with options: `classXimera')
 %% src/suppress.dtx  (with options: `classXimera')
 %% src/makeCounter.dtx  (with options: `classXimera')
@@ -89,67 +89,164 @@
 \let\d\undefined
 \let\v\undefined
 \let\m\undefined
-\newif\ifnumberedProblems
-\numberedProblemsfalse% Default to no numbers, as that was previous behavior.
-\DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
-\newif\ifhandout
-\handoutfalse
-\DeclareOption{handout}{\handouttrue}
-\newif\ifnoauthor
-\noauthorfalse
-\DeclareOption{noauthor}{\noauthortrue}
-\newif\ifnooutcomes
-\nooutcomesfalse
-\DeclareOption{nooutcomes}{\nooutcomestrue}
-\newif\ifinstructornotes
-\instructornotesfalse
-\DeclareOption{instructornotes}{\instructornotestrue}
-\DeclareOption{noinstructornotes}{\instructornotestrue}
-\newif\ifhints
-\hintsfalse
-\DeclareOption{hints}{\hintstrue}
-\newif\ifnewpage
-\newpagefalse
-\DeclareOption{newpage}{\newpagetrue}
-\newif\ifnumbers
-\numbersfalse
-\DeclareOption{numbers}{\numberstrue}
-\newif\ifwordchoicegiven
-\wordchoicegivenfalse
-\DeclareOption{wordchoicegiven}{\wordchoicegiventrue}
-\newif\iffirstinlinechoice% Support for other wordchoice command contents.
-\firstinlinechoicetrue
+%%
+%%%%%%%% The following is from features.dtx
+%%
+%% Single authoritative compilation-backend check; distinct from content visibility.
+\newif\ifonline% Actual TeX4ht backend; otherwise PDF.
+\onlinefalse% Default: PDF until backend detected.
+\ifdefined\HCode
+   \onlinetrue
+\else
+   \onlinefalse
+\fi
 
-\newif\ifxake
-\xakefalse
-\DeclareOption{xake}{\xaketrue}
+\newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists.
+\xmShowCorrectChoiceMarkstrue% Default: show marks.
+\newif\ifxmShowAnswers% Fill ordinary answer blanks in PDF.
+\xmShowAnswerstrue% Default: show answers.
+\newif\ifxmDecorateGivenAnswers% Decorate given answers with a labeled box in PDF.
+\xmDecorateGivenAnswerstrue% Default: decorate.
+\newif\ifxmShowAuthorAttribution% Print activity author attribution.
+\xmShowAuthorAttributiontrue% Default: show authors.
+\newif\ifxmBreakAfterProblem% Start a new PDF page after a problem.
+\xmBreakAfterProblemfalse% Default: keep continuous.
+\newif\ifxmShowOnlineProblemNumbers% Display (hierarchical) numbers on online problems.
+\xmShowOnlineProblemNumbersfalse% Default: hide numbers.
+\newif\ifxmShowHints% Display hints in PDF.
+\xmShowHintstrue% Default: show hints.
+\newif\ifxmShowSolutions% Display solutions in PDF.
+\xmShowSolutionstrue% Default: show solutions.
+\newif\ifxmShowFeedback% Display feedback in PDF.
+\xmShowFeedbacktrue% Default: show feedback.
+\newif\ifxmShowInstructorNotes% Display instructor introductions and notes.
+\xmShowInstructorNotestrue% Default: show notes.
+\newif\ifxmShowPrompts% Display prompts (from the prompt environment) in PDF.
+\xmShowPromptstrue% Default: show prompts.
+\newif\ifxmShowFreeResponses% Display nongiven free responses in PDF.
+\xmShowFreeResponsestrue% Default: show responses.
+\newif\ifxmDecorateGivenFreeResponses% Label given free responses in PDF.
+\xmDecorateGivenFreeResponsestrue% Default: label responses.
+\newif\ifxmShowOnlyCorrectWordChoice% Print only the correct word-choice option.
+\xmShowOnlyCorrectWordChoicefalse% Default: show all choices.
+\newif\ifxmShowActivityNumbers% Number activity titles in PDF.
+\xmShowActivityNumbersfalse% Default: omit numbers.
+\newif\ifxmShowPracticePaths% Print practice file paths in PDF.
+\xmShowPracticePathstrue% Default: show paths.
+\newif\ifxmShowLearningOutcomes% Display learning outcome lists.
+\xmShowLearningOutcomestrue% Default: show outcomes.
+\newif\ifxmShowLinkFootnotes% Add URL footnotes to named PDF links.
+\xmShowLinkFootnotestrue% Default: add footnotes.
+\newif\ifxmShowPrintedAltText% Print image alt text when legacy gate permits.
+\xmShowPrintedAltTexttrue% Default: print alt text.
+\newif\ifxmStylePrompts% Apply special PDF formatting to visible prompt environments.
+\xmStylePromptstrue% Default: style prompts.
+\newif\ifxmLoadPreamble% Load the automatic shared LaTeX preamble if present.
+\xmLoadPreambletrue% Default: load preamble.
+\newif\ifxmLoadPrintstyle% Load the automatic PDF printstyle if present.
+\xmLoadPrintstyletrue% Default: load printstyle.
+\newif\ifxmShowHtmlOnlyInPdf% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally).
+\xmShowHtmlOnlyInPdffalse% Default: omit; not for permanent use.
+\newif\ifxmUseActivitySectionNumbers% Prefix internal section numbers with activity number.
+\xmUseActivitySectionNumbersfalse% Default: use ordinary numbers.
+\newif\ifxmUseExpandableHints% Render online hints as expandable content.
+\xmUseExpandableHintstrue% Default: use expandable hints.
 
-\newif\iftikzexport
-\tikzexportfalse
-\DeclareOption{tikzexport}{%
-  \tikzexporttrue%
-  \handoutfalse%
-  \numbersfalse%
-  \newpagefalse%
-  \hintsfalse%
-  \nooutcomesfalse%
+%% Additional presentation switches and internal state
+\newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
+\xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
+% Internal state used while processing class options.
+\newif\ifxm@handoutRequested% Remember handout selection during option processing.
+\xm@handoutRequestedfalse% Default: not selected.
+\newif\ifxm@useOnlinePresentationPreset% Apply online-oriented presentation, also for special PDF compilation.
+\xm@useOnlinePresentationPresetfalse% Default: ordinary PDF presentation.
+\newif\iffirstinlinechoice% Track the first inline word-choice item.
+\firstinlinechoicetrue% Default: first item.
+\newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
+\xmShowAccordionHeadingstrue% Default: print headings.
+\newif\ifxm@trackHintDepth% Preserve historical hint-depth tracking until hint cleanup.
+\xm@trackHintDepthtrue% Default: track nesting.
+
+
+%%
+%%%%%%%% The following is from classoptions.dtx
+%%
+\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
+%%% Options
+
+\DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
+\DeclareOption{handout}{% PDF-only handout presentation; HTML export keeps interactive content.
+   \xm@handoutRequestedtrue% Handout selected.
+   \xmShowCorrectChoiceMarksfalse% Hide marks.
+   \xmShowAnswersfalse% Hide answers.
+   \xmDecorateGivenAnswersfalse% Print plainly.
+   \xmShowSolutionsfalse% Hide solutions.
+   \xmShowFeedbackfalse% Hide feedback.
+   \xmShowPromptsfalse% Hide prompts.
+   \xmShowFreeResponsesfalse% Hide responses.
+   \xmShowPracticePathsfalse% Hide paths.
+   \xmDecorateGivenFreeResponsesfalse% Omit label.
+   \xmShowHintsfalse% Hide hints.
+   \xmShowInstructorNotesfalse% Hide notes.
+   \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
+   \xmBreakAfterProblemfalse% Continuous problems unless newpage is selected.
 }
-
-\DeclareOption*{%
-  \PassOptionsToClass{\CurrentOption}{article}%
-}
+\DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
+% The shared preamble loads during class initialization, so an opt-out
+% for it must be available before any author preamble is read.
+\DeclareOption{nodefaultpreamble}{\xmLoadPreamblefalse}
+\DeclareOption{nodefaultprintstyle}{\xmLoadPrintstylefalse}
+\DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
+% Explicit visibility overrides the preset. Hide wins conflicting options.
+\DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
+\DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
+\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints.
+\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\else\xmBreakAfterProblemfalse\fi}% Page break after each problem when using handout.
+\DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
+\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
+% Obsolete Go-xake option: accept old source without changing presentation.
+\DeclareOption{xake}{\ClassWarningNoLine{ximera}{Obsolete xake option ignored; use the normal PDF/HTML compilation workflow}}
+% tikzexport is still used by the LuaXake pdfexport compiler as a preset,
+% not as a request to run the obsolete TikZ externalization renderer.
+\DeclareOption{tikzexport}{\xm@useOnlinePresentationPresettrue}% Select online presentation preset; not the obsolete externalizer.
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
+% Process in declaration order so handout precedes hints/newpage.
 \ProcessOptions\relax
 \LoadClass{article}
 
-\ifdefined\HCode
-  \xaketrue%
-  \tikzexporttrue%
-  \handoutfalse%
-  \numbersfalse%
-  \newpagefalse%
-  \hintsfalse%
-  \nooutcomesfalse%
+% Preserve the existing online presentation preset. The author manual
+% describes the print options as PDF-only; HTML must keep interactive data.
+% Explicit online switches (e.g. onlineProblemNumbers) remain independent.
+\ifonline
+   \xm@useOnlinePresentationPresettrue% Export selected.
 \fi
+\ifxm@useOnlinePresentationPreset
+   \xmLoadPrintstylefalse% Skip printstyle.
+   \xmShowCorrectChoiceMarkstrue% Show marks.
+   \xmShowAnswerstrue% Show answers.
+   \xmDecorateGivenAnswerstrue% Decorate.
+   \xmShowSolutionstrue% Show solutions.
+   \xmShowFeedbacktrue% Show feedback.
+   \xmShowPromptstrue% Show prompts.
+   \xmStylePromptstrue% Restore ordinary PDF prompt styling.
+   \xmShowFreeResponsestrue% Show responses.
+   \xmShowPracticePathstrue% Show paths.
+   \xmDecorateGivenFreeResponsestrue% Label responses.
+   \xmShowHintstrue% Show hints.
+   \xmShowInstructorNotestrue% Show notes.
+   \xmBreakAfterProblemfalse% Keep continuous.
+   \xmShowActivityNumbersfalse% Omit numbers.
+   \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
+   \xmShowLearningOutcomestrue% Show outcomes.
+   \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
+   \xmShowAccordionHeadingsfalse% Legacy disclosure heading policy until its separate PR.
+   \xm@trackHintDepthtrue% Restore legacy hint-depth tracking in export presentation.
+\fi
+
+% Apply explicit instructor visibility after all presets.
+\xm@instructorNotesOverride
 
 \RequirePackage[makeroom]{cancel}
 \RequirePackage[inline]{enumitem}
@@ -179,38 +276,6 @@
 \RequirePackage{gettitlestring}
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
-\ifdefined\reallyneverever
-
-\ifdefined\HCode
-  \tikzexporttrue
-\fi
-
-\iftikzexport
-  \usetikzlibrary{external}
-
-  \ifdefined\HCode
-    % in htlatex, just include the svg files
-    \def\pgfsys@imagesuffixlist{.svg}
-
-    \tikzexternalize[prefix=./,mode=graphics if exists]
-  \else
-    % in pdflatex, actually generate the svg files
-    \tikzset{
-      /tikz/external/system call={
-        pdflatex \tikzexternalcheckshellescape
-        -halt-on-error -interaction=batchmode
-        -jobname "\image" "\\PassOptionsToClass{tikzexport}{ximera}\texsource";
-        mutool draw -F svg \image.pdf > \image.svg ;     % mutool adds "1" to filename ????
-        mutool draw -o \image.svg \image.pdf ;
-        mutool draw -r 150 -c rgbalpha -o \image.png \image.pdf ;
-        ebb -x \image.png
-      }
-    }
-    \tikzexternalize[optimize=false,prefix=./]
-  \fi
-
-  \fi
-\fi
 \ifdefined\HCode
 \RequirePackage{hyperref}
 \else
@@ -341,92 +406,115 @@
 {\qed\end{trivlist}}
 
 
-\ifxake
+%%
+%%%%%%%% The following is from only.dtx
+%%
+\newcommand{\xm@PromptBodyFormat}{\color{gray!50!black}}
+\ifonline
         \newenvironment{prompt}{}{}
 \else
-\ifhandout
-\NewEnviron{prompt}{}
-    % Breaks when put in mathmode ?
-    % \newenvironment{prompt}{\suppress}{\endsuppress}
-\else
-\newenvironment{prompt}{\bgroup\color{gray!50!black}}{\egroup}
+\newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xm@PromptBodyFormat\fi}
+\newcommand{\xm@promptVisibleEnd}{\egroup}
+\newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
+\newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
+\newenvironment{prompt}{%
+  \ifxmShowPrompts
+    \let\xm@promptBegin\xm@promptVisibleBegin
+    \let\xm@promptEnd\xm@promptVisibleEnd
+  \else
+    \let\xm@promptBegin\xm@promptHiddenBegin
+    \let\xm@promptEnd\xm@promptHiddenEnd
+  \fi
+  \xm@promptBegin
+}{\xm@promptEnd}
 \fi
-\fi
-\ifdefined\HCode
+\newcommand{\xm@HtmlOnlyBodyFormat}{\color{red!50!black}}
+\ifonline
 \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
 \newenvironment{onlyHtml}{\bgroup}{\egroup}
 \newenvironment{onlineOnly}{\bgroup}{\egroup}
 \else
 \newenvironment{onlyPdf}{\bgroup}{\egroup}
-\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-\newenvironment{onlyHtml}{\bgroup\color{red!50!black}}{\egroup}
-\newenvironment{onlineOnly}{\bgroup\color{red!50!black}}{\egroup}
-\else
-\newenvironment{onlyHtml}{\setbox0\vbox\bgroup}{\egroup}
-\newenvironment{onlineOnly}{\setbox0\vbox\bgroup}{\egroup}
-\fi
+  \ifdefined\xmPrintHtmlOnlyAlsoInPdf
+    \xmShowHtmlOnlyInPdftrue
+  \fi
+  \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xm@HtmlOnlyBodyFormat}
+  \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
+  \newcommand{\xm@htmlOnlyEnvBegin}{%
+    \ifxmShowHtmlOnlyInPdf
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyVisibleBegin
+    \else
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyHiddenBegin
+    \fi
+    \xm@htmlOnlyBegin
+  }
+  \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
+  \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
 \fi
 
 
-\ifdefined\HCode
+\ifonline
 \newcommand{\pdfOnly}[1]{}
 \newcommand{\htmlOnly}[1]{#1}
 \else
-\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-\newcommand{\pdfOnly}[1]{#1}
-\newcommand{\htmlOnly}[1]{\bgroup\color{red!50!black}#1\egroup}
-\else
-\newcommand{\pdfOnly}[1]{#1}
-\newcommand{\htmlOnly}[1]{}
-\fi
+  \newcommand{\pdfOnly}[1]{#1}
+  \newcommand{\htmlOnly}[1]{%
+    \ifxmShowHtmlOnlyInPdf
+      \expandafter\@firstofone
+    \else
+      \expandafter\@gobble
+    \fi
+    {\bgroup\xm@HtmlOnlyBodyFormat#1\egroup}%
+  }
 \fi
 
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
-\newif{\ifonline}
-\ifdefined\HCode
-\onlinetrue
-\else
-\onlinefalse
-\fi
-\newcommand{\preOutcomeLine}{\item }
-\newcommand{\postOutcomeLine}{}
-\newcommand{\preOutcomeBlock}{After completing this content, students should be able to: \begin{itemize}}
-\newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}
+%%
+%%%%%%%% The following is from outcomes.dtx
+%%
+\newcommand{\preOutcomeLine}{\item }% Default: item before each outcome.
+\newcommand{\postOutcomeLine}{}% Default: no trailing markup.
+\newcommand{\preOutcomeBlock}{After completing this content, students should be able to: \begin{itemize}}% Default: introduction and itemized list.
+\newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}% Default: close list and encouragement.
 
-\newcommand{\outcomeHeader}{Goals for this Section}
-\htmlOnly{
-  \newcommand{\outcomeBlock}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
-}
+\newcommand{\outcomeHeader}{Goals for this Section}% Default: online goals heading.
+% ximera.4ht defines \xm@outcomeHtmlBegin and replaces the begin/end hooks.
+% Keep the HTML outcomeBlock customization point available before the author
+% preamble; its adapter implementation is installed before rendering.
+\newcommand{\xm@outcomeBegin}{}
+\newcommand{\xm@outcomeEnd}{}
+\ifonline
+   \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
+\fi
 
 \newwrite\outcomefile
 \immediate\openout\outcomefile=\jobname.oc
+% ximera.cfg replaces \outcome for HTML metadata/inline outcome markup.
 \newcommand{\outcome}[1]{%
-  \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
+   \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
 }
 
+\newcommand{\xm@renderOutcomes}[1]{%
+   \xm@outcomeBegin
+   \expandafter\preOutcomeBlock
+   \input{#1}%
+   \postOutcomeBlock
+   \xm@outcomeEnd
+}
 \newcommand{\displayOutcomes}[1][]{%
-  \immediate\closeout\outcomefile
-  \IfFileExists{\currfiledir\currfilebase.oc}{
-    \htmlOnly{\outcomeBlock}
-      \expandafter\preOutcomeBlock
-      \input{\currfiledir\currfilebase.oc}
-      \postOutcomeBlock
-      \htmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-    }
-    {
-    \IfFileExists{\currfilebase.oc}{
-      \htmlOnly{\outcomeBlock}
-        \expandafter\preOutcomeBlock
-        \input{\currfilebase.oc}
-        \postOutcomeBlock
-        \htmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-      }
-      {
-        No outcome file found.
-      }
-    }
-  }
+   \immediate\closeout\outcomefile
+   \ifxmShowLearningOutcomes
+      \IfFileExists{\currfiledir\currfilebase.oc}%
+         {\xm@renderOutcomes{\currfiledir\currfilebase.oc}}%
+         {\IfFileExists{\currfilebase.oc}%
+            {\xm@renderOutcomes{\currfilebase.oc}}%
+            {No outcome file found.}}%
+   \fi
+}
 
+%%
+%%%%%%%% The following is from problem.dtx
+%%
 \newcommand{\hang}{% top theorem decoration
   \begingroup%
   \setlength{\unitlength}{.005\linewidth}% \linewidth/200
@@ -459,7 +547,9 @@
 \MakeCounter{problem}
 \newcommand{\problemNumber}{
 \ifcsname c@depth\Roman{problem@Depth}Count\endcsname% Check to see if counter exists
+%If so, do nothing.
 \else
+%If not, create it.
 \expandafter\newcounter{depth\Roman{problem@Depth}Count}
 \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
 \fi
@@ -491,11 +581,7 @@
 \fi
 \fi
 \addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
-\ifhandout
-\ifnewpage
-\newpage
-\fi
-\fi
+\ifxmBreakAfterProblem\newpage\fi
 \end{trivlist}
 }
 %% Add a simple command that handles all the problem creation aspects:
@@ -515,41 +601,36 @@
 \createProblemEnv{exercise}{Exercise}
 \createProblemEnv{exploration}{Exploration}
 \createProblemEnv{question}{Question}
+%%
+%%%%%%%% The following is from hints.dtx
+%%
 \newcounter{hintLevel}
 \setcounter{hintLevel}{0}
-\newenvironment{hint}{}{}
-\renewenvironment{hint}
-{
-\ifhandout
-\setbox0\vbox\bgroup
-\else
-\begin{trivlist}\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}]
-\small\slshape
-\fi
-\stepcounter{hintLevel}
+\newcommand{\xm@HintLabelFormat}{\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}}
+\newcommand{\xm@HintBodyFormat}{\small\slshape}
+\newcommand{\xm@hintVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@hintHiddenEnd}{\egroup\ignorespacesafterend}
+\newenvironment{hint}{
+  \ifxmShowHints
+    \let\xm@hintEnd\xm@hintVisibleEnd
+    \begin{trivlist}\item[\hskip \labelsep\xm@HintLabelFormat]
+    \xm@HintBodyFormat
+  \else
+    \let\xm@hintEnd\xm@hintHiddenEnd
+    \setbox0\vbox\bgroup
+  \fi
+  \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
+}{
+  \xm@hintEnd
+  \ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi
 }
-{
-\ifhandout
-\egroup\ignorespacesafterend
-\else
-\end{trivlist}
-\fi
-\addtocounter{hintLevel}{-1}
-}
-
-\ifhints
-\renewenvironment{hint}{
-\begin{trivlist}\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}]
-\small\slshape
-}
-{
-\end{trivlist}
-}
-\fi
 
 \let\abstract\relax
 \let\endabstract\relax
 \NewEnviron{abstract}{\protected@xdef\theabstract{\BODY}}
+%%
+%%%%%%%% The following is from title.dtx
+%%
 \let\@emptyauthor\@author
 \def\@authorfootnote{\gdef\@thefnmark{}\@footnotetext}
 \def\author#1{\gdef\@author{#1}}
@@ -566,8 +647,8 @@
 \setcounter{titlenumber}{0}
 
 \newpagestyle{main}{
-\sethead[\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
-{}{}{\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
+\sethead[\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
+{}{}{\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
 \setfoot[\thepage][][] % even
 {}{}{\thepage} % odd
 }
@@ -575,22 +656,19 @@
 \renewcommand\maketitle{%
   \addtocounter{titlenumber}{1}%
   {\flushleft\large\bfseries \@pretitle\par\vspace{-1em}}
-  {\flushleft\LARGE\bfseries {\ifnumbers\thetitlenumber\fi}{\ifnumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
+  {\flushleft\LARGE\bfseries {\ifxmShowActivityNumbers\thetitlenumber\fi}{\ifxmShowActivityNumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
   \phantomsection%
-  \ifnumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
+  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
   \vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\par\vspace{2em}
   %\ifnooutcomes\else\let\thefootnote\relax\footnote{Learning outcomes: \theoutcomes}\fi% Depreciated with new outcome mechanism.
-  \ifnoauthor\else\@authorfootnote{Author(s):~\@author}\fi
+  \ifxmShowAuthorAttribution\@authorfootnote{Author(s):~\@author}\fi
   \aftergroup\@afterindentfalse
   \aftergroup\@afterheading}
 
-\ifnumbers
-\setcounter{secnumdepth}{2}
-\renewcommand{\thesection}{\arabic{titlenumber}.\arabic{section}}
-\renewcommand{\thesubsection}{\arabic{titlenumber}.\arabic{section}.\arabic{subsection}}
-\else
-\setcounter{secnumdepth}{-2}
-\fi
+\let\xm@baseThesection\thesection
+\let\xm@baseThesubsection\thesubsection
+\renewcommand{\thesection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}\else\xm@baseThesection\fi}
+\renewcommand{\thesubsection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}.\arabic{subsection}\else\xm@baseThesubsection\fi}
 
 \def\activitystyle{}
 \newcounter{sectiontitlenumber}
@@ -629,12 +707,15 @@
 
 }}
 
-\iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
+\ifxm@useOnlinePresentationPreset%% allows xake to handle \chapterstyle and \sectionstye
 \renewcommand\chapterstyle{\def\activitystyle{chapter}}
 \renewcommand\sectionstyle{\def\activitystyle{section}}
 \else
 \fi
 
+%%
+%%%%%%%% The following is from image.dtx
+%%
 \providecommand{\xmDefaultGraphicsPath}{/xmPictures}
 \graphicspath{  %% When looking for images,
 {./}            %% look here first,
@@ -651,9 +732,9 @@
 \providecommand\xmaltprint{}
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
 \newcommand{\xmalt}[1]{%     %% see infra for HTML implementation;  2026, J. Kuan
-  \ifdefined\xmaltprint%
+  \ifxmShowPrintedAltText\ifdefined\xmaltprint%
      {\footnotesize\color{gray}Alt text: #1}%
-  \fi%
+  \fi\fi%
 }
 
 
@@ -683,36 +764,34 @@ Interactive
 \newcommand{\graph}[2][]{\text{Graph of $#2$}}
 
 
+%%
+%%%%%%%% The following is from link.dtx
+%%
+\newcommand{\xm@linkFootnoteText}[2]{See #1 at \url{#2}}% Default printed link footnote text.
 %% \link[name]{url}   (opens in new tab)
 %% \link*[name]{url}   (opens in *same* tab)  (this was default behaviour for \link till 2025/06))
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
 %%  The footnote is not added after  \let\xmLinkHasFootnote\undefined
 \def\xmLinkHasFootnote{1}
-\NewDocumentCommand{\link}{s o m}%
- {%
-\ifdefined\HCode%
-  \IfBooleanTF{#1}%
-    { % Starred version    %
-      \IfNoValueTF{#2}%
-        {    \HCode{<a href="#3">}\Hurl{#3}\HCode{</a>}}%
-        {    \HCode{<a href="#3">}#2\HCode{</a>}}%
-    }%
-    { % Unstarred version%
-      \IfNoValueTF{#2}%
-        {    \HCode{<a href="#3" target="_blank">}\Hurl{#3}\HCode{</a>}}%
-        {    \HCode{<a href="#3" target="_blank">}#2\HCode{</a>}}%
-    }%
-\else   % PDF %
-      \IfNoValueTF{#2}%
-        {\url{#3}}%
-        {\href{#3}{#2}\ifdefined\xmLinkHasFootnote\footnote{See #2 at \url{#3}}\fi}% SWITCH ARGS ... !%
- \fi%
- }%
 
-
+% PDF implementation; ximera.4ht supplies the HTML renderer.
+% Argument specification {s o m}:
+% s (#1): optional star, tested with \IfBooleanTF in the HTML adapter.
+% o (#2): optional bracketed link text, tested with \IfNoValueTF.
+% m (#3): mandatory destination URL in braces.
+% Omitted link text displays the URL itself; empty brackets are explicit text.
+% The star is accepted but has no effect on PDF rendering.
+\NewDocumentCommand{\link}{s o m}{%
+   \IfNoValueTF{#2}%
+      {\url{#3}}%
+      {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xm@linkFootnoteText{#2}{#3}}\fi\fi}%
+}
 \newcommand{\youtube}[1]{YouTube link: \url{https://www.youtube.com/watch?v=#1}}
+%%
+%%%%%%%% The following is from answer.dtx
+%%
 
-\ifdefined\HCode
+\ifonline
 \newcommand{\recordvariable}[1]{}
 \else
 \newwrite\idfile
@@ -750,17 +829,17 @@ Interactive
 \recordvariable{\ans@id}
 \ifthenelse{\boolean{\ans@given}}
 {% Start then statement
-\ifhandout
-#2
-\else
+\ifxmDecorateGivenAnswers
 \givenAnswerFormat{#2} %% in case the argument helps formatting
+\else
+#2
 \fi
 }% End then statement
 {% Start else statement
-\ifhandout
-\handoutAnswerFormat{#2} %% in case the argument helps formatting
-\else% show answer in box outside handout mode
+\ifxmShowAnswers
 \defaultAnswerFormat{#2} %% in case the argument helps formatting
+\else
+\handoutAnswerFormat{#2} %% in case the argument helps formatting
 \fi
 }% End else statement
 \else%
@@ -770,6 +849,9 @@ Interactive
 {Need to use either inline or display math.}%
 \fi
 }
+%%
+%%%%%%%% The following is from choice.dtx
+%%
 \define@key{choice}{value}[]{\def\choice@value{#1}}
 \define@boolkey{choice}{correct}[true]{\def\choice@correct{#1}}
 \define@key{multipleChoice}{id}{\def\mc@id{#1}}
@@ -778,31 +860,25 @@ Interactive
 \setkeys{choice}{correct=false,value=}
 \setkeys{multipleChoice}{id=}
 \setkeys{otherchoice}{correct=false,value=}
+\newcommand{\xm@finishChoice}[1]{%
+  \ifthenelse{\boolean{\choice@correct}}{%
+    \ifxmShowCorrectChoiceMarks
+      #1%
+    \fi
+    \setkeys{choice}{correct=false}%
+  }{}%
+}
 \newcommand{\choice}[2][]{%
 \setkeys{choice}{#1}%
 \item{#2}
-\ifthenelse{\boolean{\choice@correct}}
-    {% Begin then result
-    \ifhandout% if it's a handout do nothing.
-    \else% otherwise place a checkmark when you select the "correct choice"... maybe? -- Jason
-        \,\checkmark\,\setkeys{choice}{correct=false}
-    \fi
-    }% End then result
-    {}% Begin/End else result.
+\xm@finishChoice{\,\checkmark\,}%
 }
 
 \newcommand{\choiceEXP}[2][]{%
 \expandafter\setkeys\expandafter{choice}{#1}%
 \item{#2}
-\ifthenelse{\boolean{\choice@correct}}
-{% Begin then result
-\ifhandout
-\else
-\,\checkmark\,\setkeys{choice}{correct=false}
-\fi
-}% End then result
-{}% Begin/End else result.
-} %% note all the {} are needed in case the choice has [] in it.
+\xm@finishChoice{\,\checkmark\,}%
+}
 
 \newcommand{\otherchoice}[2][]{%
 \ignorespaces%
@@ -823,11 +899,7 @@ Interactive
 /
 \fi
 #2
-\ifthenelse{\boolean{\choice@correct}}%
-{% Start then result
-\ifhandout\else\checkmark\ignorespaces\setkeys{choice}{correct=false}\ignorespaces\fi%
-}% End then result
-{}% Start/End else result
+\xm@finishChoice{\checkmark\ignorespaces}%
 \hspace{-.25em}\ignorespaces%
 }
 
@@ -848,9 +920,16 @@ Interactive
 \newenvironment{multipleChoice@}[1][]{}{)}
 
 
+\ifonline
+  \expandafter\@firstoftwo
+\else
+  \expandafter\@secondoftwo
+\fi
+{\let\xm@ifShowOnlyCorrectWordChoice\ifxmShowOnlyCorrectWordChoice}
+{\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
 \newcommand{\wordChoice}[1]{%
 \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
-\ifwordchoicegiven% If wordchoice option is on, we need to juggle around some definitions.
+\xm@ifShowOnlyCorrectWordChoice% Select the legacy or independent presentation.
 \let\choice\otherchoice%
 #1
 \else% If it isn't the regular "choice" command should work.
@@ -869,99 +948,94 @@ Interactive
 
 
 
-%% solution environment
-\ifhandout % what follows is handout behavior
-\newenvironment{solution}%
-       {%
- \setbox0\vbox\bgroup
-       }
-               {%
- \egroup
-       }
+%%
+%%%%%%%% The following is from solution.dtx
+%%
+\newcommand{\xm@SolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
+\newcommand{\xm@SolutionBodyFormat}{}
+\newcommand{\xm@solutionVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@solutionHiddenEnd}{\egroup}
+\ifonline
+  \expandafter\@firstoftwo
 \else
-\newenvironment{solution}%
-       {%
- \begin{trivlist}
- \item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]
-       }
-       % %% line at the bottom}
-       {
-\end{trivlist}
- % (202410: no longer \par\addvspace{.5ex}\nobreak\noindent\hung
-       }
+  \expandafter\@secondoftwo
 \fi
+{\let\xm@ifShowSolutions\ifxmShowSolutions}
+{\def\xm@ifShowSolutions{\ifxmShowSolutions}}
+\newenvironment{solution}{%
+  \xm@ifShowSolutions
+    \let\xm@solutionEnd\xm@solutionVisibleEnd
+    \begin{trivlist}
+    \item[\hskip \labelsep\xm@SolutionLabelFormat]
+    \xm@SolutionBodyFormat
+  \else
+    \let\xm@solutionEnd\xm@solutionHiddenEnd
+    \setbox0\vbox\bgroup
+  \fi
+}{\xm@solutionEnd}
 
+%%
+%%%%%%%% The following is from feedback.dtx
+%%
 \newcommand{\PH@Command}{}
 \newenvironment{validator}[1][]{
 \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
 \mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize.
 }{}
-\ifhandout%
-\newenvironment{feedback}
-               {%
- \setbox0\vbox\bgroup
-       }
-               {%
- \egroup
-       }
-\else
-\newenvironment{feedback}[1][attempt]{
-
-\edef\PH@Command{\GetTranslation{#1}}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-
-\begin{trivlist}% Begin the trivlist to use formating of the "Feedback" label.
-\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}% Format the "Feedback" label. Don't forget the space.
-\ifonlineTF{% If the feedback is on a pdf, we don't need to detokenize - which messes with the \MakeUppercase command anyway.
-(\texttt{\expandafter\detokenize\expandafter{\PH@Command}})}% Keep the online version the same as before.
-{(\expandafter\texttt{\PH@Command})}:% No need for detokenize in the pdf version
-\hspace{2ex}]\small\slshape% Insert some space before the actual feedback given.
-}{
-\end{trivlist}
+\newcommand{\xm@FeedbackLabelFormat}[1]{%
+  \small\slshape\bfseries \GetTranslation{Feedback}%
+  \ifonlineTF{(\texttt{\expandafter\detokenize\expandafter{#1}})}%
+             {(\expandafter\texttt{#1})}:%
+  \hspace{2ex}%
 }
+\newcommand{\xm@FeedbackBodyFormat}{\small\slshape}
+\newcommand{\xm@feedbackVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@feedbackHiddenEnd}{\egroup}
+\newenvironment{feedback}[1][attempt]{%
+  \ifxmShowFeedback
+    \let\xm@feedbackEnd\xm@feedbackVisibleEnd
+    \edef\PH@Command{\GetTranslation{#1}}%
+    \begin{trivlist}
+    \item[\hskip \labelsep\xm@FeedbackLabelFormat{\PH@Command}]\xm@FeedbackBodyFormat
+  \else
+    \let\xm@feedbackEnd\xm@feedbackHiddenEnd
+    \setbox0\vbox\bgroup
+  \fi
+}{\xm@feedbackEnd}
 
-\fi
+%%
+%%%%%%%% The following is from freeresponse.dtx
+%%
 \newboolean{given} %% required for freeResponse
 \setboolean{given}{true} %% could be replaced by a key=value pair later if needed
 
-\ifhandout
-\newenvironment{freeResponse}[1][false]%
-{%
-\def\givenatend{\boolean{#1}}
-\ifthenelse{\boolean{#1}}
-{% Begin then result
-\begin{trivlist}
-\item
-}% End then result
-{% Begin else result
-\setbox0\vbox\bgroup
-}% End else result
-}
-{%
-\ifthenelse{\givenatend}
-{% Begin then result
-\end{trivlist}
-}% End then result
-{% Begin else result
-\egroup
-}% End else result
-}
-\else
-\newenvironment{freeResponse}[1][false]%
-{% Environment Beginning Code
-  \ifthenelse{\boolean{#1}}%% Could probably change this with just putting the (given) in the boolean?-- Jason
-   {% Begin then result
-   \begin{trivlist}
-   \item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]
-   }% End then result
-{% Begin else result
-\begin{trivlist}
-\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]
-}% End else result
-}
-{% Environment Ending Code
-\end{trivlist}
-}
-\fi
+\newcommand{\xm@FreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
+\newcommand{\xm@GivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
+\newcommand{\xm@FreeResponseBodyFormat}{}
+\newcommand{\xm@freeResponseVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@freeResponseHiddenEnd}{\egroup}
+\newenvironment{freeResponse}[1][false]{%
+  \ifthenelse{\boolean{#1}}{%
+    \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
+    \begin{trivlist}
+    \ifxmDecorateGivenFreeResponses
+      \item[\hskip \labelsep\xm@GivenFreeResponseLabelFormat]
+    \else
+      \item
+    \fi
+    \xm@FreeResponseBodyFormat
+  }{%
+    \ifxmShowFreeResponses
+      \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
+      \begin{trivlist}
+      \item[\hskip \labelsep\xm@FreeResponseLabelFormat]
+      \xm@FreeResponseBodyFormat
+    \else
+      \let\xm@freeResponseEnd\xm@freeResponseHiddenEnd
+      \setbox0\vbox\bgroup
+    \fi
+  }%
+}{\xm@freeResponseEnd}
 
 
 \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
@@ -981,97 +1055,46 @@ Interactive
 }{%
    \end{description}%
 }
-
-%% instructor intro/instructor notes
 %%
-\ifhandout % what follows is handout behavior
-\ifinstructornotes
-\newenvironment{instructorIntro}%
-       {%
- \begin{trivlist}
- \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}]
-}
-       % %% line at the bottom}
-       {
- \end{trivlist}
- \par\addvspace{.5ex}\nobreak\noindent\hung
-       }
-\else
-\newenvironment{instructorIntro}%
-       {%
- \setbox0\vbox\bgroup
-       }
-       {%If this mysteriously starts breaking
-                        % remove \ignorespacesafterend
- \egroup\ignorespacesafterend
-       }
-               \fi
-\else% for handout, so what follows is default
-\ifinstructornotes
-\newenvironment{instructorIntro}%
-       {%
-         \setbox0\vbox\bgroup
-       }
-{%
-  \egroup
-}
-                \else
-        \newenvironment{instructorIntro}%
-{%
-  \begin{trivlist}
-  \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}]
-}
-{
-  \end{trivlist}
-  \par\addvspace{.5ex}\nobreak\noindent\hung
-}
-                \fi
-\fi
+%%%%%%%% The following is from instructornotes.dtx
+%%
 
-%% instructorNotes environment
-\ifhandout % what follows is handout behavior
-\ifinstructornotes
-\newenvironment{instructorNotes}%
-       {%
- \begin{trivlist}
- \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}]
-       }
-       % %% line at the bottom}
-       {
-\end{trivlist}
- \par\addvspace{.5ex}\nobreak\noindent\hung
-       }
-       \else
-\newenvironment{instructorNotes}%
-       {%
-         \setbox0\vbox\bgroup
-       }
-{%
-  \egroup
+\newcommand{\xm@InstructorIntroLabelFormat}{\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}}
+\newcommand{\xm@InstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
+\newcommand{\xm@InstructorBodyFormat}{}
+\newcommand{\xm@AfterInstructorBlock}{\par\addvspace{.5ex}\nobreak\noindent\hung}
+\newcommand{\xm@instructorVisibleEnd}{ \end{trivlist}\xm@AfterInstructorBlock}
+\newcommand{\xm@instructorHiddenEnd}{\egroup}
+\newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
+\ifonline
+  \expandafter\@firstoftwo
+\else
+  \expandafter\@secondoftwo
+\fi
+{\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
+{\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
+\newcommand{\xm@instructorBegin}[2]{%
+  \xm@ifShowInstructorNotes
+    \let\xm@instructorEnd\xm@instructorVisibleEnd
+    \begin{trivlist}
+    \item[\hskip \labelsep#1]
+    \xm@InstructorBodyFormat
+  \else
+    \let\xm@instructorEnd#2%
+    \setbox0\vbox\bgroup
+  \fi
 }
-                \fi
-\else% for handout, so what follows is default
-\ifinstructornotes
-\newenvironment{instructorNotes}%
-       {%
- \setbox0\vbox\bgroup
-       }
-       {%
- \egroup
-       }
-       \else
-       \newenvironment{instructorNotes}%
-              {%
-        \begin{trivlist}
-        \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}]
-              }
-              % %% line at the bottom}
-              {
-        \end{trivlist}
-        \par\addvspace{.5ex}\nobreak\noindent\hung
-              }
-                      \fi
-                              \fi
+\newenvironment{instructorIntro}{%
+  \ifxmIgnoreHiddenIntroSpace
+    \let\xm@introHiddenEnd\xm@instructorHiddenIntroEnd
+  \else
+    \let\xm@introHiddenEnd\xm@instructorHiddenEnd
+  \fi
+  \xm@instructorBegin{\xm@InstructorIntroLabelFormat}{\xm@introHiddenEnd}%
+}{\xm@instructorEnd}
+\newenvironment{instructorNotes}{%
+  \xm@instructorBegin{\xm@InstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
+}{\xm@instructorEnd}
 
 \newcommand{\xkcd}[1]{#1}
 
@@ -1129,6 +1152,9 @@ Interactive
 
 \fi
 
+%%
+%%%%%%%% The following is from accordion.dtx
+%%
 
 \colorlet{textColor}{black} % since textColor is referenced below
 \colorlet{background}{white} % since background is referenced below
@@ -1138,16 +1164,11 @@ Interactive
 }{%
 }
 %% pretty-accordion
-\iftikzexport
-  \newenvironment{accordion-item}[1][]{%
-  }{%
-  }
-\else
-  \newenvironment{accordion-item}[1][]{%
-  \paragraph{#1}
-  }{%
-  }
-\fi
+\def\xm@accordionItemHeadingFormat#1{\paragraph{#1}}
+\newenvironment{accordion-item}[1][]{%
+  \ifxmShowAccordionHeadings\xm@accordionItemHeadingFormat{#1}\fi
+}{%
+}
 
 \newenvironment{ungraded}{}{}
 \newcommand{\clearEnv}[1]{
@@ -1216,25 +1237,30 @@ Interactive
 \providecommand{\GetTranslation}[1]{#1}% A little hacky to make sure the theorem environments are actually capitalized correctly.
 }
 }% End of 'do this right before begin document' hook.
+%%
+%%%%%%%% The following is from preamble.dtx
+%%
 \def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
+\ifxmLoadPreamble
     \IfFileExists{\xmDefaultPreamble}
     {
         \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
-        \input{\xmDefaultPreamble}
+        \input{\xmDefaultPreamble}\makeatletter
     }{
         \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
     }
+\fi
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
-\iftikzexport\else   % only in PDF
+\ifonline\else\ifxmLoadPrintstyle   % only in PDF
     \IfFileExists{\xmDefaultPrintstyle}
     {
         \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-        \input{\xmDefaultPrintstyle}
+        \input{\xmDefaultPrintstyle}\makeatletter
     }{
         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
     }
-\fi
+\fi\fi
 
 
 %% 

@@ -35,6 +35,7 @@
 %% src/ungraded.dtx  (with options: `htXimera')
 %% src/footnotes.dtx  (with options: `htXimera')
 %% src/accordion.dtx  (with options: `htXimera')
+%% src/outcomes.dtx  (with options: `htXimera')
 %% src/ending.dtx  (with options: `htXimera')
 %% ------------:| ------------------------------------------------------------
 %%       ximera:| Simultaneously writing print and online interactive materials
@@ -55,27 +56,49 @@
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
 \RenewEnviron{abstract}{\BODY}
+%%
+%%%%%%%% The following is from title.dtx
+%%
 \Configure{@HEAD}{\HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}}
 \def\and{and }
 
 \renewcommand{\maketitle}{}
 
+%%
+%%%%%%%% The following is from problem.dtx
+%%
 \newcounter{identification}
 \setcounter{identification}{0}
+\def\probNumDisp{}% Otherwise don't display a problem number.
 \newcommand{\ConfigureQuestionEnv}[2]{%
-\renewenvironment{#1}{
-  }
-  {
-  }%
+\renewenvironment{#1}{}{}
   \ConfigureEnv{#1}
   {
-    \def\problemNumDisp{}% Otherwise don't display a problem number.
+    \stepcounter{problem@Depth}% Started a problem, so we've sunk another problem layer.
+    \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+    \else
+      \expandafter\newcounter{depth\Roman{problem@Depth}Count}
+      \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
+    \fi
+    \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
+    \ifxmShowOnlineProblemNumbers
+    \def\probNumDisp{
+    \space\arabic{depthICount}% Top Level Problem Number: X.1.1.1.1 Number.
+    \ifcsname c@depthIICount\endcsname\ifnum\value{problem@Depth}>1 .\arabic{depthIICount}\fi% Problem 1.X.1.1.1 Number.
+    \ifcsname c@depthIIICount\endcsname\ifnum\value{problem@Depth}>2 .\arabic{depthIIICount}\fi% Problem 1.1.X.1.1 Number.
+    \ifcsname c@depthIVCount\endcsname\ifnum\value{problem@Depth}>3 .\arabic{depthIVCount}\fi% Problem 1.1.1.X.1 Number.
+    \ifcsname c@depthVCount\endcsname\ifnum\value{problem@Depth}>4 .\arabic{depthVCount}\fi% Problem 1.1.1.1.X Number.
+    \fi\fi\fi\fi
+      }
+    \else
+      \def\probNumDisp{}%
+    \fi
   \stepcounter{identification}
   \ifvmode
   \IgnorePar
   \fi
 \EndP
-\HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered=" \problemNumDisp" titletext=" \GetTranslation{#2}">}
+\HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered="\probNumDisp" titletext=" \GetTranslation{#2}">}
 }
 {
 \stepcounter{problem@Depth}
@@ -85,6 +108,7 @@
 \fi
 \fi
 \addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
+
 \ifvmode
 \IgnorePar
 \fi
@@ -97,10 +121,13 @@
 \ConfigureQuestionEnv{exercise}{Exercise}
 \ConfigureQuestionEnv{question}{Question}
 \ConfigureQuestionEnv{exploration}{Exploration}
-
 \ifdefined\xmNotHintAsExpandable
+  \xmUseExpandableHintsfalse
+\fi
+\ifxmUseExpandableHints\else
   \ConfigureQuestionEnv{hint}{hint} % 2024: hint is no longer a 'question-environment'.
 \fi
+
 \newcommand{\ConfigureTheoremEnv}[1]{%
 \renewenvironment{#1}[1][]{\refstepcounter{problem}%
 \ifthenelse{\equal{##1}{}}{}{%
@@ -167,6 +194,9 @@
 \ConfigureList{trivlist}{\ifvmode\IgnorePar\fi\EndP}{}{}{}
 }{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}{}{}
 
+%%
+%%%%%%%% The following is from image.dtx
+%%
 \newcounter{imagealt}
 \setcounter{imagealt}{0}
 \renewenvironment{image}[1][]{\stepcounter{imagealt}%
@@ -201,18 +231,37 @@
 \renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" src="https://www.youtube-nocookie.com/embed/#1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>}}
 
 \renewcommand{\xkcd}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<img src="https://imgs.xkcd.com/comics/#1.png">}}
-
-
+%%
+%%%%%%%% The following is from link.dtx
+%%
 \AtBeginDocument{\renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}}
 
+%% HTML rendering for the public link command. The class supplies its PDF form.
+% Argument specification {s o m}:
+% s (#1): optional star, tested with \IfBooleanTF.
+% o (#2): optional bracketed link text, tested with \IfNoValueTF.
+% m (#3): mandatory destination URL in braces.
+% Omitted link text displays the URL itself; empty brackets are explicit text.
+% The star selects same-tab navigation; unstarred opens a new tab.
+\RenewDocumentCommand{\link}{s o m}{%
+  \IfBooleanTF{#1}{\HCode{<a href="#3">}}{\HCode{<a href="#3" target="_blank">}}%
+  \IfNoValueTF{#2}{\Hurl{#3}}{#2}%
+  \HCode{</a>}%
+}
 
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
 
+%%
+%%%%%%%% The following is from answer.dtx
+%%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
 \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
 \def\endvalidator{\HCode{</div>}}
 
+%%
+%%%%%%%% The following is from choice.dtx
+%%
 \newcounter{choiceId}
 \renewcommand{\choice}[2][]{%
 \setkeys{choice}{correct=false}%
@@ -244,6 +293,9 @@
 \ConfigureEnv{selectAll}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="select-all" id="problem\arabic{identification}" titletext=" \GetTranslation{Select All}">}}{\HCode{</div>}\IgnoreIndent}{}{}
 
 
+%%
+%%%%%%%% The following is from freeresponse.dtx
+%%
 
 \renewenvironment{freeResponse}{\refstepcounter{problem}}{}%
 \ConfigureEnv{freeResponse}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="free-response" id="problem\arabic{identification}"  titletext=" \GetTranslation{Free Response}">}}{\EndP\HCode{</div>}\IgnoreIndent}{}{}%
@@ -287,6 +339,9 @@
     }%
   }%
 
+%%
+%%%%%%%% The following is from feedback.dtx
+%%
 \def\feedback{\@ifnextchar[{\@feedbackcode}{\@feedbackattempt}}
 \def\@feedbackattempt{\@feedbackcode[attempt]}
 \def\@feedbackcode[#1]{\stepcounter{identification}%
@@ -371,13 +426,16 @@
         \HCode{</span></span>}
     }% End of footnote definition.
 
+%%
+%%%%%%%% The following is from accordion.dtx
+%%
 \renewenvironment{accordion}{\ifvmode \IgnorePar\fi \EndP\HCode{<div class="accordion">}
 }{\HCode{</div>}\IgnoreIndent}
 
 \renewenvironment{accordion-item}[1][]{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<h3>}#1\HCode{</h3><div id="accordion-item\arabic{identification}" class="accordion-item">}
 }{\HCode{</div>}\IgnoreIndent}
 
-\ifdefined\xmNotHintAsExpandable\else
+\ifxmUseExpandableHints
 \RenewEnviron{hint}{%
  \begin{expandable}{xmhint}{}%
    \BODY%
@@ -401,6 +459,14 @@
 }
 \fi
 
+%%
+%%%%%%%% The following is from outcomes.dtx
+%%
+%% Learning outcome containers: the class retains lookup and list rendering.
+\def\xm@outcomeHtmlBegin{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
+\providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
+\def\xm@outcomeBegin{\outcomeBlock}
+\def\xm@outcomeEnd{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
 \Hinput{ximera}
 
 
