@@ -63,6 +63,52 @@
 .image-environment img {
     width: unset;
 }
+.xm-footnote-marker {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 2px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    vertical-align: baseline;
+}
+.xm-footnote-marker:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.xm-footnote-content {
+    overflow-wrap: anywhere;
+}
+.xm-footnote-content[hidden] {
+    display: none !important;
+}
+@supports selector(:popover-open) {
+    .xm-footnote-content[popover]:not(:popover-open) {
+        display: none;
+    }
+    .xm-footnote-content:popover-open {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: max-content;
+        height: max-content;
+        max-width: min(32rem, calc(100vw - 24px));
+        max-height: calc(100vh - 24px);
+        box-sizing: border-box;
+        overflow: auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        padding: 0.8rem;
+        border: 1px solid CanvasText;
+        border-radius: 0.35rem;
+        background: Canvas;
+        color: CanvasText;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+        font: inherit;
+        text-align: start;
+    }
+}
 </style>\Hnewline}} 
 \catcode`\%=14
 

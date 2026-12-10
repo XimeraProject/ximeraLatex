@@ -86,3 +86,7 @@
 \addtranslation{Portuguese}{Template}{\GetTranslationFor{Portuguese}{template}}
 \addtranslation{Portuguese}{Warning}{\GetTranslationFor{Portuguese}{warning}}
 \addtranslation{Portuguese}{Select All}{Selecionar tudo}% Short HTML label.
+
+% Accessible labels (Jeffrey Kuan PR 272; wording adapted for canonical foldable).
+\addtranslation{Portuguese}{Additional content}{Conteúdo adicional}
+\addtranslation{Portuguese}{Footnote}{Nota de rodapé}

@@ -87,3 +87,7 @@
 \addtranslation{Dutch}{Template}{\GetTranslationFor{Dutch}{template}}
 \addtranslation{Dutch}{Warning}{\GetTranslationFor{Dutch}{warning}}
 \addtranslation{Dutch}{Select All}{Alles selecteren}% Short HTML label.
+
+% Accessible labels (Jeffrey Kuan PR 272; wording adapted for canonical foldable).
+\addtranslation{Dutch}{Additional content}{Aanvullende inhoud}
+\addtranslation{Dutch}{Footnote}{Voetnoot}
