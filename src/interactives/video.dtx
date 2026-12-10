@@ -21,14 +21,3 @@
 \renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" data-youtube="#1" src="https://www.youtube-nocookie.com/embed/#1?enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen="allowfullscreen"></iframe>}}
 %</htXimera>
 %    \end{macrocode}
-% In xourse HTML, videos are represented as navigation links.
-%    \begin{macrocode}
-%<*htXourse>
-%%
-%%%%%%%% The following is from interactives/video.dtx
-%%
-\renewcommand\youtube[1]{%
-\ifvmode \IgnorePar\fi \EndP\HCode{<a class="youtube" href="https://www.youtube.com/watch?v=#1">#1</a>}\IgnoreIndent%
-}
-%</htXourse>
-%    \end{macrocode}
