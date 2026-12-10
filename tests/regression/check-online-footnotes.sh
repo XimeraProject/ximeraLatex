@@ -19,12 +19,12 @@ cat > body.tex <<'TEX'
 \begin{document}
 \begin{abstract}Review fixture abstract.\end{abstract}
 \maketitle
-BeforeReviewMarker.
-First note\footnote{FootnoteFirstMarker with $x^2$ and \href{https://example.com}{LinkMarker}.}.
+\mbox{BeforeReviewMarker}.
+First note\footnote{\mbox{FootnoteFirstMarker} with $x^2$ and \href{https://example.com}{\mbox{LinkMarker}}.}.
 {\xmUsePopoverFootnotesfalse
-Second note\footnote{FootnoteSecondMarker.}.}
-Third note\footnote{FootnoteThirdMarker.}.
-AfterReviewMarker.
+Second note\footnote{\mbox{FootnoteSecondMarker}.}.}
+Third note\footnote{\mbox{FootnoteThirdMarker}.}.
+\mbox{AfterReviewMarker}.
 \end{document}
 TEX
 cat > none.tex <<'TEX'
