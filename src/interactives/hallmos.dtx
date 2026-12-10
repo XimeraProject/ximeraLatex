@@ -1,0 +1,46 @@
+% \subsection{hallmos}
+% HaLLMos has independent PDF presentation hooks. HTML emits its shared script only once per document and retains the iframe runtime.
+%    \begin{macrocode}
+%<*classXimera>
+%%
+%%%%%%%% The following is from interactives/hallmos.dtx
+%%
+\newcommand{\xmBeforeHallmosStyle}{}% Style hook before printed Hallmos content.
+\newcommand{\xmHallmosBodyBegin}{\par\noindent}% Style hook at the start of printed Hallmos body content.
+\newcommand{\xmHallmosBodyEnd}{\par}% Style hook at the end of printed Hallmos body content.
+\newcommand{\xmAfterHallmosStyle}{}% Style hook after printed Hallmos content.
+\newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}% Style hook for printed Hallmos rendering.
+\newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
+\newenvironment{hallmosEnv}[1][]{\xmBeforeHallmosStyle\xmHallmosBodyBegin}{\xmHallmosBodyEnd\xmAfterHallmosStyle}
+%</classXimera>
+%    \end{macrocode}
+%    \begin{macrocode}
+%<*htXimera>
+%%
+%%%%%%%% The following is from interactives/hallmos.dtx
+%%
+%<htXimera>% One loader manages all figures and iframe resizing in this HTML document.
+\newcommand{\xm@loadHallmosScript}{%
+   \ifxm@hallmosScriptLoaded\else
+      \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
+      \global\xm@hallmosScriptLoadedtrue
+   \fi
+}
+\renewcommand{\hallmos}[2][]{%
+  \ifvmode\IgnorePar\fi\EndP%
+  \xm@loadHallmosScript%
+  \HCode{<figure class="hallmos-embed"><blockquote>}%
+  #2%
+  \ifvmode\IgnorePar\fi\EndP%
+  \HCode{</blockquote></figure>}%
+}
+\renewenvironment{hallmosEnv}[1][]{%
+  \ifvmode\IgnorePar\fi\EndP%
+  \xm@loadHallmosScript%
+  \HCode{<figure class="hallmos-embed"><blockquote>}%
+}{%
+  \ifvmode\IgnorePar\fi\EndP%
+  \HCode{</blockquote></figure>}\IgnoreIndent%
+}
+%</htXimera>
+%    \end{macrocode}

@@ -5,6 +5,7 @@
 %% The original source files were:
 %%
 %% ximera.dtx  (with options: `htXimera')
+%% src/features.dtx  (with options: `htXimera')
 %% src/pagesetup.dtx  (with options: `htXimera')
 %% src/abstract.dtx  (with options: `htXimera')
 %% src/title.dtx  (with options: `htXimera')
@@ -19,6 +20,7 @@
 %% src/xkcd.dtx  (with options: `htXimera')
 %% src/link.dtx  (with options: `htXimera')
 %% src/interactives/graph.dtx  (with options: `htXimera')
+%% src/interactives/hallmos.dtx  (with options: `htXimera')
 %% src/answer.dtx  (with options: `htXimera')
 %% src/choice.dtx  (with options: `htXimera')
 %% src/freeresponse.dtx  (with options: `htXimera')
@@ -52,6 +54,13 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+
+
+%%
+%%%%%%%% The following is from features.dtx
+%%
+\newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
+\xm@hallmosScriptLoadedfalse% Default: not emitted.
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
@@ -256,6 +265,32 @@
 
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
 
+%%
+%%%%%%%% The following is from interactives/hallmos.dtx
+%%
+% One loader manages all figures and iframe resizing in this HTML document.
+\newcommand{\xm@loadHallmosScript}{%
+   \ifxm@hallmosScriptLoaded\else
+      \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
+      \global\xm@hallmosScriptLoadedtrue
+   \fi
+}
+\renewcommand{\hallmos}[2][]{%
+  \ifvmode\IgnorePar\fi\EndP%
+  \xm@loadHallmosScript%
+  \HCode{<figure class="hallmos-embed"><blockquote>}%
+  #2%
+  \ifvmode\IgnorePar\fi\EndP%
+  \HCode{</blockquote></figure>}%
+}
+\renewenvironment{hallmosEnv}[1][]{%
+  \ifvmode\IgnorePar\fi\EndP%
+  \xm@loadHallmosScript%
+  \HCode{<figure class="hallmos-embed"><blockquote>}%
+}{%
+  \ifvmode\IgnorePar\fi\EndP%
+  \HCode{</blockquote></figure>}\IgnoreIndent%
+}
 %%
 %%%%%%%% The following is from answer.dtx
 %%
