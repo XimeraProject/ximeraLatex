@@ -162,6 +162,10 @@
 \xmShowAccordionHeadingstrue% Default: print headings.
 \newif\ifxmLoadCSS% Load the automatic online CSS file if present.
 \xmLoadCSStrue% Default: load CSS.
+\newif\ifxmFreeResponseDefaultGiven% Default given status for free responses.
+\xmFreeResponseDefaultGiventrue% Default: true.
+\newif\ifxm@freeResponseGiven% Current free response given state.
+\xm@freeResponseGivenfalse% Default: false.
 
 
 %%
@@ -1382,8 +1386,27 @@
 \newboolean{given}
 \setboolean{given}{true}
 
-\newenvironment{freeResponse}[1][false]{%
-   \ifthenelse{\boolean{#1}}{%
+% Default given status is configurable; each response has its own local key state.
+\define@key{freeResponse}{given}[true]{%
+   \ifthenelse{\equal{#1}{true}}{\xm@freeResponseGiventrue}{%
+      \ifthenelse{\equal{#1}{false}}{\xm@freeResponseGivenfalse}{%
+         \PackageError{ximera}{Invalid freeResponse given value: #1}{Use given=true or given=false.}%
+      }%
+   }%
+}
+\define@key{freeResponse}{true}[]{\xm@freeResponseGiventrue}
+\define@key{freeResponse}{false}[]{\xm@freeResponseGivenfalse}
+\newcommand{\xm@freeResponseOptions}[1]{%
+   \ifxmFreeResponseDefaultGiven
+      \xm@freeResponseGiventrue
+   \else
+      \xm@freeResponseGivenfalse
+   \fi
+   \setkeys{freeResponse}{#1}%
+}
+\newenvironment{freeResponse}[1][]{%
+   \xm@freeResponseOptions{#1}%
+   \ifxm@freeResponseGiven
       \ifxmDecorateGivenFreeResponses
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
             {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
@@ -1392,7 +1415,7 @@
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
             {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
       \fi
-   }{%
+   \else
       \ifxmShowFreeResponses
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
             {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
@@ -1400,9 +1423,8 @@
       \else
          \xm@hiddenAuxBlock{}%
       \fi
-   }%
+   \fi
 }{\xm@auxEnd}
-
 %%
 %%%%%%%% The following is from verbatim.dtx
 %%
@@ -1589,39 +1611,60 @@
 }
 
 \newenvironment{ungraded}{}{}
-%%% This section builds the meta commands that support the various language implementations.
-%%% Each new language is added by adding a new file named (languageName).sty in the localization folder.
-%%%   e.g. to add french you would add a french.sty file in the localization folder.
-%%% This file is a list of translations of the relevant environment words.
-%%%   The best way to do add a new language is to:
-%%%       1) copy the english.sty file contents
-%%%       2) replace the second entry in each \addTranslation command
-%%%           with the translation of the word in the first entry.
-\AddToHook{begindocument/before}{\@ifpackageloaded{babel}{% Only load the translations package if babel is actually loaded.
-\RequirePackage{translations}
-%%% Now load the relevant dictionary file;
-\IfFileExists{xmDictionary-\localename.trsl}{%
-    % If it exists, load it on babel.
-    \input{xmDictionary-\localename.trsl}
-}{% If it doesn't exist, report a warning
-    \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-\localename.trsl}
+%%
+%%%%%%%% The following is from localization.dtx
+%%
+%% Ximera labels follow Babel's active language when Babel is loaded.
+%  To add a language, copy src/localization/xmDictionary-english.trsl to
+%  xmDictionary-<babel-language>.trsl and register the translated labels
+%  for that language (omit the English-only fallback declarations).
+\newcommand{\xm@loadDictionary}[1]{%
+   \ifcsname xm@dictionaryChecked@#1\endcsname\else
+      \InputIfFileExists{xmDictionary-#1.trsl}{}{%
+         \PackageWarning{Localization}{No Ximera dictionary xmDictionary-#1.trsl found; using English fallback}%
+      }%
+      % Keep this marker local, just like the dictionary's translation definitions.
+      \expandafter\def\csname xm@dictionaryChecked@#1\endcsname{}%
+   \fi
 }
-
-\let\selectlanguageOLD\selectlanguage
-\renewcommand{\selectlanguage}[1]{
-    \selectlanguageOLD{#1}
-    \IfFileExists{xmDictionary-#1.trsl}{%
-        % If it exists, load it on babel.
-        \input{xmDictionary-\localename.trsl}
-    }{% If it doesn't exist, report a warning
-        \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-#1.trsl}
-    }
+% Common Babel aliases and dialects whose Ximera dictionaries use another name.
+\@namedef{xm@dictionaryAlias@american}{english}
+\@namedef{xm@dictionaryAlias@australian}{english}
+\@namedef{xm@dictionaryAlias@british}{english}
+\@namedef{xm@dictionaryAlias@canadian}{english}
+\@namedef{xm@dictionaryAlias@newzealand}{english}
+\@namedef{xm@dictionaryAlias@UKenglish}{english}
+\@namedef{xm@dictionaryAlias@USenglish}{english}
+\@namedef{xm@dictionaryAlias@francais}{french}
+\@namedef{xm@dictionaryAlias@canadien}{french}
+\@namedef{xm@dictionaryAlias@acadian}{french}
+\@namedef{xm@dictionaryAlias@frenchle}{french}
+\@namedef{xm@dictionaryAlias@portuges}{portuguese}
+\@namedef{xm@dictionaryAlias@brazilian}{brazil}
+\newcommand{\xm@loadCurrentDictionary}{%
+   % Use Babel's actual language name, which is also used by translations.
+   \edef\xm@dictionaryLanguage{\languagename}%
+   \IfFileExists{xmDictionary-\xm@dictionaryLanguage.trsl}{}{%
+      \ifdefined\localename
+         \IfFileExists{xmDictionary-\localename.trsl}{\edef\xm@dictionaryLanguage{\localename}}{}%
+      \fi
+      \ifcsname xm@dictionaryAlias@\xm@dictionaryLanguage\endcsname
+         \edef\xm@dictionaryLanguage{\csname xm@dictionaryAlias@\xm@dictionaryLanguage\endcsname}%
+      \fi
+   }%
+   \expandafter\xm@loadDictionary\expandafter{\xm@dictionaryLanguage}%
 }
-}% End of 'if babel package loaded' section.
-{% If babel package isn't loaded, we don't need any of the translation support, just make the '\GetTranslation' return the default.
-\providecommand{\GetTranslation}[1]{#1}% A little hacky to make sure the theorem environments are actually capitalized correctly.
+\AddToHook{begindocument/before}{%
+   \@ifpackageloaded{babel}{%
+      \RequirePackage{translations}%
+      \xm@loadDictionary{english}% Register the English translations and fallback first.
+      \xm@loadCurrentDictionary
+      % Use Babel's language-change hook rather than redefining \selectlanguage.
+      \AddBabelHook{ximera-localization}{afterextras}{\xm@loadCurrentDictionary}%
+   }{%
+      \providecommand{\GetTranslation}[1]{#1}% Without Babel, use the authored English label.
+   }%
 }
-}% End of 'do this right before begin document' hook.
 %%
 %%%%%%%% The following is from preamble.dtx
 %%

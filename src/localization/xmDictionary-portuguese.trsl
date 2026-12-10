@@ -6,51 +6,83 @@
 %%%     \addtranslation{language}{Key}{Value} to force the update.
 %%%%%%
 
-\addtranslation{Brazil}{Problem}{Problema}% Used in problem.dtx
-\addtranslation{Brazil}{Exercise}{Exercício}% Used in problem.dtx
-\addtranslation{Brazil}{Exploration}{Exploração}% Used in problem.dtx
-\addtranslation{Brazil}{Question}{Pergunta}% Used in problem.dtx
+\addtranslation{Portuguese}{Problem}{Problema}% Used in problem.dtx
+\addtranslation{Portuguese}{Exercise}{Exercício}% Used in problem.dtx
+\addtranslation{Portuguese}{Exploration}{Exploração}% Used in problem.dtx
+\addtranslation{Portuguese}{Question}{Pergunta}% Used in problem.dtx
 
-\addtranslation{Brazil}{Multiple Choice}{Múltipla escolha}% Used in choice.dtx
-\addtranslation{Brazil}{Select All Correct Answers}{Selecione todas as respostas corretas}% Used in choice.dtx
+\addtranslation{Portuguese}{Multiple Choice}{Múltipla escolha}% Used in choice.dtx
+\addtranslation{Portuguese}{Select All Correct Answers}{Selecione todas as respostas corretas}% Used in choice.dtx
 
-\addtranslation{Brazil}{hint}{Dica}% Used in hints.dtx
+\addtranslation{Portuguese}{hint}{Dica}% Used in hints.dtx
 
-\addtranslation{Brazil}{Free Response}{Resposta Gratuita}% Used in freeresponse.dtx
-\addtranslation{Brazil}{Free Response (Given)}{Resposta gratuita (dada)}% Used in freeresponse.dtx
+\addtranslation{Portuguese}{Free Response}{Resposta Gratuita}% Used in freeresponse.dtx
+\addtranslation{Portuguese}{Free Response (Given)}{Resposta gratuita (dada)}% Used in freeresponse.dtx
 
-\addtranslation{Brazil}{feedback}{Opinião}% Used in feedback.dtx
-\addtranslation{Brazil}{attempt}{tentar}% Used as part of feedback environment indirectly, inside the \PH@Command
-\addtranslation{Brazil}{correct}{correto}% Used as part of feedback environment indirectly, inside the \PH@Command
+\addtranslation{Portuguese}{feedback}{Opinião}% Used in feedback.dtx
+\addtranslation{Portuguese}{attempt}{tentar}% Used as part of feedback environment indirectly, inside the \PH@Command
+\addtranslation{Portuguese}{correct}{correto}% Used as part of feedback environment indirectly, inside the \PH@Command
 
-\addtranslation{Brazil}{Instructor Introduction}{Introdução ao instrutor}% Used in instructornotes.dtx
-\addtranslation{Brazil}{Instructor Notes}{Notas do instrutor}% Used in instructornotes.dtx
+\addtranslation{Portuguese}{Instructor Introduction}{Introdução ao instrutor}% Used in instructornotes.dtx
+\addtranslation{Portuguese}{Instructor Notes}{Notas do instrutor}% Used in instructornotes.dtx
 
-\addtranslation{Brazil}{theorem}{Teorema}% Used in theorems.dtx
-\addtranslation{Brazil}{algorithm}{Algoritmo}% Used in theorems.dtx
-\addtranslation{Brazil}{axiom}{Axioma}% Used in theorems.dtx
-\addtranslation{Brazil}{claim}{Claim}% Used in theorems.dtx
-\addtranslation{Brazil}{conclusion}{Alegar}% Used in theorems.dtx
-\addtranslation{Brazil}{condition}{Doença}% Used in theorems.dtx
-\addtranslation{Brazil}{conjecture}{Conjectura}% Used in theorems.dtx
-\addtranslation{Brazil}{corollary}{Corolário}% Used in theorems.dtx
-\addtranslation{Brazil}{criterion}{Critério}% Used in theorems.dtx
-\addtranslation{Brazil}{definition}{Definição}% Used in theorems.dtx
-\addtranslation{Brazil}{example}{Exemplo}% Used in theorems.dtx
-\addtranslation{Brazil}{explanation}{Explicação}% Used in theorems.dtx
-\addtranslation{Brazil}{fact}{Fato}% Used in theorems.dtx
-\addtranslation{Brazil}{lemma}{Lema}% Used in theorems.dtx
-\addtranslation{Brazil}{formula}{Fórmula}% Used in theorems.dtx
-\addtranslation{Brazil}{idea}{Ideia}% Used in theorems.dtx
-\addtranslation{Brazil}{notation}{Notação}% Used in theorems.dtx
-\addtranslation{Brazil}{model}{Modelo}% Used in theorems.dtx
-\addtranslation{Brazil}{observation}{Observação}% Used in theorems.dtx
-\addtranslation{Brazil}{proposition}{Proposição}% Used in theorems.dtx
-\addtranslation{Brazil}{paradox}{Paradoxo}% Used in theorems.dtx
-\addtranslation{Brazil}{procedure}{Procedimento}% Used in theorems.dtx
-\addtranslation{Brazil}{remark}{Observação}% Used in theorems.dtx
-\addtranslation{Brazil}{summary}{Resumo}% Used in theorems.dtx
-\addtranslation{Brazil}{template}{Modelo}% Used in theorems.dtx
-\addtranslation{Brazil}{warning}{Aviso}% Used in theorems.dtx
+\addtranslation{Portuguese}{theorem}{Teorema}% Used in theorems.dtx
+\addtranslation{Portuguese}{algorithm}{Algoritmo}% Used in theorems.dtx
+\addtranslation{Portuguese}{axiom}{Axioma}% Used in theorems.dtx
+\addtranslation{Portuguese}{claim}{Claim}% Used in theorems.dtx
+\addtranslation{Portuguese}{conclusion}{Alegar}% Used in theorems.dtx
+\addtranslation{Portuguese}{condition}{Doença}% Used in theorems.dtx
+\addtranslation{Portuguese}{conjecture}{Conjectura}% Used in theorems.dtx
+\addtranslation{Portuguese}{corollary}{Corolário}% Used in theorems.dtx
+\addtranslation{Portuguese}{criterion}{Critério}% Used in theorems.dtx
+\addtranslation{Portuguese}{definition}{Definição}% Used in theorems.dtx
+\addtranslation{Portuguese}{example}{Exemplo}% Used in theorems.dtx
+\addtranslation{Portuguese}{explanation}{Explicação}% Used in theorems.dtx
+\addtranslation{Portuguese}{fact}{Fato}% Used in theorems.dtx
+\addtranslation{Portuguese}{lemma}{Lema}% Used in theorems.dtx
+\addtranslation{Portuguese}{formula}{Fórmula}% Used in theorems.dtx
+\addtranslation{Portuguese}{idea}{Ideia}% Used in theorems.dtx
+\addtranslation{Portuguese}{notation}{Notação}% Used in theorems.dtx
+\addtranslation{Portuguese}{model}{Modelo}% Used in theorems.dtx
+\addtranslation{Portuguese}{observation}{Observação}% Used in theorems.dtx
+\addtranslation{Portuguese}{proposition}{Proposição}% Used in theorems.dtx
+\addtranslation{Portuguese}{paradox}{Paradoxo}% Used in theorems.dtx
+\addtranslation{Portuguese}{procedure}{Procedimento}% Used in theorems.dtx
+\addtranslation{Portuguese}{remark}{Observação}% Used in theorems.dtx
+\addtranslation{Portuguese}{summary}{Resumo}% Used in theorems.dtx
+\addtranslation{Portuguese}{template}{Modelo}% Used in theorems.dtx
+\addtranslation{Portuguese}{warning}{Aviso}% Used in theorems.dtx
 
-\addtranslation{Brazil}{Solution}{Solução}% Used in solution.dtx
+\addtranslation{Portuguese}{Solution}{Solução}% Used in solution.dtx
+
+% The PDF headings use capitalized keys, while HTML and older authored
+% content also use the original lowercase keys. Share the same translations.
+\addtranslation{Portuguese}{Hint}{\GetTranslationFor{Portuguese}{hint}}
+\addtranslation{Portuguese}{Feedback}{\GetTranslationFor{Portuguese}{feedback}}
+\addtranslation{Portuguese}{Theorem}{\GetTranslationFor{Portuguese}{theorem}}
+\addtranslation{Portuguese}{Algorithm}{\GetTranslationFor{Portuguese}{algorithm}}
+\addtranslation{Portuguese}{Axiom}{\GetTranslationFor{Portuguese}{axiom}}
+\addtranslation{Portuguese}{Claim}{\GetTranslationFor{Portuguese}{claim}}
+\addtranslation{Portuguese}{Conclusion}{\GetTranslationFor{Portuguese}{conclusion}}
+\addtranslation{Portuguese}{Condition}{\GetTranslationFor{Portuguese}{condition}}
+\addtranslation{Portuguese}{Conjecture}{\GetTranslationFor{Portuguese}{conjecture}}
+\addtranslation{Portuguese}{Corollary}{\GetTranslationFor{Portuguese}{corollary}}
+\addtranslation{Portuguese}{Criterion}{\GetTranslationFor{Portuguese}{criterion}}
+\addtranslation{Portuguese}{Definition}{\GetTranslationFor{Portuguese}{definition}}
+\addtranslation{Portuguese}{Example}{\GetTranslationFor{Portuguese}{example}}
+\addtranslation{Portuguese}{Explanation}{\GetTranslationFor{Portuguese}{explanation}}
+\addtranslation{Portuguese}{Fact}{\GetTranslationFor{Portuguese}{fact}}
+\addtranslation{Portuguese}{Lemma}{\GetTranslationFor{Portuguese}{lemma}}
+\addtranslation{Portuguese}{Formula}{\GetTranslationFor{Portuguese}{formula}}
+\addtranslation{Portuguese}{Idea}{\GetTranslationFor{Portuguese}{idea}}
+\addtranslation{Portuguese}{Notation}{\GetTranslationFor{Portuguese}{notation}}
+\addtranslation{Portuguese}{Model}{\GetTranslationFor{Portuguese}{model}}
+\addtranslation{Portuguese}{Observation}{\GetTranslationFor{Portuguese}{observation}}
+\addtranslation{Portuguese}{Proposition}{\GetTranslationFor{Portuguese}{proposition}}
+\addtranslation{Portuguese}{Paradox}{\GetTranslationFor{Portuguese}{paradox}}
+\addtranslation{Portuguese}{Procedure}{\GetTranslationFor{Portuguese}{procedure}}
+\addtranslation{Portuguese}{Remark}{\GetTranslationFor{Portuguese}{remark}}
+\addtranslation{Portuguese}{Summary}{\GetTranslationFor{Portuguese}{summary}}
+\addtranslation{Portuguese}{Template}{\GetTranslationFor{Portuguese}{template}}
+\addtranslation{Portuguese}{Warning}{\GetTranslationFor{Portuguese}{warning}}
+\addtranslation{Portuguese}{Select All}{Selecionar tudo}% Short HTML label.
