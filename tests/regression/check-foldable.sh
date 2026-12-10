@@ -46,13 +46,13 @@ class Probe(HTMLParser):
             self.stack.pop()
 p = Probe()
 p.feed(Path("foldable.html").read_text())
-assert p.states == [True,False,True,True,True,False,True,True,True,True,True,True], p.states
-assert len(set(p.ids)) == 12 and not p.stack, p.ids
-assert [" ".join(t.split()) for t in p.titles] == ["An alternative explanation"]*4 + ["Examples, a=b"] + ["Additional content"]*3 + ["Additional content","Legacy title, a=b","Nested legacy title","Additional content"], p.titles
-assert p.classes == [["xm-disclosure-content"]]*12, p.classes
+assert p.states == [True,False,True,True,True,False,True,True,True,True,True,True,True], p.states
+assert len(set(p.ids)) == 13 and not p.stack, p.ids
+assert [" ".join(t.split()) for t in p.titles] == ["An alternative explanation"]*4 + ["Examples, a=b"] + ["Additional content"]*3 + ["Additional content","Legacy title, a=b","Nested legacy title","Additional content","Additional content"], p.titles
+assert p.classes == [["xm-disclosure-content"]]*13, p.classes
 cmd = ["pdftotext","foldable.pdf","-"] if shutil.which("pdftotext") else ["mutool","draw","-F","txt","-o","-","foldable.pdf"]
 pdf = "".join(subprocess.check_output(cmd,text=True).split())
-for marker in ("BodyOne","BodyTwo","BodyNested","OuterBody","BodyThree","BodyFour","BodyFive","BodySix","BodySeven","LegacyEmptyBody","LegacyTitleBody","LegacyNestedBody","LegacyNoArgumentBody"):
+for marker in ("BodyOne","BodyTwo","BodyNested","OuterBody","BodyThree","BodyFour","BodyFive","BodySix","BodySeven","LegacyEmptyBody","LegacyTitleBody","LegacyNestedBody","LegacyClassOnlyBody","LegacyNoArgumentBody"):
     assert marker in pdf, marker
 print("PASS: independent state, titles, classes, nesting, IDs and all PDF bodies")
 PY
