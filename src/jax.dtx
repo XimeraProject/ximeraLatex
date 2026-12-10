@@ -34,21 +34,38 @@
 % Include the jax'ed newcommands  (pre-202412 versions ....)
 %    \begin{macrocode}
 %<*cfgXimera>
-
-% 202501: removed sed-manipulation of .jax file; see luaxake now
-
+%%
+%%%%%%%% The following is from jax.dtx
+%%
 \Configure{BVerbatimInput}{}{}{}{}
 
 \Configure{verbatiminput}{}{}{}{}
 
-% Instead of a nonbreaking space, use a standard space
 \makeatletter
 \def\FV@Space{\space}
 \makeatother
 
-% Include the (problem-?) .ids in a text/javascript script right at the beginning of the body
+%<cfgXimera>% Read the optional course stylesheet as literal text, not as LaTeX.
+%<cfgXimera>% Embed it outside div.preamble so the MathJax postprocessor can modify
+%<cfgXimera>% that container independently. Use the resolved path from the class loader.
+\makeatletter
+\newread\xm@defaultCSSInput
+\newcommand{\xm@copyDefaultCSS}[1]{%
+   \begingroup
+   \endlinechar=-1\relax
+   \openin\xm@defaultCSSInput=#1\relax
+   \HCode{<style type="text/css" data-xm-default-css="true">\Hnewline}%
+   \loop\unless\ifeof\xm@defaultCSSInput
+      \readline\xm@defaultCSSInput to \xm@cssLine
+      \HCode{\xm@cssLine\Hnewline}%
+   \repeat
+   \closein\xm@defaultCSSInput
+   \HCode{</style>\Hnewline}%
+   \endgroup
+}
 \Configure{BODY}{%
 \HCode{<body>\Hnewline}%
+\xm@loadDefaultCSS
 \Tg<div class="preamble">%
 %% 202501: removed .jax inclusion  (see luaxake)
 
@@ -61,11 +78,9 @@
 }{%
 \ifvmode\IgnorePar\fi\EndP\HCode{</body>\Hnewline}%
 }
+\makeatother
 
-% 202501: removed 'prevent spaces as in  "\begin {align}": this is done in luaxake now
 
-% This is a fix for the LAODE book, which uses matlabEquation as if it were an equation
 \ScriptEnv{matlabEquation}{\ifvmode \IgnorePar\fi \EndP\HCode{<script type="math/tex; mode=display"> \string\begin{equation}\Hnewline}\HtmlParOff}{\HtmlParOn\HCode{\string\end{equation}</script>}}
-
 %</cfgXimera>
 %    \end{macrocode}

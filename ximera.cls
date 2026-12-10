@@ -160,6 +160,8 @@
 \firstinlinechoicetrue% Default: first item.
 \newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
 \xmShowAccordionHeadingstrue% Default: print headings.
+\newif\ifxmLoadCSS% Load the automatic online CSS file if present.
+\xmLoadCSStrue% Default: load CSS.
 
 
 %%
@@ -190,6 +192,7 @@
 % for it must be available before any author preamble is read.
 \DeclareOption{nodefaultpreamble}{\xmLoadPreamblefalse}
 \DeclareOption{nodefaultprintstyle}{\xmLoadPrintstylefalse}
+\DeclareOption{nodefaultcss}{\xmLoadCSSfalse}
 \DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
 % Explicit visibility overrides the preset. Hide wins conflicting options.
 \DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
@@ -1622,29 +1625,51 @@
 %%
 %%%%%%%% The following is from preamble.dtx
 %%
-\def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
+%% Search parent directories so that activities compiled independently
+%  can locate shared course files using the same input paths as when
+%  they are compiled as part of a xourse.
+\def\input@path{{./}{../}{../../}{../../../}}
+
+%% Optional course files share one lookup and logging mechanism.
+%  The loader passes the resolved filename to the appropriate reader.
+%  Missing files are ordinary: the built-in defaults remain in effect.
+\newcommand{\xm@loadOptionalFile}[3]{%
+   \IfFileExists{#2}{%
+      \typeout{Loading Ximera #1 #2}%
+      \expandafter#3\expandafter{\@filef@und}%
+   }{%
+      \typeout{Info: No Ximera #1 loaded (#2)}%
+   }%
+}
+\newcommand{\xm@inputDefaultTeX}[1]{%
+   \input{#1}%
+   \makeatletter% An authored preamble may have changed the @ catcode.
+}
+
+% Load shared LaTeX definitions first in either backend.
+% The preamble may configure or disable the backend-specific styles.
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
 \ifxmLoadPreamble
-    \IfFileExists{\xmDefaultPreamble}
-    {
-        \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
-        \input{\xmDefaultPreamble}\makeatletter
-    }{
-        \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
-    }
+   \xm@loadOptionalFile{defaultPreamble}{\xmDefaultPreamble}\xm@inputDefaultTeX
 \fi
+
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
-\ifonline\else\ifxmLoadPrintstyle   % only in PDF
-    \IfFileExists{\xmDefaultPrintstyle}
-    {
-        \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-        \input{\xmDefaultPrintstyle}\makeatletter
-    }{
-        \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
-    }
-\fi\fi
+\providecommand{\xmDefaultCSS}{xmCSS.css}
+% Keep the existing PDF printstyle load point: class initialization after
+% the shared preamble, before the author document's ordinary preamble.
+\ifonline\else
+   \ifxmLoadPrintstyle
+      \xm@loadOptionalFile{defaultPrintstyle}{\xmDefaultPrintstyle}\xm@inputDefaultTeX
+   \fi
+\fi
 
-
+% The HTML adapter calls this when the body begins, after the author
+% preamble. CSS is read as text by ximera.cfg, never executed as LaTeX.
+\newcommand{\xm@loadDefaultCSS}{%
+   \ifxmLoadCSS
+      \xm@loadOptionalFile{defaultCSS}{\xmDefaultCSS}\xm@copyDefaultCSS
+   \fi
+}
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
 %% 
