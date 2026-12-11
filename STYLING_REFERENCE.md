@@ -4,7 +4,7 @@ Existing mechanisms and proposed direction; not an implemented hook API. Each mo
 | Modules under src/ | Initial review |
 |---|---|
 | options, optionsxourse | Presets, load order; features.dtx proposed |
-| packages, pagesetup | Standard geometry/font/page-style/list integration; titlesec, titletoc, enumitem |
+| packages, pagesetup | Standard geometry/font/page-style/list integration; titleps, titletoc, enumitem |
 | title, sectioning, activity, abstract | Separate role selection and structural processing from rendering; ToC, header marks, counters, references, inclusion |
 | problem, makeCounter | Shared createProblemEnv, problemEnvironmentStart/End, problemNumber; separate increment/retrieval, preserve nested numbering |
 | theorems | amsthm; preserve environment identity, optional title, numbering and HTML |
@@ -49,7 +49,7 @@ Existing xmNestingFrameColor and named palette remain the frame styling interfac
 \xmHtmlOnlyBodyFormat is the zero-argument PDF review formatter, default red!50!black; defined in both backends for shared-preamble customization, called only by the PDF review renderer.
 
 ## Structural title and inclusion hook API (candidate)
-The activity title dispatcher owns counter updates, anchors, ToC writes, author note and historical reset ordering. chapterstyle and sectionstyle select a named PDF processor (and retain the legacy restoration of the public dispatcher if previously replaced); HTML/TikZ role markers remain chapter and section. Book cover remains a separate one-shot processor so othermaketitle keeps its historical meaning. Ordinary LaTeX part and normal heading implementation is not replaced; native titlesec customization remains available. A practice is a distinct scoped inclusion role, but does not acquire a new numbering/reset policy. Existing practice tiles without maketitle do not suddenly acquire a title.
+The activity title dispatcher owns counter updates, anchors, ToC writes, author note and historical reset ordering. chapterstyle and sectionstyle select a named PDF processor (and retain the legacy restoration of the public dispatcher if previously replaced); HTML/TikZ role markers remain chapter and section. Book cover remains a separate one-shot processor so othermaketitle keeps its historical meaning. Ordinary LaTeX part and normal heading implementation is not replaced. Use native LaTeX heading mechanisms; Ximera loads titleps for page styles, not titlesec, to retain heading tagging. A practice is a distinct scoped inclusion role, but does not acquire a new numbering/reset policy. Existing practice tiles without maketitle do not suddenly acquire a title.
 
 | PDF hook | Arguments / default |
 |---|---|
@@ -68,7 +68,7 @@ The activity title dispatcher owns counter updates, anchors, ToC writes, author 
 | `\xmProblemLabelFormat` | 1: untranslated label key; default translates and adds legacy separator |
 | `\xmProblemNumberFormat` | 1: number renderer (read-only w.r.t. problem-depth counters); default typesets argument once; omitting or repeating it must not advance the count |
 
-Use `\renewcommand` for these hooks in PDF styles. The first argument of a numbered heading is a representation token list, not necessarily fully expanded text; keep the metadata/number arguments intact if using default rendering. New hooks are not HTML markup APIs. Book-specific presentation hooks are now defined by ximera before shared preamble and automatic printstyle loading (styling pass); xourse still owns cover processing and inclusion. The internal practice state is not a public visibility feature. The legacy public `\problemNumber` still advances on a direct call, and explicitly overriding it retains the old label path; prefer the new format hook for new styles. Counter primitives and nested reset are shared with HTML, but its existing numbering representation (leading space and depth limit) remains backend-specific. Native headings, parts and ToC layout can continue using LaTeX/titlesec/titletoc; comprehensive styling work is the next phase. No output changes intended; consolidated verification pending.
+Use `\renewcommand` for these hooks in PDF styles. The first argument of a numbered heading is a representation token list, not necessarily fully expanded text; keep the metadata/number arguments intact if using default rendering. New hooks are not HTML markup APIs. Book-specific presentation hooks are now defined by ximera before shared preamble and automatic printstyle loading (styling pass); xourse still owns cover processing and inclusion. The internal practice state is not a public visibility feature. The legacy public `\problemNumber` still advances on a direct call, and explicitly overriding it retains the old label path; prefer the new format hook for new styles. Counter primitives and nested reset are shared with HTML, but its existing numbering representation (leading space and depth limit) remains backend-specific. Native headings, parts and ToC layout can continue using LaTeX/titletoc; comprehensive styling work is the next phase. No output changes intended; consolidated verification pending.
 
 ## Structural API regression checkpoint
 The structural implementation at 1d5c091 passed the complete 27-case comparison against the verified feature baseline, with only the explicitly reviewed two compiler-only sidecar extractions, and exact final baked HTML comparisons for all three fixtures. Earlier book role and ToC focused assertions passed; the corrected problem-hook fixture and subsequent focused rerun results have not been supplied. The structural hooks above are the starting point for comprehensive styling; preserve their documented contracts and default output. No promotion or full course validation yet.
@@ -147,7 +147,7 @@ Book cover, practice path and between-activity hooks now initialize before autom
 Generic resource roles are youtube, desmos, desmosThreeD, geogebra, doenet, googleSheet. Destination is the original PDF fallback URL (Google Sheet excludes gid/range; the specific hook receives them). A course can implement a QR renderer in the generic hook without altering authored commands or HTML player/iframe markup. No QR dependency or course URL policy added. Native FancyVerb scanning, starred variants and optional keys remain intact; do not collect verbatim bodies to style them. HTML code execution remains unchanged.
 
 ### Native controls and intentionally unchanged modules
-- Use standard geometry, font commands, setlength, enumitem/setlist, titlesec/titleformat/titlespacing, titletoc, titleps, fboxrule/fboxsep, qedsymbol and hyperref/hypersetup rather than redundant wrappers for ordinary page layout, part/section headings, lists, proof marker and link/footnote appearance.
+- Use standard geometry, font commands, setlength, enumitem/setlist, native LaTeX heading customization, titletoc, titleps, fboxrule/fboxsep, qedsymbol and hyperref/hypersetup rather than redundant wrappers for ordinary page layout, part/section headings, lists, proof marker and link/footnote appearance.
 - Existing outcome, author, hint, solution, feedback, response, instructor, link-note, alt-text, prompt and foldable title hooks remain independent of visibility.
 - HTML styling remains CSS-driven; existing CSS classes and xmCSS provide the interface. Do not change HTML structure to change appearance.
 - Metadata, localization, presets, loaders, counters, grading semantics, validators, Sage execution, suppression and export are not presentation code. Graded/ungraded remain no-op PDF roles. Answer collection remains deferred.
@@ -170,3 +170,19 @@ Use `xmPrintstyle.sty` for PDF-only styling and `xmCSS.css` for HTML-only stylin
 `\xmDefaultPageLayout` and `\xmDefaultParagraphLayout` are zero-argument initialization hooks, applied once in class initialization before the optional shared preamble and printstyle. Their defaults reproduce the historical Ximera settings: odd/even side margins 62pt, text width 345pt, header height 14pt, paragraph indent 0pt, paragraph skip 5pt. Both backends receive these defaults, as before housekeeping. Authors may predefine the hooks before `\documentclass`; in `xmPreamble.tex`, `xmPrintstyle.sty`, or the ordinary document preamble, use normal `\setlength` assignments or a suitable layout package. A later hook redefinition alone does not rerun initialization. There is no late automatic reset, and no required external printstyle. Existing independent formatting hooks and intentional feature/structural changes remain in effect.
 
 The default PDF `\xmProblemNumberStyle` also preserves the historical label-box spacing: two extra font-relative spaces before the read-only number (three at the first use of a new nesting depth) and one after. The heading itself supplies a single ordinary separator. This reproduces the old counter renderer's incidental glue without advancing any counter during formatting. Redefining this hook to `\xmReadProblemNumber` gives the compact version; custom number styles remain independent of the HTML numbered attribute and appendix records.
+
+### Tagged PDF heading compatibility
+
+Ximera now loads `titleps` directly instead of `titlesec` with the `pagestyles` option. `titleps` retains the page-style API used by the class while leaving native LaTeX heading tagging intact. With the tested TeX Live 2026 tagging setup, `titlesec` produced ordinary paragraph tags instead of H1/H2 even when veraPDF reported PDF/UA-2 conformance. Do not load `titlesec` in a tagged-PDF printstyle; prefer native LaTeX heading mechanisms compatible with the installed tagging implementation. Existing untagged printstyles that rely on `\titleformat` or `\titlespacing` no longer receive those commands implicitly and must migrate or explicitly opt into their own legacy package setup, with compatibility testing. This is an intentional accessibility-driven change in the implicit package contract, not a change to Ximera's authored heading syntax.
+
+
+### Tagged PDF title formatting
+
+The six default activity/chapter/section title and pretitle renderers use
+a locally scoped `\raggedright` declaration, not an unpaired `\flushleft` environment-opening
+command. Keep the terminating paragraph inside the local group. If an
+author chooses a list-based alignment environment, balance its begin/end
+operations. Formatting hooks must not introduce unbalanced tagged
+paragraph hooks. The change addresses title compilation, not semantic
+chapter/section heading levels. Existing visual spacing should be checked
+against representative untagged PDFs.
