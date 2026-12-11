@@ -1,0 +1,42 @@
+\documentclass{ximera}
+\usepackage{ximera-answers}
+\title{Repeated math construction and answer typography}
+\xmCollectAnswerstrue
+\xmShowAnswersfalse
+\makeatletter
+\let\originalLog\log
+\DeclareRobustCommand{\sageLog}{\@ifnextchar_{\originalLog}{\ln}}
+\makeatother
+\ExplSyntaxOn
+\renewcommand{\xmAnswerNormalizeTokens}[1]{
+  \regex_replace_all:nnN { \c{sageLog\s*} (_) } { \c{log}\1 } #1
+  \regex_replace_all:nnN { \c{sageLog\s*} } { \c{ln} } #1
+}
+\ExplSyntaxOff
+\begin{document}
+\begin{abstract}Verify answer replay suppression and string formatting.\end{abstract}
+\maketitle
+\begin{problem}
+Ordinary equal values: $\answer{7}+\answer{7}$.
+Indexed root: $\sqrt[3]{\answer{11}}$.
+Nested root: $\sqrt[3]{\sqrt[5]{\answer{13}}}$.
+Ordinary root: $\sqrt{\answer{17}}$.
+Sage root: $\sqrt[\sage{rootIndex}]{\answer{\sage{radicand}}}$.
+Following Sage: $\answer{\sage{following}}$.
+\begin{align}
+x&=\answer{23}
+\end{align}
+\begin{align*}
+x&=\answer{29}
+\end{align*}
+{\let\log\sageLog
+ $\answer{\log(x)+\frac{\log_{2}(x)}{3}}$.}
+String: $\answer[format=string]{DNE}$.
+Fraction string: $\answer[format=string]{\frac{3}{4}}$.
+Ordinary after string: $\answer{x^2}$.
+\end{problem}
+\makeatletter
+\typeout{REPLAY-SAGE-COUNTER=\theST@inline}
+\makeatother
+\xmPrintAnswerAppendix
+\end{document}

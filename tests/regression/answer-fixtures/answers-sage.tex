@@ -1,0 +1,24 @@
+\documentclass{ximera}
+\usepackage{ximera-answers}
+\title{Sage answer cache}
+\xmCollectAnswerstrue
+\xmShowAnswersfalse
+\begin{document}
+\begin{abstract}Synthetic SageTeX cache fixture; no Sage execution needed.\end{abstract}
+\maketitle
+\begin{problem}
+Hidden: $\answer{\sage{first}}$.
+\xmShowAnswerstrue
+Visible: $\answer{\sage{second}}$.
+\xmShowAnswersfalse
+Next ordinary Sage expression: $\sage{third}$.
+Missing cache: $\answer{\sage{fourth}}$.
+\end{problem}
+\makeatletter
+\typeout{ANSWER-SAGE-COUNTER-BEFORE=\theST@inline}
+\makeatother
+\xmPrintAnswerAppendix
+\makeatletter
+\typeout{ANSWER-SAGE-COUNTER-AFTER=\theST@inline}
+\makeatother
+\end{document}

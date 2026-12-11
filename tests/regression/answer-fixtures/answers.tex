@@ -1,0 +1,49 @@
+\documentclass{ximera}
+\usepackage{ximera-answers}
+\usepackage{multicol}
+\title{Answer collection fixture}
+\xmCollectAnswerstrue
+\xmShowAnswersfalse
+\xmShowHintsfalse
+\xmShowSolutionsfalse
+\xmShowFeedbackfalse
+\xmShowInstructorNotesfalse
+\DeclareRobustCommand{\unsupportedAnswer}{42}
+\xmDeclareCollectableValidator{fixtureValidator}
+\begin{document}
+\begin{abstract}Answer policy, scope, and serialization.\end{abstract}
+\maketitle
+\begin{problem}
+Ordinary: $\answer{37}$.
+{\def\localNumerator{7}\def\localDenominator{12}
+ Local: $\answer{\frac{\localNumerator}{\localDenominator}}$.}
+Given: $\answer[given]{3}$.
+Factor: $\answer[validator=factorCheck]{(x-2)(x+3)}$.
+Derivative: $\answer[validator=sameDerivative]{x^2}$.
+Parity: $\answer[validator=sameParity]{1}$.
+Unknown: $\answer[validator=unregistered]{81}$.
+Excluded: $\answer[collect=false,appendix={99}]{99}$.
+Override: $\answer[validator=sameDerivative,appendix={x^2+C}]{x^2}$.
+Force: $\answer[validator=sameDerivative,collect=true]{x^2}$.
+Unsupported: $\answer{\unsupportedAnswer}$.
+\begin{hint}Hidden auxiliary $\answer{991}$.\end{hint}
+\begin{solution}Hidden auxiliary $\answer{992}$.\end{solution}
+\begin{feedback}Hidden auxiliary $\answer{993}$.\end{feedback}
+\begin{instructorNotes}Hidden auxiliary $\answer{994}$.\end{instructorNotes}
+After auxiliary blocks: $\answer{41}$.
+\begin{question}
+Nested: $\answer{55}$.
+\end{question}
+Parent again: $\answer{63}$.
+\begin{align*}
+ x&=\answer{73}
+\end{align*}
+Registered: $\answer[validator=fixtureValidator]{79}$.
+\end{problem}
+\begin{problem}
+Second problem: $\answer{91}$.
+\end{problem}
+Outside a problem: $\answer{995}$.
+\xmPrintAnswerAppendix
+\typeout{ANSWER-FIXTURE-COMPLETE}
+\end{document}
