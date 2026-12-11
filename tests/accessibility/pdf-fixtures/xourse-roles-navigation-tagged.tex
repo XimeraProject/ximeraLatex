@@ -1,0 +1,63 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass[notoc,nonewpage]{xourse}
+\title{Collection accessibility probe}
+\author{Fixture Collection Author}
+\date{}
+\hypersetup{pdftitle={Collection accessibility probe}}
+% Diagnostic only: use the section tagging sockets around the existing
+% presentation hooks, not native heading commands as the visual renderer.
+% Follow the ordinary article @startsection path, not the distinct
+% multi-line part/chapter title path. Argument 2 (title) is retained
+% for this probe's dispatcher signature; the rendered text is tagged.
+\newcommand{\ProbeTaggedHeading}[3]{%
+  \par
+  \UseTaggingSocket{sec/end}{#1}%
+  \UseTaggingSocket{sec/begin}{{#1}{tag=Sect}}%
+  \UseTaggingSocket{sec/title/init}{#1}%
+  #3\par
+  \UseTaggingSocket{para/restore}%
+}
+\newcommand{\ProbeTaggedRole}[3]{%
+  \def\ProbeRole{#1}\def\ProbeChapter{chapter}%
+  \ifx\ProbeRole\ProbeChapter
+    \ProbeTaggedHeading{1}{#2}{#3}%
+  \else
+    \ProbeTaggedHeading{2}{#2}{#3}%
+  \fi
+}
+\makeatletter
+% Xourse has already captured the ordinary dispatcher and has its own
+% practice dispatcher. Wrap both, preserving the existing formatting calls.
+\let\ProbeOriginalOrdinary\xm@ordinaryRoleTitle
+\let\ProbeOriginalPractice\xm@practiceRoleTitle
+\def\xm@ordinaryRoleTitle#1#2#3#4{%
+  \ProbeTaggedRole{#1}{#3}{\ProbeOriginalOrdinary{#1}{#2}{#3}{#4}}}
+\def\xm@practiceRoleTitle#1#2#3#4{%
+  \ProbeTaggedRole{#1}{#3}{\ProbeOriginalPractice{#1}{#2}{#3}{#4}}}
+% Retain the historical subsection counter/name and styling, but test
+% a semantic heading level of 3. Both probes explicitly use secnumdepth=3
+% to isolate this experiment from the native numbering-depth threshold.
+\def\xm@sectionRoleSection{\@startsection{subsection}{3}{\z@}%
+      {-3.25ex\@plus -1ex \@minus -.2ex}%
+      {1.5ex \@plus .2ex}%
+      {\xmSectionRoleHeadingStyle}}
+\makeatother
+% Identical depth in baseline and tagged diagnostic; not a default change.
+\setcounter{secnumdepth}{3}
+\begin{document}
+\maketitle
+\chapterstyle
+\activity{collection-navigation-chapter}
+\ifnum\value{titlenumber}=1\relax\else
+  \PackageError{a11y-probe}{Chapter counter changed}{}\fi
+\sectionstyle
+\activity{collection-navigation-section}
+\ifnum\value{section}=1\relax\else
+  \PackageError{a11y-probe}{Section counter changed}{}\fi
+\practice{collection-navigation-practice}
+\ifnum\value{section}=2\relax\else
+  \PackageError{a11y-probe}{Practice counter changed}{}\fi
+CollectionEndMarker. Inner reference: \ref{probe-inner}.
+\hyperref[probe-chapter]{Chapter link}; \hyperref[probe-section]{Section link};
+\hyperref[probe-practice]{Practice link}.
+\end{document}

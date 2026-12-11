@@ -1,0 +1,26 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass[notoc,nonewpage]{xourse}
+\title{Collection accessibility probe}
+\author{Fixture Collection Author}
+\date{}
+\hypersetup{pdftitle={Collection accessibility probe}}
+% Baseline: unmodified role processors and native inner-heading mapping.
+% Identical depth in baseline and tagged diagnostic; not a default change.
+\setcounter{secnumdepth}{3}
+\begin{document}
+\maketitle
+\chapterstyle
+\activity{collection-navigation-chapter}
+\ifnum\value{titlenumber}=1\relax\else
+  \PackageError{a11y-probe}{Chapter counter changed}{}\fi
+\sectionstyle
+\activity{collection-navigation-section}
+\ifnum\value{section}=1\relax\else
+  \PackageError{a11y-probe}{Section counter changed}{}\fi
+\practice{collection-navigation-practice}
+\ifnum\value{section}=2\relax\else
+  \PackageError{a11y-probe}{Practice counter changed}{}\fi
+CollectionEndMarker. Inner reference: \ref{probe-inner}.
+\hyperref[probe-chapter]{Chapter link}; \hyperref[probe-section]{Section link};
+\hyperref[probe-practice]{Practice link}.
+\end{document}

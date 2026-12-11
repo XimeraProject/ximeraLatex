@@ -1,0 +1,14 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{article}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Link and footnote probe}}
+\begin{document}
+BeforeLinkMarker. \href{https://example.org/}{ExternalResourceMarker}\footnote{See ExternalResourceMarker at \url{https://example.org/}}. AfterLinkMarker.
+This paragraph has an ordinary note\footnote{OrdinaryNoteMarker.}
+and AfterNoteMarker.
+
+Follow the \hyperref[probe-target]{InternalTargetMarker}.
+
+\section{Target heading}\label{probe-target}
+TargetBodyMarker.
+\end{document}

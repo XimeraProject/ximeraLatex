@@ -1,0 +1,23 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{article}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Collection accessibility probe}}
+\begin{document}
+% Native starred-heading control: split the explicit number and title
+% within one paragraph using the same line-break command as Xourse.
+\begingroup
+\section*{1\newline{}Collection Chapter}
+ChapterBodyMarker.\par
+\endgroup
+\begingroup
+\subsection*{1.1\newline{}Collection Section}
+SectionBodyMarker.\par
+\subsubsection*{Inner Topic}
+InnerBodyMarker.\par
+\endgroup
+\begingroup
+\subsection*{1.2\newline{}Collection Practice}
+PracticeBodyMarker.\par
+\endgroup
+CollectionEndMarker.
+\end{document}

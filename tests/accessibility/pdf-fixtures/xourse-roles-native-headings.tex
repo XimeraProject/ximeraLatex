@@ -1,0 +1,32 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass[notoc,nonewpage]{xourse}
+\title{Collection accessibility probe}
+\author{Fixture Collection Author}
+\date{}
+\hypersetup{pdftitle={Collection accessibility probe}}
+% Mechanism diagnostic only. Use saved native heading commands for
+% role titles; do not claim that this preserves custom renderer appearance.
+\let\ProbeNativeSection\section
+\let\ProbeNativeSubsection\subsection
+\let\ProbeNativeSubsubsection\subsubsection
+\renewcommand{\xmChapterTitleFormat}[2]{\ProbeNativeSection*{#1\quad #2}}
+\renewcommand{\xmSectionTitleFormat}[2]{\ProbeNativeSubsection*{#1\quad #2}}
+\makeatletter
+% Remap internal heading to the native third level for this probe.
+\let\xm@sectionRoleSection\ProbeNativeSubsubsection
+\makeatother
+\begin{document}
+\maketitle
+\chapterstyle
+\activity{collection-chapter}
+\ifnum\value{titlenumber}=1\relax\else
+  \PackageError{a11y-probe}{Chapter counter changed}{}\fi
+\sectionstyle
+\activity{collection-section}
+\ifnum\value{section}=1\relax\else
+  \PackageError{a11y-probe}{Section counter changed}{}\fi
+\practice{collection-practice}
+\ifnum\value{section}=2\relax\else
+  \PackageError{a11y-probe}{Practice counter changed}{}\fi
+CollectionEndMarker.
+\end{document}

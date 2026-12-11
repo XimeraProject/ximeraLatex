@@ -1,0 +1,32 @@
+\documentclass{ximera}
+\title{Online accessibility probe}
+\author{Accessibility fixture}
+\begin{document}
+\begin{abstract}Online semantic test fixture.\end{abstract}
+\maketitle
+\section{First topic}
+\mbox{BeforeOnlineMarker}.
+\link[ResourceMarker]{https://example.org/}.
+\begin{enumerate}
+\item First list item.
+\item Second list item.
+\end{enumerate}
+\begin{image}
+\begin{tikzpicture}
+\draw (0,0)--(1,1);
+\end{tikzpicture}
+\alt{LegacyDescriptionMarker}
+\end{image}
+\begin{image}
+\begin{tikzpicture}
+\draw (0,1)--(1,0);
+\end{tikzpicture}
+\xmalt{ModernDescriptionMarker}
+\end{image}
+\begin{foldable}[initial=closed,title={ExplanationMarker}]
+DisclosureBodyMarker.
+\end{foldable}
+A note\footnote{\mbox{FootnoteBodyMarker}.}.
+\subsection{Second topic}
+\mbox{AfterOnlineMarker}.
+\end{document}

@@ -1,0 +1,14 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{ximera}
+\listfiles
+\usepackage{lua-unicode-math}
+\let\defaultAnswerFormat\answerFormatPlain
+\newcommand{\ProbeAnswer}[1]{\answer[given=false]{#1}}
+\hypersetup{pdftitle={Hidden answer isolation probe}}
+\begin{document}
+BeforeAnswerMarker. Complete the expression:
+\[
+\ProbeAnswer{\frac{x^2+1}{x-1}+\text{ZebraQuillCode}}
+\]
+AfterAnswerMarker.
+\end{document}

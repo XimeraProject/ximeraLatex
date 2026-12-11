@@ -1,0 +1,26 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\usepackage{hyperref}
+\title{Accessible PDF control}
+\author{Regression Fixture}
+\begin{document}
+\maketitle
+\section{Control heading}\label{sec:control}
+This paragraph tests ordinary text and a reference to
+\hyperref[sec:control]{the first heading}.
+\subsection{Lists}
+\begin{enumerate}
+\item First item with $x^2 + 1$.
+\item Second item with nested content:
+  \begin{itemize}
+  \item Nested item.
+  \end{itemize}
+\end{enumerate}
+\section{Mathematics and footnotes}
+For real $x$, we have $x^2 \geq 0$.\footnote{A tagged control footnote.}
+\[
+  (a+b)^2 = a^2 + 2ab + b^2.
+\]
+\end{document}

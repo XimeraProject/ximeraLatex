@@ -1,0 +1,16 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{article}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Table accessibility probe}}
+\begin{document}
+BeforeTableMarker. The following table gives two values.
+
+\tagpdfsetup{table/header-rows={1}}
+\begin{tabular}{ll}
+Input & Output \\
+Alpha & One \\
+Beta & Two
+\end{tabular}
+
+AfterTableMarker.
+\end{document}
