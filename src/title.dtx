@@ -32,13 +32,13 @@
 %<classXimera>% Style hook for printed practice file path.
 \def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 %% Title renderers accept metadata and a number, not counter/ToC operations.
-\newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}% Style hook for activity pretitle.
-\newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}% Style hook for activity title.
+\newcommand{\xmActivityPretitleFormat}[1]{{\raggedright\large\bfseries #1\par\vspace{-1em}}}% Style hook for activity pretitle.
+\newcommand{\xmActivityTitleFormat}[3]{{\raggedright\LARGE\bfseries {#1}{#2}#3 \par }}% Style hook for activity title.
 
-\newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for chapter pretitle.
-\newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}% Style hook for chapter title.
-\newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for section pretitle.
-\newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}% Style hook for section title.
+\newcommand{\xmChapterPretitleFormat}[1]{{\raggedright\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for chapter pretitle.
+\newcommand{\xmChapterTitleFormat}[2]{{\raggedright\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}% Style hook for chapter title.
+\newcommand{\xmSectionPretitleFormat}[1]{{\raggedright\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for section pretitle.
+\newcommand{\xmSectionTitleFormat}[2]{{\raggedright\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}% Style hook for section title.
 \newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit{#1}}% Style hook for printed title abstract.
 \newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}% Style hook for spacing after the title abstract.
 \newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}% Style hook for activity table-of-contents entry.
