@@ -51,6 +51,12 @@ For developers, we suggest the following workflow:
 Once your changes have been accepted via a pull-request, Ximera developers will update the branch `master` from the branch `development`. 
 
 
+## Regression testing and development resources
+
+The [`regression-testing` branch](https://github.com/XimeraProject/ximeraLatex/tree/regression-testing) is the dedicated home for functional and accessibility regression tests, fixtures, comparison tools, and development/testing documentation. See its [testing index](https://github.com/XimeraProject/ximeraLatex/blob/regression-testing/tests/README.md), [functional regression guide](https://github.com/XimeraProject/ximeraLatex/blob/regression-testing/tests/regression/README.md), and [accessibility report](https://github.com/XimeraProject/ximeraLatex/blob/regression-testing/tests/accessibility/ACCESSIBILITY_REPORT.md).
+
+The test branch is maintained separately from production code. Select the appropriate test profile and source revision according to the testing guide. During migration to independent source-checkout testing, the original test snapshots remain available in Git history. Author-facing [feature](FEATURE_REFERENCE.md) and [styling](STYLING_REFERENCE.md) references remain here.
+
 # A Non-Official Changelog
 * 5/2025: Merge the 'luaxake' branch into master. This obsoleted the older 'xake' program (written in GO), and was already used for quite some time by the dockerimages v2.6.x.
 
