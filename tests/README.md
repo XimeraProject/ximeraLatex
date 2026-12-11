@@ -12,7 +12,7 @@ this branch back into production to obtain test tools.
 | --- | --- | --- |
 | Upstream master | 00b95fca399b23ee64fb577b12ded70bf540930c | All 129 accessibility files, 60 functional-regression files and existing development references |
 | Upstream Comprehensive-Integration | 6fe102b48d36f3a63808d0fdb9548ff737273472 | 67 functional-regression files (seven additional files, four revised files), integration testing guide and nine feature PR guides |
-| XronosUF/ximeraLatexDev deferred development | 5879f1e24ebae175d6e9d36ddc552bee2429bd5a | Optional answer-collection regression script and nine authored/cache fixtures |
+| XronosUF/ximeraLatexDev deferred development | 5879f1e24ebae175d6e9d36ddc552bee2429bd5a | Optional answer-collection regression script and ten authored/cache fixtures |
 
 The canonical functional suite is the complete Comprehensive-Integration version.
 The four differing master files are preserved byte-for-byte under
