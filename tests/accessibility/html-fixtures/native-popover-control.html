@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Native browser accessibility control</title></head>
+<body>
+<h1>Native browser control</h1>
+<p>BeforeOnlineMarker.</p>
+<div role="img" aria-labelledby="legacy-label"><span id="legacy-label" hidden>LegacyDescriptionMarker</span></div>
+<div role="img" aria-labelledby="modern-label"></div>
+<span id="modern-label" hidden>ModernDescriptionMarker</span>
+<details><summary>Show Alt Text</summary><p>ModernDescriptionMarker</p></details>
+<div role="img" aria-labelledby="missing-label"></div>
+<details><summary>ExplanationMarker</summary><p>DisclosureBodyMarker.</p></details>
+<button type="button" aria-label="Footnote 1" popovertarget="note">1</button>
+<span id="note" popover="auto">FootnoteBodyMarker.</span>
+<p>AfterOnlineMarker.</p>
+</body></html>

@@ -1,0 +1,27 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{article}
+\usepackage{unicode-math}
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\title{Standard amsthm tagging control}
+\author{Regression Fixture}
+\begin{document}
+\maketitle
+\section{Native amsthm structures}
+\begin{definition}[Positive number]
+DefinitionBodyMarker. A real number $x$ is positive if $x>0$.
+\end{definition}
+\begin{example}
+ExampleBodyMarker. The number $2$ is positive.
+\end{example}
+\begin{theorem}
+TheoremBodyMarker. If $x>0$, then $x^2>0$.
+\end{theorem}
+\begin{proof}
+ProofBodyMarker. The product of two positive numbers is positive.
+\end{proof}
+TheoremEndMarker.
+\end{document}

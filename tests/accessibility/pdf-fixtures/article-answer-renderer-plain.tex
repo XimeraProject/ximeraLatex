@@ -1,0 +1,19 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{article}
+\listfiles
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{lua-unicode-math}
+\newcommand{\ProbeAnswer}[1]{\ensuremath{#1}}
+\hypersetup{pdftitle={Visible answer renderer probe}}
+\begin{document}
+SuperscriptMarker. $\ProbeAnswer{x^2}$.
+
+FractionMarker. $\ProbeAnswer{\frac{x+1}{x-1}}$.
+
+RadicalMarker.
+\[
+\ProbeAnswer{\sqrt[3]{x}}
+\]
+FinalRendererMarker.
+\end{document}

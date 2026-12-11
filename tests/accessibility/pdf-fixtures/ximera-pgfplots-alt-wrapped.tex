@@ -1,0 +1,19 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{ximera}
+\listfiles
+\pgfplotsset{compat=1.18}
+\hypersetup{pdftitle={Generated graphic accessibility probe}}
+\begin{document}
+BeforeDrawingMarker. A graphic follows.
+
+\begin{image}[3in]
+\begin{tikzpicture}[alt={The graph of y equals x squared is an upward-opening parabola with vertex at the origin.}]
+\begin{axis}[width=6cm,height=4cm,axis lines=middle,
+    xlabel={$x$},ylabel={$y$},xmin=-2.2,xmax=2.2,ymin=-0.2,ymax=4.5]
+\addplot[blue,thick,domain=-2:2,samples=21]{x^2};
+\end{axis}
+\end{tikzpicture}
+\end{image}
+
+AfterDrawingMarker.
+\end{document}

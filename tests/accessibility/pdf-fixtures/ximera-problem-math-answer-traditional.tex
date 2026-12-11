@@ -1,0 +1,25 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass{ximera}
+\listfiles
+\newcommand{\ProbeAnswer}[1]{\answer{#1}}
+\hypersetup{pdftitle={Nested problem mathematical answer probe}}
+\begin{document}
+\begin{problem}
+OuterMathMarker. Superscript: $\ProbeAnswer{x^2}$.
+
+Fraction: $\ProbeAnswer{\frac{x+1}{x-1}}$.
+
+\begin{question}
+InnerMathMarker. Square root: $\ProbeAnswer{\sqrt{x+1}}$.
+
+Indexed root: $\ProbeAnswer{\sqrt[3]{x}}$.
+
+Subscript: $\ProbeAnswer{a_n}$.
+\end{question}
+\end{problem}
+
+FinalMathMarker. Display mathematics:
+\[
+\ProbeAnswer{\int_0^1 x^2\,dx}
+\]
+\end{document}

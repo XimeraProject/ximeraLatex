@@ -1,0 +1,23 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass[notoc,nonewpage]{xourse}
+\title{Collection accessibility probe}
+\author{Fixture Collection Author}
+\date{}
+\hypersetup{pdftitle={Collection accessibility probe}}
+% Diagnostic only: isolate role semantics from the known A01 title defect.
+% These are fixture-local overrides, not changes to the class or headings.
+\renewcommand{\xmActivityPretitleFormat}[1]{{\raggedright\large\bfseries #1\par\vspace{-1em}}}
+\renewcommand{\xmActivityTitleFormat}[3]{{\raggedright\LARGE\bfseries {#1}{#2}#3\par}}
+\renewcommand{\xmChapterPretitleFormat}[1]{{\raggedright\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
+\renewcommand{\xmChapterTitleFormat}[2]{{\raggedright\LARGE\sffamily\bfseries#1\hspace{1em}#2\par}}
+\renewcommand{\xmSectionPretitleFormat}[1]{{\raggedright\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
+\renewcommand{\xmSectionTitleFormat}[2]{{\raggedright\Large\sffamily\bfseries#1\hspace{1em}#2\par}}
+\begin{document}
+\maketitle
+\chapterstyle
+\activity{collection-chapter}
+\sectionstyle
+\activity{collection-section}
+\practice{collection-practice}
+CollectionEndMarker.
+\end{document}

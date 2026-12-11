@@ -1,0 +1,60 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
+\documentclass[notoc,nonewpage]{xourse}
+\title{Collection accessibility probe}
+\author{Fixture Collection Author}
+\date{}
+\hypersetup{pdftitle={Collection accessibility probe}}
+% Diagnostic only: use the section tagging sockets around the existing
+% presentation hooks, not native heading commands as the visual renderer.
+% Follow the ordinary article @startsection path, not the distinct
+% multi-line part/chapter title path. Argument 2 (title) is retained
+% for this probe's dispatcher signature; the rendered text is tagged.
+\newcommand{\ProbeTaggedHeading}[3]{%
+  \par
+  \UseTaggingSocket{sec/end}{#1}%
+  \UseTaggingSocket{sec/begin}{{#1}{tag=Sect}}%
+  \UseTaggingSocket{sec/title/init}{#1}%
+  #3\par
+  \UseTaggingSocket{para/restore}%
+}
+\newcommand{\ProbeTaggedRole}[3]{%
+  \def\ProbeRole{#1}\def\ProbeChapter{chapter}%
+  \ifx\ProbeRole\ProbeChapter
+    \ProbeTaggedHeading{1}{#2}{#3}%
+  \else
+    \ProbeTaggedHeading{2}{#2}{#3}%
+  \fi
+}
+\makeatletter
+% Xourse has already captured the ordinary dispatcher and has its own
+% practice dispatcher. Wrap both, preserving the existing formatting calls.
+\let\ProbeOriginalOrdinary\xm@ordinaryRoleTitle
+\let\ProbeOriginalPractice\xm@practiceRoleTitle
+\def\xm@ordinaryRoleTitle#1#2#3#4{%
+  \ProbeTaggedRole{#1}{#3}{\ProbeOriginalOrdinary{#1}{#2}{#3}{#4}}}
+\def\xm@practiceRoleTitle#1#2#3#4{%
+  \ProbeTaggedRole{#1}{#3}{\ProbeOriginalPractice{#1}{#2}{#3}{#4}}}
+% Isolate the native level mapping with the already verified mechanism.
+% The final counter/label implementation for nested headings is separate.
+\let\xm@sectionRoleSection\subsubsection
+\makeatother
+% Matched diagnostic: use an explicit in-paragraph line break rather than
+% the alignment-dependent \\ command. Keep the failed multiline probe.
+\renewcommand{\xmChapterTitleFormat}[2]{{\centering\Large\itshape #1\newline{}#2\par}}
+\renewcommand{\xmSectionTitleFormat}[2]{{\raggedleft\large\bfseries #1\newline{}#2\par}}
+\renewcommand{\xmPracticeTitleFormat}[4]{{\raggedright\normalfont\large #2\newline{}#3\par}}
+\begin{document}
+\maketitle
+\chapterstyle
+\activity{collection-pretitle-chapter}
+\ifnum\value{titlenumber}=1\relax\else
+  \PackageError{a11y-probe}{Chapter counter changed}{}\fi
+\sectionstyle
+\activity{collection-pretitle-section}
+\ifnum\value{section}=1\relax\else
+  \PackageError{a11y-probe}{Section counter changed}{}\fi
+\practice{collection-pretitle-practice}
+\ifnum\value{section}=2\relax\else
+  \PackageError{a11y-probe}{Practice counter changed}{}\fi
+CollectionEndMarker.
+\end{document}

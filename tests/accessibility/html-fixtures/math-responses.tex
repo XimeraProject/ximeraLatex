@@ -1,0 +1,40 @@
+\documentclass{ximera}
+\title{Mathematics and response accessibility probe}
+\begin{document}
+\begin{abstract}Compiler/runtime boundary fixture.\end{abstract}
+\maketitle
+\mbox{BeforeMathMarker}.
+Inline mathematics: $\frac{x^2}{3}+\sqrt[3]{y}$.
+\[
+  \sum_{k=1}^{4} k = 10.
+\]
+\begin{problem}
+\mbox{AnswerPromptMarker}. $x+2=5$, so $x=\answer{3}$.
+\end{problem}
+\begin{problem}
+\mbox{ChoicePromptMarker}.
+\begin{multipleChoice}
+\choice{SingleWrongMarker}
+\choice[correct]{SingleCorrectMarker}
+\end{multipleChoice}
+\end{problem}
+\begin{problem}
+\mbox{SelectPromptMarker}.
+\begin{selectAll}
+\choice[correct]{MultiFirstMarker}
+\choice{MultiWrongMarker}
+\choice[correct]{MultiLastMarker}
+\end{selectAll}
+\end{problem}
+\begin{problem}
+\mbox{WordPromptMarker}. The slope is
+\wordChoice{\choice[correct]{WordCorrectMarker}\choice{WordWrongMarker}}.
+\end{problem}
+\begin{problem}
+\mbox{FreePromptMarker}.
+\begin{freeResponse}
+FreeBodyMarker.
+\end{freeResponse}
+\end{problem}
+\mbox{AfterMathMarker}.
+\end{document}
