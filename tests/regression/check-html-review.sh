@@ -19,19 +19,19 @@ cat > body.tex <<'TEX'
 \begin{document}
 \begin{abstract}Review fixture abstract.\end{abstract}
 \maketitle
-BeforeReviewMarker.
-{\begin{hallmosEnv}[ignored]HallmosFirstMarker.\end{hallmosEnv}}
-\hallmos{HallmosSecondMarker.}
-\begin{hallmosEnv}HallmosThirdMarker.\end{hallmosEnv}
-\begin{validator}ValidatorFirstMarker. $1=\answer{1}$.\end{validator}
+\mbox{BeforeReviewMarker}.
+{\begin{hallmosEnv}[ignored]\mbox{HallmosFirstMarker}.\end{hallmosEnv}}
+\hallmos{\mbox{HallmosSecondMarker}.}
+\begin{hallmosEnv}\mbox{HallmosThirdMarker}.\end{hallmosEnv}
+\begin{validator}\mbox{ValidatorFirstMarker}. $1=\answer{1}$.\end{validator}
 \begin{validator}[\PackageError{fixture}{GroupCodeMustNotExecute}{}]
-ValidatorSecondMarker. $2=\answer[validator=fixtureCheck]{2}$.
+\mbox{ValidatorSecondMarker}. $2=\answer[validator=fixtureCheck]{2}$.
 \end{validator}
-First note\footnote{FootnoteFirstMarker with $x^2$ and \href{https://example.com}{LinkMarker}.}.
+First note\footnote{\mbox{FootnoteFirstMarker} with $x^2$ and \href{https://example.com}{\mbox{LinkMarker}}.}.
 {\xmUsePopoverFootnotesfalse
-Second note\footnote{FootnoteSecondMarker.}.}
-Third note\footnote{FootnoteThirdMarker.}.
-AfterReviewMarker.
+Second note\footnote{\mbox{FootnoteSecondMarker}.}.}
+Third note\footnote{\mbox{FootnoteThirdMarker}.}.
+\mbox{AfterReviewMarker}.
 \end{document}
 TEX
 cat > none.tex <<'TEX'
@@ -167,7 +167,7 @@ for mode in ("inline", "popover", "none"):
             continue
         # MathJax may retain authored answer commands as TeX rather than
         # materializing answer spans during TeX4ht compilation.
-        answer_commands = re.findall(r"\\answer(?:\[[^\]]*\])?\s*\{[12]\}", data)
+        answer_commands = re.findall(r"\\answer\s*(?:\[[^\]]*\])?\s*\{[12]\}", data)
         assert p.answers == 2 or len(answer_commands) == 2, (path, p.answers, answer_commands)
         if len(answer_commands) == 2:
             assert any("validator=fixtureCheck" in cmd for cmd in answer_commands), (path, answer_commands)

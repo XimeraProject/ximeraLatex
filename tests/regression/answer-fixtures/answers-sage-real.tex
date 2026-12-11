@@ -1,0 +1,22 @@
+\documentclass{ximera}
+\usepackage{ximera-answers}
+\title{Instantiated Sage answer}
+\xmCollectAnswerstrue
+\xmShowAnswersfalse
+\begin{document}
+\begin{abstract}Real SageTeX execution fixture.\end{abstract}
+\maketitle
+\begin{sagesilent}
+from sage.all import *
+set_random_seed(2468)
+n = randint(10, 90)
+\end{sagesilent}
+\begin{problem}
+Compute $\sage{n}+1=\answer{\sage{n+1}}$.
+Check the subsequent Sage value: $\sage{n+2}$.
+\end{problem}
+\xmPrintAnswerAppendix
+\makeatletter
+\typeout{ANSWER-SAGE-REAL-COUNTER=\theST@inline}
+\makeatother
+\end{document}

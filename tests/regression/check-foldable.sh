@@ -8,6 +8,7 @@ cd "$out"
 cp "$root/tests/regression/feature-fixtures/foldable.tex" .
 pdflatex -halt-on-error -interaction=nonstopmode foldable.tex > pdf.txt 2>&1 || { tail -n 80 pdf.txt; exit 1; }
 grep -q FOLDABLE-FIXTURE-PASS pdf.txt
+grep -q 'Deprecated expandable environment' pdf.txt
 make4ht -l -c ximera -f html5+dvisvgm_hashes -s foldable.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1 || { tail -n 80 html.txt; exit 1; }
 grep -q FOLDABLE-FIXTURE-PASS foldable.log
 python3 - <<'PY'
@@ -45,13 +46,13 @@ class Probe(HTMLParser):
             self.stack.pop()
 p = Probe()
 p.feed(Path("foldable.html").read_text())
-assert p.states == [True,False,True,True,True,False,True,True], p.states
-assert len(set(p.ids)) == 8 and not p.stack, p.ids
-assert [" ".join(t.split()) for t in p.titles] == ["An alternative explanation"]*4 + ["Examples, a=b"] + ["Additional content"]*3, p.titles
-assert p.classes == [["xm-disclosure-content"]]*8, p.classes
+assert p.states == [True,False,True,True,True,False,True,True,True,True,True,True,True], p.states
+assert len(set(p.ids)) == 13 and not p.stack, p.ids
+assert [" ".join(t.split()) for t in p.titles] == ["An alternative explanation"]*4 + ["Examples, a=b"] + ["Additional content"]*3 + ["Additional content","Legacy title, a=b","Nested legacy title","Additional content","Additional content"], p.titles
+assert p.classes == [["xm-disclosure-content"]]*13, p.classes
 cmd = ["pdftotext","foldable.pdf","-"] if shutil.which("pdftotext") else ["mutool","draw","-F","txt","-o","-","foldable.pdf"]
 pdf = "".join(subprocess.check_output(cmd,text=True).split())
-for marker in ("BodyOne","BodyTwo","BodyNested","OuterBody","BodyThree","BodyFour","BodyFive","BodySix","BodySeven"):
+for marker in ("BodyOne","BodyTwo","BodyNested","OuterBody","BodyThree","BodyFour","BodyFive","BodySix","BodySeven","LegacyEmptyBody","LegacyTitleBody","LegacyNestedBody","LegacyClassOnlyBody","LegacyNoArgumentBody"):
     assert marker in pdf, marker
 print("PASS: independent state, titles, classes, nesting, IDs and all PDF bodies")
 PY
