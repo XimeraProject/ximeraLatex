@@ -20,6 +20,9 @@
 | [A08](#a08--table-header-authoring) | Missing table header designation (PDF) | Authoring requirement / negative control | No | Explicit header-row mitigation |
 | [A09](#a09--collection-heading-semantics) | Chapter/section/practice titles not semantic headings (PDF) | Original Ximera role rendering | No; inherited source mechanism, later execution confirms | Deferred |
 | [A10](#a10--online-image-semantics) | Modern image missing name; disclosure nested in image role (HTML) | Original Ximera adapter | No; inherited | Deferred |
+| [O01](#o01o03--additional-online-audit-observations) | Small disclosure targets (HTML) | Initial unstyled browser layout / CSS-dependent | Not established; native controls reproduce | Deployment review |
+| [O02](#o01o03--additional-online-audit-observations) | Missing landmarks/H1 (HTML) | Page-shell integration; deployed ownership unverified | Not established | Deployment review |
+| [O03](#o01o03--additional-online-audit-observations) | Contrast could not be evaluated (HTML) | Incomplete axe inspection | Not a confirmed defect | Deployment review |
 
 No refactor-specific corrective patch is indicated by the observed results. A05 and deployment-dependent HTML observations remain qualified rather than being labeled conclusively inherited. A01/A02 were verified on the integration-based candidate, not adopted into the current implementation; a separate pending fixes PR is intended for maintainer review.
 
@@ -154,13 +157,13 @@ The intentionally minimal fixture initially lacked required title metadata. Addi
 
 With traditional AMS mathematics, both article and Ximera indexed cube roots exhibit ten direct MathML roots instead of one mroot with radicand/index. Both unicode-math and lua-unicode-math (separately) restore correct topology in matched native and Ximera radical probes, and the nested problem/plain/visible answer probes. Do not load both together or impose a default package/font migration based on these small tests. Font fidelity, full Sage and course behavior, and actual AT speech need separate assessment.
 
-### A06 — Boxed and decorated MathML
-
-Even with lua-unicode-math, native boxed math (fbox plus ensuremath) has two direct MathML roots per tested formula; decorated given-answer math has six, reproduced in Ximera. Plain rendering passes. These are native-stack reproductions, not proof of the precise upstream implementation cause. No verified A06 workaround or class fix. The ten persistent failing identities are article-mathml, article-radicals-traditional, article-answer-renderer-boxed, article-answer-renderer-given, ximera-mathml, ximera-radicals-traditional, ximera-problem-math-plain-traditional, ximera-problem-math-answer-traditional, ximera-answer-renderer-boxed and ximera-answer-renderer-given.
-
 ### A05 — Structural inspection warnings
 
 Poppler emits MathML StructElem and ListNumbering wrong-type warnings on some conforming PDFs. qpdf confirms real namespaced MathML and marked-content references in tested article and theorem cases; do not suppress or attribute the warnings without further diagnosis. Ordered theorem topology matched the tested default/styled pairs; this is not complete glyph or ParentTree verification.
+
+### A06 — Boxed and decorated MathML
+
+Even with lua-unicode-math, native boxed math (fbox plus ensuremath) has two direct MathML roots per tested formula; decorated given-answer math has six, reproduced in Ximera. Plain rendering passes. These are native-stack reproductions, not proof of the precise upstream implementation cause. No verified A06 workaround or class fix. The ten persistent failing identities are article-mathml, article-radicals-traditional, article-answer-renderer-boxed, article-answer-renderer-given, ximera-mathml, ximera-radicals-traditional, ximera-problem-math-plain-traditional, ximera-problem-math-answer-traditional, ximera-answer-renderer-boxed and ximera-answer-renderer-given.
 
 ### A07 — Figure alternative text
 
@@ -179,6 +182,10 @@ Grouped native starred headings and limited experimental tagging socket wrappers
 ### A10 — Online image semantics
 
 The adapter emits a div with role=img and aria-labelledby=image-alt-N. Legacy alt emits the referenced hidden description. Modern xmalt emits a details/summary disclosure without that label ID. The modern wrapper therefore references a missing element and has an empty computed image name. The wrapper also contains the focusable disclosure, which axe flags as nested-interactive. Both findings concern the same adapter and should be addressed together. Test a design with a real image name and a disclosure outside the semantic image, ensuring unique IDs, support for both authored description commands, and no duplicate or misleading announcements. Do not assume a successful keyboard test resolves semantic nesting. No production fix is proposed in this PR.
+
+### O01–O03 — Additional online audit observations
+
+These are observations, not three additional confirmed product defects. O01 is the target-size/spacing issue in the initial, offline layout; matching native controls reproduce insufficient summary sizes. O02 concerns page-level landmarks, H1 and content region rules; the final server shell was not assessed. O03 is the incomplete color-contrast inspection because the background could not be determined due to overlap, not a measured contrast failure. All require deployed-page context before assigning responsibility or proposing a patch. See the rule details in §5.
 
 ## 5. Historical HTML and browser evidence
 
