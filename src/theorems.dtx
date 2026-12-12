@@ -19,6 +19,41 @@
 \newcommand{\xmAfterTheoremStyle}[1]{}% Style hook for after theorem-like environments (including definitions) layout.
 %<classXimera>% Retain the historical definition-style spacing and punctuation; the
 %<classXimera>% individual heading/body hooks control the content and typeface.
+%% Use the native theorem template registry if it is active.  In particular,
+%% tagging can replace amsthm's private macros even though amsthm is loaded.
+\newif\ifxm@nativeTheoremTemplates
+\ifdefined\IfInstanceExistsTF
+   \IfInstanceExistsTF{thmstyle}{definition}{\xm@nativeTheoremTemplatestrue}{}
+\fi
+\ifxm@nativeTheoremTemplates
+   \ifonline\else
+      \DeclareInstanceCopy{thmstyle}{xmdefinition}{definition}
+      %% The block implementation supplies its actual counter to the heading.
+      %% The counter token list is the only private modern integration point.
+      \ExplSyntaxOn
+      \cs_new:Npn \xmNativeTheoremCounter { \l__block_counter_tl }
+      \ExplSyntaxOff
+      \EditInstance{thmstyle}{xmdefinition}{
+         caption-decls={\normalfont\bfseries},
+         number-format={\xmTheoremNumberStyle{\@currenvir}{#1}{\xmNativeTheoremCounter}},
+         note-format={\xmTheoremTitleStyle{\@currenvir}{#1}},
+         body-decls={}
+      }
+      %% Keep the native optional-argument parser and tagging machinery.
+      %% final-code runs after native setup, not in its deferred paragraph code.
+      \newcommand{\xm@connectNativeTheorem}[1]{%
+         \AddToHook{env/#1/begin}{\xmBeforeTheoremStyle{#1}}%
+         \EditInstance{blockenv}{#1}{final-code={\xmTheoremBodyBegin{#1}\ignorespaces}}%
+         \AddToHook{env/#1/end}{\xmTheoremBodyEnd{#1}}%
+         %% The after hook must remain inside the environment group.
+         \expandafter\NewCommandCopy\csname xm@native@end@#1\expandafter\endcsname
+            \csname end#1\endcsname
+         \expandafter\protected\expandafter\def\csname end#1\endcsname{%
+            \csname xm@native@end@#1\endcsname
+            \xmAfterTheoremStyle{#1}}%
+      }
+   \fi
+\else
 \def\th@xmdefinition{%
    \normalfont
    \thm@headfont{\bfseries}%
@@ -79,6 +114,8 @@
    }
 \fi
 
+\fi
+
 \ifonline
    \theoremstyle{definition}%
 \else
@@ -137,6 +174,13 @@
 \newtheorem{template}{\GetTranslation{Template}}
 
 \newtheorem{warning}{\GetTranslation{Warning}}
+
+\ifxm@nativeTheoremTemplates
+   \ifonline\else
+      \@for\xm@role:=theorem,algorithm,axiom,claim,conclusion,condition,conjecture,corollary,criterion,definition,example,explanation,fact,lemma,formula,idea,notation,model,observation,proposition,paradox,procedure,remark,summary,template,warning\do{%
+         \expandafter\xm@connectNativeTheorem\expandafter{\xm@role}}%
+   \fi
+\fi
 %</classXimera>
 %    \end{macrocode}
 %    \begin{macrocode}
