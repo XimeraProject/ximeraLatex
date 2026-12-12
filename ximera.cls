@@ -358,7 +358,7 @@
 % receive the corresponding number or optional title.
 \newcommand{\xmBeforeTheoremStyle}[1]{}% Style hook for before theorem-like environments (including definitions) layout.
 % Style hook for theorem-like heading numbers (role, native number, counter name).
-\newcommand{\xmTheoremNumberStyle}[3]{\@upn{#2}}% role, native number, counter name
+\newcommand{\xmTheoremNumberStyle}[3]{\textup{#2}}% role, native number, counter name
 \newcommand{\xmTheoremTitleStyle}[2]{{\fontseries\mddefault\upshape(#2)}}% Style hook for optional theorem-like titles.
 \newcommand{\xmTheoremBodyBegin}[1]{\normalfont}% Style hook for at the start of theorem-like environments (including definitions) body content.
 \newcommand{\xmTheoremBodyEnd}[1]{}% Style hook for at the end of theorem-like environments (including definitions) body content.
@@ -392,7 +392,7 @@
          \EditInstance{blockenv}{#1}{final-code={\xmTheoremBodyBegin{#1}\ignorespaces}}%
          \AddToHook{env/#1/end}{\xmTheoremBodyEnd{#1}}%
          %% The after hook must remain inside the environment group.
-         \expandafter\NewCommandCopy\csname xm@native@end@#1\expandafter\endcsname
+         \expandafter\let\csname xm@native@end@#1\expandafter\endcsname
             \csname end#1\endcsname
          \expandafter\protected\expandafter\def\csname end#1\endcsname{%
             \csname xm@native@end@#1\endcsname
