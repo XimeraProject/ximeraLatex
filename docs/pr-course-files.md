@@ -1,3 +1,0 @@
-# Optional course files and automatic CSS
-
-Requires core housekeeping (PR 5), including standalone asset removal. Share lookup and logging for xmPreamble.tex, xmPrintstyle.sty and xmCSS.css. Preserve preamble-before-printstyle ordering and class initialization timing; add independent xmLoadCSS and nodefaultcss. Read CSS literally at body start outside the MathJax preamble; preserve existing .xmcss handling. No new shared online styling API. Run check-generated.sh, check-default-files.sh and check-course-css-bake.sh. The existing integrated check-cfg-bake.sh additionally asserts the later YouTube API contract and remains untouched until PR 14 is adopted.

@@ -1,5 +1,0 @@
-# HaLLMos embedding support
-
-Independent feature based directly on accepted upstream master 0456d98. Provides \hallmos[options]{content} and hallmosEnv with an accepted optional argument, PDF presentation hooks and HTML figure/blockquote markup with a single document-wide embed.js loader. Options are currently accepted but not interpreted; no fixed data-height. The actual iframe is initialized by the remote HaLLMos runtime, not emitted directly by TeX. No dependency on pending disclosure, optional CSS, footnote, localization or validator changes.
-
-The DTX module is taken from the integrated tested reference, including its two backend extraction blocks. The HTML script guard belongs in features.dtx. The independent check-hallmos.sh tests multiple and grouped instances, PDF body and style isolation, and loader count/markup. It does not execute the remote runtime. Actual Docstrip and focused test execution are required before merge; integrated reference tests do not certify this isolated candidate. Preserve existing upstream code.
