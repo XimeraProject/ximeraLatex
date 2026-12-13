@@ -367,13 +367,89 @@
 % receive the corresponding number or optional title.
 \newcommand{\xmBeforeTheoremStyle}[1]{}% Style hook for before theorem-like environments (including definitions) layout.
 % Style hook for theorem-like heading numbers (role, native number, counter name).
-\newcommand{\xmTheoremNumberStyle}[3]{\@upn{#2}}% role, native number, counter name
+\newcommand{\xmTheoremNumberStyle}[3]{\textup{#2}}% role, native number, counter name
 \newcommand{\xmTheoremTitleStyle}[2]{{\fontseries\mddefault\upshape(#2)}}% Style hook for optional theorem-like titles.
 \newcommand{\xmTheoremBodyBegin}[1]{\normalfont}% Style hook for at the start of theorem-like environments (including definitions) body content.
 \newcommand{\xmTheoremBodyEnd}[1]{}% Style hook for at the end of theorem-like environments (including definitions) body content.
 \newcommand{\xmAfterTheoremStyle}[1]{}% Style hook for after theorem-like environments (including definitions) layout.
 % Retain the historical definition-style spacing and punctuation; the
 % individual heading/body hooks control the content and typeface.
+%% Use the native theorem template registry if it is active.  In particular,
+%% tagging can replace amsthm's private macros even though amsthm is loaded.
+\newif\ifxm@nativeTheoremTemplates
+\ifdefined\IfInstanceExistsTF
+   \IfInstanceExistsTF{thmstyle}{definition}{\xm@nativeTheoremTemplatestrue}{}
+\fi
+\ifxm@nativeTheoremTemplates
+   \ifonline\else
+      \DeclareInstanceCopy{thmstyle}{xmdefinition}{definition}
+      %% The block implementation supplies its actual counter to the heading.
+      %% The counter token list is the only private modern integration point.
+      \ExplSyntaxOn
+      \cs_new:Npn \xmNativeTheoremCounter { \l__block_counter_tl }
+      \ExplSyntaxOff
+      \EditInstance{thmstyle}{xmdefinition}{
+         caption-decls={\normalfont\bfseries},
+         number-format={\xmTheoremNumberStyle{\@currenvir}{#1}{\xmNativeTheoremCounter}},
+         note-format={\xmTheoremTitleStyle{\@currenvir}{#1}},
+         body-decls={}
+      }
+      %% Keep the native optional-argument parser and tagging machinery.
+      %% final-code runs after native setup, not in its deferred paragraph code.
+      \newcommand{\xm@connectNativeTheoremBoundary}[1]{%
+         \AddToHook{env/#1/begin}{\xmBeforeTheoremStyle{#1}}%
+         \AddToHook{env/#1/end}{\xmTheoremBodyEnd{#1}}%
+         %% The after hook must remain inside the environment group.
+         \expandafter\let\csname xm@native@end@#1\expandafter\endcsname
+            \csname end#1\endcsname
+         \expandafter\protected\expandafter\def\csname end#1\endcsname{%
+            \csname xm@native@end@#1\endcsname
+            \xmAfterTheoremStyle{#1}}%
+      }
+      \newcommand{\xm@connectNativeTheorem}[1]{%
+         \EditInstance{blockenv}{#1}{final-code={\xmTheoremBodyBegin{\@currenvir}\ignorespaces}}%
+         \xm@connectNativeTheoremBoundary{#1}%
+         \xm@maybeConnectNativeStar{#1}%
+      }
+      %% Some prereleases also create a starred environment sharing the
+      %% base block instance. Do not touch unrelated preexisting environments.
+      \newcommand{\xm@connectNativeStarIfDefined}[1]{%
+         \ifcsname end#1*\endcsname
+            \xm@connectNativeTheoremBoundary{#1*}%
+         \fi
+      }
+      \ExplSyntaxOn
+      \cs_new_protected:Npn \xm@connectIfNativeStyle #1
+        {
+          \str_if_eq:eeTF { \InstanceValue{captionedtext}{#1}{style} } { xmdefinition }
+            { \xm@connectNativeTheorem{#1} }
+            {
+              \str_if_eq:eeT { \InstanceValue{captionedtext}{#1}{style} } { xmdefinition-swap }
+                { \xm@connectNativeTheorem{#1} }
+            }
+        }
+      \ExplSyntaxOff
+      %% Let LaTeX declare the theorem first, then configure only instances
+      %% using our style. Forward the complete native declaration syntax.
+      \NewCommandCopy\xm@nativeNewtheorem\newtheorem
+      \newcommand{\xm@declareNativeTheorem}[5]{%
+         \IfNoValueTF{#3}{%
+            \IfNoValueTF{#5}{\xm@nativeNewtheorem#1{#2}{#4}}{\xm@nativeNewtheorem#1{#2}{#4}[#5]}%
+         }{%
+            \IfNoValueTF{#5}{\xm@nativeNewtheorem#1{#2}[#3]{#4}}{\xm@nativeNewtheorem#1{#2}[#3]{#4}[#5]}%
+         }%
+      }
+      \RenewDocumentCommand\newtheorem{s m o m o}{%
+         \ifcsname #2*\endcsname
+            \let\xm@maybeConnectNativeStar\@gobble
+         \else
+            \let\xm@maybeConnectNativeStar\xm@connectNativeStarIfDefined
+         \fi
+         \IfBooleanTF{#1}{\xm@declareNativeTheorem{*}{#2}{#3}{#4}{#5}}{\xm@declareNativeTheorem{}{#2}{#3}{#4}{#5}}%
+         \xm@connectIfNativeStyle{#2}%
+      }
+   \fi
+\else
 \def\th@xmdefinition{%
    \normalfont
    \thm@headfont{\bfseries}%
@@ -432,6 +508,8 @@
          \xmAfterTheoremStyle{\xm@theoremRole}%
       \fi
    }
+\fi
+
 \fi
 
 \ifonline
