@@ -7,15 +7,6 @@
 % Define a placeholder command for validator and feedback.
 %    \begin{macrocode}
 %<*classXimera>
-%%
-%%%%%%%% The following is from feedback.dtx
-%%
-\newcommand{\xmBeforeFeedbackStyle}{}% Style hook for before visible feedback layout.
-\newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}% Style hook for displayed feedback condition.
-\newcommand{\xmFeedbackBodyBegin}{\small\slshape}% Style hook for at the start of visible feedback body content.
-\newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
-\newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
-
 \newcommand{\PH@Command}{}
 %    \end{macrocode}
 % Validator should take an argument and detokenize it and display it
@@ -29,26 +20,48 @@
 	\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize. 
 	}{}
 %    \end{macrocode}
+% First, if it's a handout, we want feedback to eat everything and
+% then disappear entirely. So we do this:
+%    \begin{macrocode}
+\ifhandout%
+\newenvironment{feedback}
+               {%
+		 \setbox0\vbox\bgroup
+	       }
+               {%
+		 \egroup
+	       }               
+%    \end{macrocode}
+% If this isn't a handout, then we want to display the Feedback by
+% using a label, positioned and formated as a |\item| in a
+% trivlist. It is important that we also detokenize the content of
+% the optional argument, as it is likely to contain javascript or
+% other code that latex won't be able to make sense of.
+%    \begin{macrocode}
+\else
+%    \end{macrocode}
+%    \begin{macrocode}
+\newenvironment{feedback}[1][attempt]{
 
-\newenvironment{feedback}[1][attempt]{%
-   \ifxmShowFeedback
-      \edef\xm@feedbackCondition{\GetTranslation{#1}}%
-      \xm@visibleAuxBlock{\xmBeforeFeedbackStyle}%
-      {\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}\xmFeedbackTitleStyle{\xm@feedbackCondition}]}%
-      {\xmFeedbackBodyBegin}{\xmFeedbackBodyEnd}{\xmAfterFeedbackStyle}%
-   \else
-      \xm@hiddenAuxBlock{}%
-   \fi
-}{\xm@auxEnd}
+\edef\PH@Command{\GetTranslation{#1}}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
+
+\begin{trivlist}% Begin the trivlist to use formating of the "Feedback" label.
+\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}% Format the "Feedback" label. Don't forget the space.
+\ifonlineTF{% If the feedback is on a pdf, we don't need to detokenize - which messes with the \MakeUppercase command anyway.
+(\texttt{\expandafter\detokenize\expandafter{\PH@Command}})}% Keep the online version the same as before.
+{(\expandafter\texttt{\PH@Command})}:% No need for detokenize in the pdf version
+\hspace{2ex}]\small\slshape% Insert some space before the actual feedback given.
+}{
+\end{trivlist} 
+}
+
+\fi
 %</classXimera>
 %    \end{macrocode}
 % Feedback environments take an optional parameter (which describes
 % when the feedback is to be provided)
 %    \begin{macrocode}
 %<*htXimera>
-%%
-%%%%%%%% The following is from feedback.dtx
-%%
 \def\feedback{\@ifnextchar[{\@feedbackcode}{\@feedbackattempt}}
 \def\@feedbackattempt{\@feedbackcode[attempt]}
 \def\@feedbackcode[#1]{\stepcounter{identification}%

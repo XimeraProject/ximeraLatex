@@ -5,8 +5,7 @@
 %% The original source files were:
 %%
 %% ximera.dtx  (with options: `classXourse')
-%% src/features.dtx  (with options: `classXourse')
-%% src/classoptions.dtx  (with options: `classXourse')
+%% src/optionsxourse.dtx  (with options: `classXourse')
 %% src/activity.dtx  (with options: `classXourse')
 %% src/sectioning.dtx  (with options: `classXourse')
 %% src/logo.dtx  (with options: `classXourse')
@@ -30,87 +29,86 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
-%%
-%%%%%%%% The following is from features.dtx
-%%
-\newif\ifxmShowXourseTOC% Automatically print the collection table of contents.
-\xmShowXourseTOCtrue% Default: include ToC.
-\newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
-\xmBreakAfterActivitytrue% Default: break pages.
-
-
-%%
-%%%%%%%% The following is from classoptions.dtx
-%%
-\DeclareOption{notoc}{\xmShowXourseTOCfalse}
-\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
-% Remaining shared options are forwarded to ximera below.
+\newif\ifnotoc
+\notocfalse
+\DeclareOption{notoc}{\notoctrue}
+\newif\ifnonewpage
+\nonewpagefalse
+\DeclareOption{nonewpage}{\nonewpagetrue}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
 \LoadClass{ximera}
-%%
-%%%%%%%% The following is from activity.dtx
-%%
-%% Inclusion is already grouped. Inherit the live collection author and
-%% make any explicit activity author assignment local to that group.
-\newcommand{\xm@setIncludedAuthor}[1]{\def\@author{#1}}
+
 \newcommand{\skip@preamble}{%
-    \let\author\xm@setIncludedAuthor%
     \let\document\relax\let\enddocument\relax%
     \newenvironment{document}{\let\input\otherinput}{}%
     \renewcommand{\documentclass}[2][subfiles]{}}
 \let\otherinput\input
 \let\othermaketitle\maketitle
-%% The cover renderer owns only visible title-page content. The processor
-%% retains page style, page transitions, ToC policy and the one-shot legacy
-%% restoration of the captured activity title command.
-\def\xm@processBookTitle{ %
+\renewcommand{\maketitle}{ %
 \pagestyle{empty}
-\xmBookTitleFormat{\@title}{\xmRenderAuthorText{\@author}}{\@date}%
+\begin{center}
+~\\ %puts space at top of page to move title down.
+\vskip .25\textheight
+\hrulefill\\
+\vskip 1em
+\bfseries{\Huge \@title} \\
+\hrulefill\\
+\vskip 3em
+{\Large \@author}
+\vskip 2em
+{\large \@date}
+\end{center}
 \clearpage
-\ifxmShowXourseTOC
+\ifnotoc
+\else
   \tableofcontents\clearpage
   \clearpage
 \fi
 \pagestyle{main}
 \let\maketitle\othermaketitle
 }
-\renewcommand{\maketitle}{\xm@processBookTitle}
 \relax
 
-%% Select the renderer locally instead of tracking a parallel practice Boolean.
-\let\xm@ordinaryRoleTitle\xm@renderRoleTitle
-\def\xm@practiceRoleTitle#1#2#3#4{\xmPracticeTitleFormat{#1}{#2}{#3}{#4}}
-%% Shared inclusion processor. Keep key application and input restoration
-%% at their historical caller boundaries (including pagination).
-\def\xm@inputActivityFile#1#2{%
-  \renewcommand{\input}[1]{}%
-  \begingroup
-    #1\skip@preamble
-    % Abstracts belong to the included file, not to the collection or
-    % a preceding activity. Restore the surrounding value after the input.
-    \let\xm@savedAbstract\theabstract
-    \global\let\theabstract\@empty
-    \otherinput{#2}%
-    \global\let\theabstract\xm@savedAbstract
-  \endgroup
-}
-\def\xm@finishActivityInclusion{%
-  \ifxmBreakAfterActivity\clearpage\else\xmBetweenActivities\fi
-}
+\ifnonewpage
 \newcommand{\activity}[2][]{%
-  \setkeys{activity}{#1}
-  \xm@inputActivityFile{\let\xm@renderRoleTitle\xm@ordinaryRoleTitle}{#2}%
-  \xm@finishActivityInclusion
+\setkeys{activity}{#1}
+  \renewcommand{\input}[1]{}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup\par\vspace{\topsep}
   \let\input\otherinput}
+\else
+\newcommand{\activity}[2][]{%
+\setkeys{activity}{#1}
+  \renewcommand{\input}[1]{}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup\clearpage
+  \let\input\otherinput}
+\fi
 \relax
 
-\newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
-  \setkeys{practice}{#1}%!!!!!
-  \xm@inputActivityFile{\let\xm@renderRoleTitle\xm@practiceRoleTitle}{#2}%
+
+\ifxake
+\renewcommand\activity[2][]{}
+\fi
+
+\ifhandout
+\newcommand{\practice}[2][]{
+\setkeys{practice}{#1}%!!!!!
+  \renewcommand{\input}[1]{}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup
   \let\input\otherinput}
+\else
+\newcommand{\practice}[2][]{\texttt{\detokenize{#2}}%% gives file name for practice
+\setkeys{practice}{#1}%!!!!!
+  \renewcommand{\input}[1]{}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup
+  \let\input\otherinput}
+\fi
 \relax
+
+\ifxake
+\renewcommand\practice[2][]{}
+\fi
+
 
 \renewcommand*\l@section{\@dottedtocline{1}{1.5em}{4.2em}}
 \renewcommand*\l@subsection{\@dottedtocline{2}{3.8em}{4.2em}}

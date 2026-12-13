@@ -8,9 +8,6 @@
 %    \end{macrocode}
 %    \begin{macrocode}
 %<*classXimera>
-%%
-%%%%%%%% The following is from accordion.dtx
-%%
 
 
 \colorlet{textColor}{black} % since textColor is referenced below
@@ -22,20 +19,22 @@
 }{%
 }
 %% pretty-accordion
-\def\xm@accordionItemHeadingFormat#1{\paragraph{#1}}
-\newenvironment{accordion-item}[1][]{%
-  \ifxmShowAccordionHeadings\xm@accordionItemHeadingFormat{#1}\fi
-}{%
-}
+\iftikzexport
+  \newenvironment{accordion-item}[1][]{%
+  }{%
+  }
+\else
+  \newenvironment{accordion-item}[1][]{%
+	  \paragraph{#1}
+  }{%
+  }
+\fi
 
 %</classXimera>
 %    \end{macrocode}
 % On the web, these accordions result in a jquery accordion with multiple accordion-items.
 %    \begin{macrocode}
 %<*htXimera>
-%%
-%%%%%%%% The following is from accordion.dtx
-%%
 \renewenvironment{accordion}{\ifvmode \IgnorePar\fi \EndP\HCode{<div class="accordion">}
 }{\HCode{</div>}\IgnoreIndent}
 
@@ -43,7 +42,7 @@
 }{\HCode{</div>}\IgnoreIndent}
 
 
-\ifxmUseExpandableHints
+\ifdefined\xmNotHintAsExpandable\else
 %\let\hint\relax
 %\let\endhint\relax
 \RenewEnviron{hint}{%

@@ -5,7 +5,6 @@
 %% The original source files were:
 %%
 %% ximera.dtx  (with options: `htXimera')
-%% src/features.dtx  (with options: `htXimera')
 %% src/pagesetup.dtx  (with options: `htXimera')
 %% src/abstract.dtx  (with options: `htXimera')
 %% src/title.dtx  (with options: `htXimera')
@@ -37,7 +36,6 @@
 %% src/ungraded.dtx  (with options: `htXimera')
 %% src/footnotes.dtx  (with options: `htXimera')
 %% src/accordion.dtx  (with options: `htXimera')
-%% src/outcomes.dtx  (with options: `htXimera')
 %% src/ending.dtx  (with options: `htXimera')
 %% ------------:| ------------------------------------------------------------
 %%       ximera:| Simultaneously writing print and online interactive materials
@@ -54,71 +52,40 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
-
-%%
-%%%%%%%% The following is from features.dtx
-%%
-\newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
-\xm@hallmosScriptLoadedfalse% Default: not emitted.
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
-%%
-%%%%%%%% The following is from abstract.dtx
-%%
-% Emit the abstract container only for a nonblank body. Native body
-% collection is needed here to decide before opening the HTML container.
-\RenewDocumentEnvironment{abstract}{+b}{%
-  \xm@abstractIfBlankTF{#1}{}{%
-    \ifvmode\IgnorePar\fi\EndP
-    \HCode{\Hnewline<div class="abstract">}\par
-    #1%
-    \ifvmode\IgnorePar\fi\EndP
-    \HCode{\Hnewline</div>}\par
-  }%
-}{}
-%%
-%%%%%%%% The following is from title.dtx
-%%
-% Author metadata is plain text, not a typeset author block.
-\Configure{@HEAD}{%
-  \begingroup
-  \def\and{and }%
-  \HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}%
-  \endgroup
-}
+\RenewEnviron{abstract}{\BODY}
+\Configure{@HEAD}{\HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}}
+\def\and{and }
 
 \renewcommand{\maketitle}{}
-%%
-%%%%%%%% The following is from problem.dtx
-%%
+
 \newcounter{identification}
 \setcounter{identification}{0}
 \newcommand{\ConfigureQuestionEnv}[2]{%
-% Accept the historical optional spacing argument on problem-like
-% environments, but not on the separate legacy hint renderer.
-\ifthenelse{\equal{#1}{hint}}{\renewenvironment{#1}{}{}}{\renewenvironment{#1}[1][]{}{}}%
+\renewenvironment{#1}{
+  }
+  {
+  }%
   \ConfigureEnv{#1}
   {
-    \stepcounter{problem@Depth}%
-    \xm@ensureProblemDepthCounter
-    \stepcounter{depth\Roman{problem@Depth}Count} %
-    \ifxmShowOnlineProblemNumbers
-      \def\probNumDisp{\space\xmReadProblemNumber}%
-    \else
-      \def\probNumDisp{}%
-    \fi
+    \def\problemNumDisp{}% Otherwise don't display a problem number.
   \stepcounter{identification}
   \ifvmode
   \IgnorePar
   \fi
 \EndP
-\HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered="\probNumDisp" titletext=" \GetTranslation{#2}">}
+\HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered=" \problemNumDisp" titletext=" \GetTranslation{#2}">}
 }
 {
-\xm@leaveProblemDepth
-
+\stepcounter{problem@Depth}
+\ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+\expandafter\ifnum\expandafter\value{depth\Roman{problem@Depth}Count}>0
+\expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
+\fi
+\fi
+\addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
 \ifvmode
 \IgnorePar
 \fi
@@ -131,16 +98,10 @@
 \ConfigureQuestionEnv{exercise}{Exercise}
 \ConfigureQuestionEnv{question}{Question}
 \ConfigureQuestionEnv{exploration}{Exploration}
+
 \ifdefined\xmNotHintAsExpandable
-  \xmUseExpandableHintsfalse
-\fi
-\ifxmUseExpandableHints\else
   \ConfigureQuestionEnv{hint}{hint} % 2024: hint is no longer a 'question-environment'.
 \fi
-
-%%
-%%%%%%%% The following is from theorems.dtx
-%%
 \newcommand{\ConfigureTheoremEnv}[1]{%
 \renewenvironment{#1}[1][]{\refstepcounter{problem}%
 \ifthenelse{\equal{##1}{}}{}{%
@@ -148,6 +109,7 @@
 }}{}
 \ConfigureEnv{#1}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="theorem-like problem-environment #1" id="problem\arabic{identification}" titletext=" \GetTranslation{#1}">}}{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}\IgnoreIndent}{}{}%
 }
+
 
       \ConfigureTheoremEnv{theorem}
 
@@ -200,17 +162,12 @@
       \ConfigureTheoremEnv{template}
 
       \ConfigureTheoremEnv{warning}
-%%
-%%%%%%%% The following is from proof.dtx
-%%
       % Mmm, (why) do we want/need this ...?
       \ConfigureTheoremEnv{proof}
 \ConfigureEnv{proof}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="proof">}
 \ConfigureList{trivlist}{\ifvmode\IgnorePar\fi\EndP}{}{}{}
 }{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}{}{}
-%%
-%%%%%%%% The following is from image.dtx
-%%
+
 \newcounter{imagealt}
 \setcounter{imagealt}{0}
 \renewenvironment{image}[1][]{\stepcounter{imagealt}%
@@ -245,23 +202,10 @@
 \renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" src="https://www.youtube-nocookie.com/embed/#1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>}}
 
 \renewcommand{\xkcd}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<img src="https://imgs.xkcd.com/comics/#1.png">}}
-%%
-%%%%%%%% The following is from link.dtx
-%%
+
+
 \AtBeginDocument{\renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}}
 
-%% HTML rendering for the public link command. The class supplies its PDF form.
-% Argument specification {s o m}:
-% s (#1): optional star, tested with \IfBooleanTF.
-% o (#2): optional bracketed link text, tested with \IfNoValueTF.
-% m (#3): mandatory destination URL in braces.
-% Omitted link text displays the URL itself; empty brackets are explicit text.
-% The star selects same-tab navigation; unstarred opens a new tab.
-\RenewDocumentCommand{\link}{s o m}{%
-  \IfBooleanTF{#1}{\HCode{<a href="#3">}}{\HCode{<a href="#3" target="_blank">}}%
-  \IfNoValueTF{#2}{\Hurl{#3}}{#2}%
-  \HCode{</a>}%
-}
 
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
 
@@ -269,6 +213,8 @@
 %%%%%%%% The following is from interactives/hallmos.dtx
 %%
 % One loader manages all figures and iframe resizing in this HTML document.
+\newif\ifxm@hallmosScriptLoaded
+\xm@hallmosScriptLoadedfalse
 \newcommand{\xm@loadHallmosScript}{%
    \ifxm@hallmosScriptLoaded\else
       \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
@@ -291,17 +237,11 @@
   \ifvmode\IgnorePar\fi\EndP%
   \HCode{</blockquote></figure>}\IgnoreIndent%
 }
-%%
-%%%%%%%% The following is from answer.dtx
-%%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
 \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
 \def\endvalidator{\HCode{</div>}}
 
-%%
-%%%%%%%% The following is from choice.dtx
-%%
 \newcounter{choiceId}
 \renewcommand{\choice}[2][]{%
 \setkeys{choice}{correct=false}%
@@ -333,9 +273,6 @@
 \ConfigureEnv{selectAll}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="select-all" id="problem\arabic{identification}" titletext=" \GetTranslation{Select All}">}}{\HCode{</div>}\IgnoreIndent}{}{}
 
 
-%%
-%%%%%%%% The following is from freeresponse.dtx
-%%
 
 \renewenvironment{freeResponse}{\refstepcounter{problem}}{}%
 \ConfigureEnv{freeResponse}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="free-response" id="problem\arabic{identification}"  titletext=" \GetTranslation{Free Response}">}}{\EndP\HCode{</div>}\IgnoreIndent}{}{}%
@@ -379,9 +316,6 @@
     }%
   }%
 
-%%
-%%%%%%%% The following is from feedback.dtx
-%%
 \def\feedback{\@ifnextchar[{\@feedbackcode}{\@feedbackattempt}}
 \def\@feedbackattempt{\@feedbackcode[attempt]}
 \def\@feedbackcode[#1]{\stepcounter{identification}%
@@ -466,16 +400,13 @@
         \HCode{</span></span>}
     }% End of footnote definition.
 
-%%
-%%%%%%%% The following is from accordion.dtx
-%%
 \renewenvironment{accordion}{\ifvmode \IgnorePar\fi \EndP\HCode{<div class="accordion">}
 }{\HCode{</div>}\IgnoreIndent}
 
 \renewenvironment{accordion-item}[1][]{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<h3>}#1\HCode{</h3><div id="accordion-item\arabic{identification}" class="accordion-item">}
 }{\HCode{</div>}\IgnoreIndent}
 
-\ifxmUseExpandableHints
+\ifdefined\xmNotHintAsExpandable\else
 \RenewEnviron{hint}{%
  \begin{expandable}{xmhint}{}%
    \BODY%
@@ -499,14 +430,6 @@
 }
 \fi
 
-%%
-%%%%%%%% The following is from outcomes.dtx
-%%
-%% Learning outcome containers: the class retains lookup and list rendering.
-\def\xm@outcomeHtmlBegin{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
-\providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
-\def\xm@outcomeBegin{\outcomeBlock}
-\def\xm@outcomeEnd{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
 \Hinput{ximera}
 
 
