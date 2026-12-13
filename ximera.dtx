@@ -85,9 +85,9 @@ Running "make install" installs the files in the local TeX tree.
   \file{ximera.cls}{
     \from{ximera.dtx}{classXimera}
     \from{src/banner.dtx}{classXimera}    
-    \from{src/features.dtx}{classXimera}
-    \from{src/classoptions.dtx}{classXimera}
+    \from{src/options.dtx}{classXimera}
     \from{src/packages.dtx}{classXimera}
+    \from{src/tikzexport.dtx}{classXimera}
     \from{src/hyperref.dtx}{classXimera}
     \from{src/suppress.dtx}{classXimera}
     \from{src/makeCounter.dtx}{classXimera}
@@ -144,8 +144,7 @@ Running "make install" installs the files in the local TeX tree.
 \generate{
   \file{xourse.cls}{
     \from{ximera.dtx}{classXourse}
-    \from{src/features.dtx}{classXourse}
-    \from{src/classoptions.dtx}{classXourse}
+    \from{src/optionsxourse.dtx}{classXourse}
     \from{src/activity.dtx}{classXourse}
     \from{src/sectioning.dtx}{classXourse}
     \from{src/logo.dtx}{classXourse}
@@ -175,7 +174,6 @@ Running "make install" installs the files in the local TeX tree.
 \generate{
   \file{ximera.4ht}{
     \from{ximera.dtx}{htXimera}
-    \from{src/features.dtx}{htXimera}
     \from{src/pagesetup.dtx}{htXimera}    
     \from{src/abstract.dtx}{htXimera}    
     \from{src/title.dtx}{htXimera}
@@ -207,7 +205,6 @@ Running "make install" installs the files in the local TeX tree.
     \from{src/ungraded.dtx}{htXimera}            
     \from{src/footnotes.dtx}{htXimera} 
     \from{src/accordion.dtx}{htXimera}
-    \from{src/outcomes.dtx}{htXimera}
     \from{src/ending.dtx}{htXimera}
   }
 }
@@ -265,8 +262,7 @@ Running "make install" installs the files in the local TeX tree.
 \begin{document}
 \DocInput{\jobname.dtx}
 \section{ximera.cls}
-\DocInput{src/features.dtx}
-\DocInput{src/classoptions.dtx}
+\DocInput{src/options.dtx}
 \DocInput{src/packages.dtx}
 \DocInput{src/pagesetup.dtx}
 \subsection{Structure}
@@ -291,6 +287,7 @@ Running "make install" installs the files in the local TeX tree.
 \DocInput{src/labels.dtx}
 \subsection{Images}
 \DocInput{src/image.dtx}
+\DocInput{src/tikzexport.dtx}
 \DocInput{src/xkcd.dtx}
 \subsection{Links}
 \DocInput{src/hyperref.dtx}
@@ -318,6 +315,7 @@ Running "make install" installs the files in the local TeX tree.
 \DocInput{src/suppress.dtx}
 \DocInput{src/ending.dtx}
 \section{xourse.cls}
+\DocInput{src/optionsxourse.dtx}
 \DocInput{src/activity.dtx}
 \DocInput{src/sectioning.dtx}
 \DocInput{src/graded.dtx}

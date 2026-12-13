@@ -1,34 +1,30 @@
-% \subsection{solution}
-% \DescribeEnv{solution} Solutions use independent visibility and PDF styling. The HTML backend retains its legacy list representation.
+% \subsubsection{Solution}
+% \DescribeEnv{solution}{The solution to a problem.}
 %    \begin{macrocode}
 %<*classXimera>
-%%
-%%%%%%%% The following is from solution.dtx
-%%
-\newcommand{\xmBeforeSolutionStyle}{}% Style hook for before visible solution layout.
-\newcommand{\xmSolutionBodyBegin}{}% Style hook for at the start of visible solution body content.
-\newcommand{\xmSolutionBodyEnd}{}% Style hook for at the end of visible solution body content.
-\newcommand{\xmAfterSolutionStyle}{}% Style hook for after visible solution layout.
-
-\ifonline
-   \expandafter\@firstoftwo
+%% solution environment
+\ifhandout % what follows is handout behavior
+\newenvironment{solution}%
+	       {%
+		 \setbox0\vbox\bgroup
+	       }
+               {%
+		 \egroup
+	       }
 \else
-   \expandafter\@secondoftwo
+\newenvironment{solution}%
+	       {%
+		 \begin{trivlist}
+		 \item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]
+	       }
+	       % %% line at the bottom} 
+	       {
+			\end{trivlist}
+		 % (202410: no longer \par\addvspace{.5ex}\nobreak\noindent\hung
+	       }
 \fi
-{\let\xm@ifShowSolutions\ifxmShowSolutions}
-{\def\xm@ifShowSolutions{\ifxmShowSolutions}}
-\newenvironment{solution}{%
-   \xm@ifShowSolutions
-      \ifonline
-         \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}{}{}{}%
-      \else
-         \xm@visibleAuxBlock{\xmBeforeSolutionStyle}%
-            {\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}%
-            {\xmSolutionBodyBegin}{\xmSolutionBodyEnd}{\xmAfterSolutionStyle}%
-      \fi
-   \else
-      \xm@hiddenAuxBlock{}%
-   \fi
-}{\xm@auxEnd}
+                        
+                              
+
 %</classXimera>
 %    \end{macrocode}

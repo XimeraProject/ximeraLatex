@@ -20,6 +20,8 @@
 %%%%%%%% The following is from interactives/hallmos.dtx
 %%
 %<htXimera>% One loader manages all figures and iframe resizing in this HTML document.
+\newif\ifxm@hallmosScriptLoaded
+\xm@hallmosScriptLoadedfalse
 \newcommand{\xm@loadHallmosScript}{%
    \ifxm@hallmosScriptLoaded\else
       \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
